@@ -65,7 +65,7 @@ export default async function DashboardShell({ section, children }: DashboardShe
               <span>Owner</span>
             </span>
             <span className="app-topbar-divider" aria-hidden="true" />
-            <NotificationBell />
+            <NotificationBell key={admin.userId} account={admin.userId} />
             <ZoomToggle initialZoomed={zoomed} />
             <form action={signOut}>
               <button className="app-signout" type="submit">

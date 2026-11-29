@@ -3,6 +3,7 @@
 import { Bell } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { firstPageCache } from "./firstPageCache";
 import styles from "./NotificationBell.module.css";
 
 type Notice = { id: number; title: string; body: string; billId: string; billingMonth: string; eventKey: string; readAt: string | null };
@@ -14,7 +15,9 @@ async function loadPage(signal?: AbortSignal, before?: number): Promise<Page> {
   return response.json();
 }
 
-export default function NotificationBell() {
+const firstPage = firstPageCache(() => loadPage());
+
+export default function NotificationBell({ account }: { account: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState<Page | null>(null);
@@ -27,7 +30,8 @@ export default function NotificationBell() {
     const controller = new AbortController();
     async function refresh() {
       try {
-        const data = await loadPage(controller.signal);
+        if (document.hidden) return;
+        const data = await firstPage.load(account);
         if (!controller.signal.aborted) { setPage(data); setError(""); }
       } catch {
         if (!controller.signal.aborted) setError("Couldn’t load notifications.");
@@ -35,9 +39,9 @@ export default function NotificationBell() {
     }
     void refresh();
     const timer = open ? undefined : window.setInterval(refresh, 60000);
-    window.addEventListener("focus", refresh);
+    if (!open) window.addEventListener("focus", refresh);
     return () => { controller.abort(); clearInterval(timer); window.removeEventListener("focus", refresh); };
-  }, [open, attempt]);
+  }, [account, open, attempt]);
 
   useEffect(() => {
     if (!open) return;
@@ -51,8 +55,11 @@ export default function NotificationBell() {
   async function select(item: Notice) {
     setBusy(true);
     try {
-      const response = await fetch("/api/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: item.id }) });
-      if (!response.ok) throw new Error();
+      if (!item.readAt) {
+        const response = await fetch("/api/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: item.id }) });
+        if (!response.ok) throw new Error();
+        firstPage.clear();
+      }
       setOpen(false);
       router.push(`/payments/${item.billId}?month=${item.billingMonth.slice(0, 7)}&proof=${item.eventKey}#proof-${item.eventKey}`);
     } catch { setError("Couldn’t open the notification. Please try again."); }
@@ -77,7 +84,7 @@ export default function NotificationBell() {
     </button>
     {open && <section aria-label="Notifications" className={styles.panel}>
       <h2>Notifications</h2>
-      {error && <p role="alert">{error} <button onClick={() => retry(attempt + 1)}>Retry</button></p>}
+      {error && <p role="alert">{error} <button onClick={() => { firstPage.clear(); retry(attempt + 1); }}>Retry</button></p>}
       {!page && !error && <p>Loading…</p>}
       {page?.items.length === 0 && <p>No notifications yet.</p>}
       {page?.items.map(item => <button className={styles.item} disabled={busy} key={item.id} onClick={() => select(item)}>
