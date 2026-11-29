@@ -28,7 +28,7 @@ try { ({GET, PATCH} = require('../app/api/tenant/account/route')); }
 finally { Module._load = originalLoad; }
 const request = () => new Request(`http://localhost/api/tenant/account?userId=${OTHER}&tenantId=${OTHER}`, {headers:{Authorization:'Bearer mock-token'}});
 beforeEach(()=> {
-  rows = [['Maya Santos','maya@example.test',OTHER,'101','Cedar House']];
+  rows = [['Maya Santos','maya@example.test',OTHER,null,'101','Cedar House','+63 917 123 4567']];
   claims = {sub:USER,email:'maya@example.test',role:'authenticated',user_role:'tenant'};
   queries=[]; fail=false;
 });
@@ -36,7 +36,7 @@ test('account is scoped to authenticated identity and selects only its active ro
   const response=await GET(request());
   assert.equal(response.status,200);
   assert.equal(response.headers.get('Cache-Control'),'private, no-store');
-  assert.deepEqual(await response.json(), {profile:{name:'Maya Santos',email:'maya@example.test'},tenancy:{roomNumber:'101',boardingHouseName:'Cedar House'},owner:null});
+  assert.deepEqual(await response.json(), {profile:{name:'Maya Santos',email:'maya@example.test',phone:'+63 917 123 4567'},tenancy:{roomNumber:'101',boardingHouseName:'Cedar House'},owner:null});
   assert.match(queries[0].sql,/where "profiles"\."id" = \$/);
   assert.ok(queries[0].params.includes(USER));
   assert.ok(!queries[0].params.includes(OTHER));
@@ -45,8 +45,8 @@ test('account is scoped to authenticated identity and selects only its active ro
   assert.ok(queries[0].params.includes('active'));
 });
 test('unlinked account can still see its profile without invented tenancy or owner', async()=> {
-  rows=[['Maya Santos','maya@example.test',null,null,null]];
-  assert.deepEqual(await (await GET(request())).json(),{profile:{name:'Maya Santos',email:'maya@example.test'},tenancy:null,owner:null});
+  rows=[['Maya Santos','maya@example.test',null,null,null,null,null]];
+  assert.deepEqual(await (await GET(request())).json(),{profile:{name:'Maya Santos',email:'maya@example.test',phone:null},tenancy:null,owner:null});
 });
 test('rejects missing authentication and non-tenant roles before querying', async()=> {
   claims=undefined;
@@ -78,8 +78,19 @@ test('saves a trimmed display name on the authenticated profile', async () => {
   assert.match(queries[0].sql, /update "profiles" set "name" = \$1 where "profiles"\."id" = \$2/);
   assert.deepEqual(queries[0].params, ['New name', USER]);
 });
+test('saves a validated phone number only on the authenticated tenant record', async () => {
+  rows = [['+639171234567']];
+  const response = await edit({phone: ' +639171234567 '});
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {phone: '+639171234567'});
+  assert.match(queries[0].sql, /update "tenants" set "contact_number" = \$1 where "tenants"\."user_id" = \$2/);
+  assert.deepEqual(queries[0].params, ['+639171234567', USER]);
+});
 test('rejects invalid names, other fields and unauthorized edits before writing', async () => {
-  for (const body of [{name:' '}, {name:'a'.repeat(121)}, {name:'A', email:'other@example.test'}]) {
+  for (const body of [
+    {name:' '}, {name:'a'.repeat(121)}, {name:'A', email:'other@example.test'},
+    {phone:'123'}, {phone:'1234567!'}, {name:'A', phone:'1234567890'}, {},
+  ]) {
     assert.equal((await edit(body)).status, 400);
   }
   claims.user_role = 'admin';

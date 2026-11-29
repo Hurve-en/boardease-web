@@ -1,7 +1,7 @@
 import {NextResponse} from "next/server";
 import {authorize} from "@/lib/api-auth";
 import {z} from "zod";
-import {getTenantAccount, updateProfileName} from "@/lib/tenant-account";
+import {getTenantAccount, updateProfileName, updateTenantPhone} from "@/lib/tenant-account";
 
 const headers = {"Cache-Control": "private, no-store"};
 
@@ -20,7 +20,17 @@ export async function GET(request: Request) {
   }
 }
 
-const editProfile = z.strictObject({name: z.string().trim().min(1).max(120)});
+const editProfile = z.union([
+  z.strictObject({name: z.string().trim().min(1).max(120)}),
+  z.strictObject({
+    phone: z.string().trim().max(20)
+      .regex(/^\+?[0-9 ()-]+$/)
+      .refine(value => {
+        const digits = value.replace(/\D/g, "").length;
+        return digits >= 7 && digits <= 15;
+      }),
+  }),
+]);
 
 export async function PATCH(request: Request) {
   const auth = await authorize(request, ["tenant"]);
@@ -28,14 +38,25 @@ export async function PATCH(request: Request) {
 
   const input = editProfile.safeParse(await request.json().catch(() => null));
   if (!input.success) {
-    return NextResponse.json({error: "Provide a display name of 1–120 characters."}, {status: 400, headers});
+    return NextResponse.json({error: "Provide a valid display name or phone number."}, {status: 400, headers});
   }
 
   try {
+    if ("phone" in input.data) {
+      const tenant = await updateTenantPhone(auth.user.id, input.data.phone);
+      if(!tenant){
+        return NextResponse.json(
+          { error: "Your tenant profile is unavailable."},
+          { status: 404, headers },
+        );
+      }
+      return NextResponse.json(tenant, { headers });
+    }
+
     const profile = await updateProfileName(auth.user.id, input.data.name);
     if (!profile) return NextResponse.json({error: "Your account profile is unavailable."}, {status: 404, headers});
     return NextResponse.json(profile, {headers});
   } catch {
-    return NextResponse.json({error: "Could not save your display name."}, {status: 500, headers});
+    return NextResponse.json({error: "Could not save your account details."}, {status: 500, headers});
   }
 }

@@ -18,13 +18,14 @@ export async function getTenantAccount(userId: string) {
     archivedAt: tenants.archivedAt,
     roomNumber: currentRoom.roomNumber,
     boardingHouseName: currentRoom.houseName,
+    phone: tenants.contactNumber,
   }).from(profiles)
     .leftJoin(tenants, eq(tenants.userId, profiles.id))
     .leftJoinLateral(currentRoom, sql`true`)
     .where(eq(profiles.id, userId)).limit(1);
   if (!account) return null;
   return {
-    profile: {name: account.name, email: account.email},
+    profile: {name: account.name, email: account.email, phone: account.phone ?? null,},
     tenancy: account.tenantId && !account.archivedAt ? {roomNumber: account.roomNumber, boardingHouseName: account.boardingHouseName} : null,
     // Houses do not yet have an owner relationship.
     // Never expose an arbitrary admin's profile as the tenant's owner.
@@ -36,4 +37,14 @@ export async function updateProfileName(userId: string, name: string) {
   const [profile] = await db.update(profiles).set({name})
     .where(eq(profiles.id, userId)).returning({name: profiles.name});
   return profile;
+}
+
+export async function updateTenantPhone(userId: string, phone: string){
+  const [tenant] = await db
+    .update(tenants)
+    .set({ contactNumber: phone})
+    .where(eq(tenants.userId, userId))
+    .returning({ phone: tenants.contactNumber });
+
+  return tenant;
 }
