@@ -1,11 +1,10 @@
 import NotificationBell from "./NotificationBell";
-import { signOut } from "@/app/login/actions";
 import { verifyAdmin } from "@/lib/dal";
-import { LogOut } from "lucide-react";
 import { cookies } from "next/headers";
 import DashboardSidebar from "./DashboardSidebar";
 import ZoomToggle from "./ZoomToggle";
 import { ZOOM_COOKIE } from "./zoom";
+import { getAdminAccount } from "@/lib/admin-account";
 
 type DashboardShellProps = {
   section: string;
@@ -19,6 +18,7 @@ const SECTION_LABEL: Record<string, string> = {
   MONTHLY: "Monthly bills",
   PAYMENTS: "Payments",
   BILL_HISTORY: "Bill history",
+  PROFILE: "Account",
 };
 
 function displayNameFromEmail(email: string) {
@@ -39,7 +39,8 @@ const initialsOf = (name: string) =>
 
 export default async function DashboardShell({ section, children }: DashboardShellProps) {
   const admin = await verifyAdmin();
-  const name = displayNameFromEmail(admin.email);
+  const profile = await getAdminAccount(admin.userId);
+  const name = profile?.name.trim() || displayNameFromEmail(admin.email);
   const zoomed = (await cookies()).get(ZOOM_COOKIE)?.value === "1";
 
   const today = new Intl.DateTimeFormat("en-GB", {
@@ -67,12 +68,6 @@ export default async function DashboardShell({ section, children }: DashboardShe
             <span className="app-topbar-divider" aria-hidden="true" />
             <NotificationBell key={admin.userId} account={admin.userId} />
             <ZoomToggle initialZoomed={zoomed} />
-            <form action={signOut}>
-              <button className="app-signout" type="submit">
-                <LogOut size={14} aria-hidden="true" />
-                <span>Sign out</span>
-              </button>
-            </form>
           </div>
         </header>
         <main className="app-content" aria-label={SECTION_LABEL[section] ?? "Owner workspace"}>
