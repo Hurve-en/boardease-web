@@ -217,9 +217,18 @@ a {
   color: var(--be-text-primary);
 }
 .app-nav-link.is-active {
-  background: var(--be-surface-muted);
+  position: relative;
+  isolation: isolate;
   color: var(--be-text-primary);
   font-weight: 600;
+}
+.app-nav-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--be-surface-muted);
+  pointer-events: none;
 }
 .app-nav-link.is-active svg {
   color: var(--be-action-primary);
@@ -3722,4 +3731,13 @@ body {
   .app-nav {
     transition-duration: 0.01ms !important;
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .payment-confirmation, .assignment-message {
+    animation: owner-feedback-in 280ms ease-out;
+  }
+}
+@keyframes owner-feedback-in {
+  from { opacity: 0; transform: translateY(4px); }
 }
