@@ -9,6 +9,7 @@ export type CurrentUser = {
   id: string;
   email: string;
   role: Role;
+  phone: string | null;
 };
 
 // Pass `request` for API calls (mobile sends a Bearer token).
@@ -39,7 +40,7 @@ export async function getCurrentUser(
     const role = await getUserRole(user.id);
     if (role !== "admin" && role !== "tenant") return null;
 
-    return { id: user.id, email: user.email ?? "", role };
+    return { id: user.id, email: user.email ?? "", role, phone: typeof user.user_metadata?.phone === "string" ? user.user_metadata.phone : null, };
   } catch {
     return null; // any error = not logged in (fails closed)
   }
