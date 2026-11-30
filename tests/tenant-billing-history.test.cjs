@@ -17,6 +17,9 @@ let failQuery;
 const db = drizzle(async (sql, params) => {
   queries.push({ sql, params });
   if (failQuery) throw new Error('Private database failure');
+  if (sql.includes('from "payments" left join')) {
+    return { rows: [[billRows[0][0], 'payment-id', '3000.00', '2026-10-08', 'Owner']] };
+  }
   return { rows: sql.includes('from "tenants"') ? tenantRows : billRows };
 });
 const originalLoad = Module._load;
@@ -26,8 +29,13 @@ Module._load = function (id, parent, isMain) {
   if (id === 'server-only') return {};
   const resolved = Module._resolveFilename(id, parent);
   if (resolved === dbPath) return { db };
+  if (resolved === require.resolve('../lib/tenant-info')) return { getUserRole: async () => claims?.user_role };
   if (resolved === supabasePath) return { createClient: async () => ({ auth: {
-    getClaims: async token => { tokens.push(token); return { data: { claims }, error: authError }; },
+    getUser: async token => {
+      tokens.push(token);
+      const user = claims?.role === 'authenticated' ? { id: claims.sub, email: claims.email } : null;
+      return { data: { user }, error: authError };
+    },
   } }) };
   return originalLoad.call(this, id, parent, isMain);
 };
@@ -60,8 +68,12 @@ test('returns the mobile contract using only the authenticated tenant, ignoring 
   assert.equal(body.bills[0].settledDate, null);
   assert.equal(body.bills[1].settledDate, '2026-09-08');
   assert.equal(body.bills[0].status, 'partial');
+  assert.deepEqual(body.bills[0].payments, [{
+    paymentId: 'payment-id', amount: '3000.00', paymentDate: '2026-10-08', recordedBy: 'Owner',
+  }]);
+  assert.deepEqual(body.bills[1].payments, []);
   assert.deepEqual(tokens, ['test-access-token']);
-  assert.match(queries[0].sql, /where "tenants"\."user_id" = \$\d+/);
+  assert.match(queries[0].sql, /where \("tenants"\."user_id" = \$\d+ and "tenants"\."archived_at" is null\)/);
   assert.ok(queries[0].params.includes(USER_A));
   assert.match(queries[0].sql, /"tenant_room_assignment"\."tenant_id" = "tenants"\."tenant_id"/);
   assert.match(queries[1].sql, /where "bills"\."tenant_id" = \$\d+/);

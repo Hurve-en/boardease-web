@@ -1,4 +1,4 @@
-.page { background: var(--be-canvas); color: var(--be-text-primary); min-height: 100vh;  }
+.page { font-family: "Inter Variable", sans-serif; background: var(--be-canvas); color: var(--be-text-primary); min-height: 100vh;  }
 .wrap { max-width: 1100px; margin: 0 auto; padding: 40px; }
 .nav { position: sticky; top: 0; z-index: 10; display: flex; gap: 20px; padding: 12px 0; background: var(--be-canvas); border-bottom: 1px solid var(--be-border-subtle); margin-bottom: 32px; }
 .nav a { font-size: 13px; font-weight: 600; color: var(--be-text-primary); text-decoration: none; }

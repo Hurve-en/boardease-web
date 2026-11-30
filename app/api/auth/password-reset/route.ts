@@ -1,11 +1,9 @@
+import { siteOrigin } from "@/lib/site-origin";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
-const SITE_URL = new URL(
-  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001",
-).origin;
 
 export async function POST(request: NextRequest) {
   let email: unknown;
@@ -39,7 +37,7 @@ export async function POST(request: NextRequest) {
   });
 
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-    redirectTo: `${SITE_URL}/auth/confirm?next=/reset-password`,
+    redirectTo: `${siteOrigin()}/auth/confirm?next=/reset-password`,
   });
 
   console.log("PASSWORD RESET VERIFIER COOKIE CREATED:",

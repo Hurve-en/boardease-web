@@ -1,15 +1,13 @@
+import { siteOrigin } from "@/lib/site-origin";
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 
-const ORIGIN = new URL(
-  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001",
-).origin;
 let confirmHitCount = 0;
 
 function failure(error: string, reason?: string) {
-  const destination = new URL("/forgot-password", ORIGIN);
+  const destination = new URL("/forgot-password", siteOrigin());
   destination.searchParams.set("error", error);
   if (reason && process.env.NODE_ENV === "development") {
     destination.searchParams.set("reason", reason);
@@ -66,7 +64,7 @@ export async function GET(request: NextRequest) {
       message: error?.message ?? null,
     });
     if (error) return failure("verify_failed", error.message);
-    return NextResponse.redirect(new URL(next, ORIGIN));
+    return NextResponse.redirect(new URL(next, siteOrigin()));
   }
 
   if (code) {
@@ -77,7 +75,7 @@ export async function GET(request: NextRequest) {
       message: error?.message ?? null,
     });
     if (error) return failure("verify_failed", error.message);
-    return NextResponse.redirect(new URL(next, ORIGIN));
+    return NextResponse.redirect(new URL(next, siteOrigin()));
   }
 
   console.error("CONFIRM ERROR:", {

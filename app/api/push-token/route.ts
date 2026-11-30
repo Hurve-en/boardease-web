@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { pushTokens } from "@/drizzle/schema";
+import { pushTokens } from "@/db/schema";
 import { authorize } from "@/lib/api-auth";
 
 const headers = {

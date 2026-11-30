@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 :root {
+  --font-ui: "Inter Tight Variable";
+  --font-geist-mono: "Geist Mono Variable", monospace;
+
   /* Surfaces */
   --be-canvas: #f4f2ef;
   --be-surface: #ffffff;

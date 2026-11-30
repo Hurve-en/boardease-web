@@ -134,6 +134,20 @@
       "when": 1795694869624,
       "tag": "0018_notification_inbox",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796045285039,
+      "tag": "0019_push_tokens",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796045374298,
+      "tag": "0020_profile_signup_default",
+      "breakpoints": true
     }
   ]
 }

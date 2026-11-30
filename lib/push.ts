@@ -1,7 +1,7 @@
 import "server-only";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { pushTokens } from "@/drizzle/schema";
+import { pushTokens } from "@/db/schema";
 
 type PushNotice = {
   id: number;
