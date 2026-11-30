@@ -6,6 +6,8 @@ import ZoomToggle from "./ZoomToggle";
 import { ZOOM_COOKIE } from "./zoom";
 import { getAdminAccount } from "@/lib/admin-account";
 
+const SIDEBAR_COOKIE = "be-sidebar-collapsed";
+
 type DashboardShellProps = {
   section: string;
   children: React.ReactNode;
@@ -41,7 +43,9 @@ export default async function DashboardShell({ section, children }: DashboardShe
   const admin = await verifyAdmin();
   const profile = await getAdminAccount(admin.userId);
   const name = profile?.name.trim() || displayNameFromEmail(admin.email);
-  const zoomed = (await cookies()).get(ZOOM_COOKIE)?.value === "1";
+  const cookieStore = await cookies();
+  const zoomed = cookieStore.get(ZOOM_COOKIE)?.value === "1";
+  const sidebarCollapsed = cookieStore.get(SIDEBAR_COOKIE)?.value === "1";
 
   const today = new Intl.DateTimeFormat("en-GB", {
     weekday: "long",
@@ -53,7 +57,7 @@ export default async function DashboardShell({ section, children }: DashboardShe
 
   return (
     <div className={zoomed ? "app-shell is-zoomed" : "app-shell"}>
-      <DashboardSidebar />
+      <DashboardSidebar initialCollapsed={sidebarCollapsed} />
       <div className="app-main">
         <header className="app-topbar">
           <p className="app-topbar-date">{today}</p>

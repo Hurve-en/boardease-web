@@ -3511,3 +3511,212 @@ body {
   border-radius: 7px;
   background: none;
 }
+
+.app-sidebar-header {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-sidebar-header .app-brand {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.app-brand-label,
+.app-nav-link-label,
+.app-house-details {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 220ms ease, opacity 160ms ease, margin 220ms ease;
+}
+
+.app-nav-label {
+  max-height: 20px;
+  opacity: 1;
+  transition: max-height 220ms ease, opacity 160ms ease, margin 220ms ease, padding 220ms ease;
+}
+
+.app-brand-label {
+  max-width: 150px;
+  opacity: 1;
+}
+
+.app-nav-link-label {
+  max-width: 180px;
+  opacity: 1;
+}
+
+.app-house-details {
+  max-width: 160px;
+  opacity: 1;
+}
+
+.app-sidebar-toggle {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--be-border-subtle);
+  border-radius: 8px;
+  background: var(--be-surface);
+  color: var(--be-text-secondary);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.app-sidebar-toggle:hover {
+  border-color: var(--be-border-strong);
+  background: var(--be-surface-subtle);
+  color: var(--be-text-primary);
+}
+
+.app-sidebar-toggle:focus-visible {
+  outline: 2px solid var(--be-action-primary);
+  outline-offset: 2px;
+}
+
+.sidebar-desktop-icon.is-collapsed,
+.sidebar-mobile-icon {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .app-sidebar {
+    overflow-x: hidden;
+    transition: width 240ms ease, flex-basis 240ms ease, padding 240ms ease;
+  }
+
+  .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-sidebar {
+    width: 64px;
+    flex-basis: 64px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-sidebar-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-brand {
+    width: 100%;
+    flex: none;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-brand-label,
+  .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-nav-link-label,
+  .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-house-details {
+    max-width: 0;
+    margin: 0;
+    opacity: 0;
+  }
+
+  .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-nav-label {
+    max-height: 0;
+    margin: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 220ms ease, opacity 160ms ease, margin 220ms ease, padding 220ms ease;
+  }
+
+  .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-nav-group {
+    padding: 8px 0;
+    border-color: transparent;
+  }
+
+  .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-nav-link {
+    justify-content: center;
+    gap: 0;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-house {
+    justify-content: center;
+    gap: 0;
+    padding: 6px 0;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-copyright {
+    height: 0;
+    margin: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+
+  .app-sidebar[data-collapsed="true"] .sidebar-desktop-icon:not(.is-collapsed) {
+    display: none;
+  }
+
+  .app-sidebar[data-collapsed="true"] .sidebar-desktop-icon.is-collapsed {
+    display: block;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-sidebar-header {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .app-sidebar-toggle {
+    width: 34px;
+    height: 34px;
+  }
+
+  .sidebar-desktop-icon {
+    display: none;
+  }
+
+  .sidebar-mobile-icon {
+    display: block;
+  }
+
+  .app-sidebar[data-collapsed="true"] .sidebar-mobile-icon:not(.is-collapsed) {
+    display: none;
+  }
+
+  .app-sidebar[data-collapsed="true"] .sidebar-mobile-icon.is-collapsed {
+    display: block;
+  }
+
+  .app-nav {
+    max-height: 70px;
+    opacity: 1;
+    visibility: visible;
+    transition: max-height 220ms ease, opacity 160ms ease, margin 220ms ease, padding 220ms ease, visibility 0s;
+  }
+
+  .app-sidebar[data-collapsed="true"] .app-nav {
+    max-height: 0;
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition: max-height 220ms ease, opacity 160ms ease, margin 220ms ease, padding 220ms ease, visibility 0s linear 220ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar,
+  .app-brand-label,
+  .app-nav-label,
+  .app-nav-link-label,
+  .app-house-details,
+  .app-nav {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -5,14 +5,21 @@ import {
   DoorOpen,
   History,
   LayoutDashboard,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   ReceiptText,
   UserRound,
   UsersRound,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+
+const SIDEBAR_COOKIE = "be-sidebar-collapsed";
 
 type NavItem = { label: string; icon: LucideIcon; href: string; matches?: string[] };
 
@@ -47,17 +54,40 @@ function isActive(pathname: string, item: NavItem) {
   return item.matches?.some((prefix) => pathname.startsWith(prefix)) ?? false;
 }
 
-export default function DashboardSidebar() {
+export default function DashboardSidebar({ initialCollapsed = false }: { initialCollapsed?: boolean }) {
   const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(initialCollapsed);
+
+  function toggleSidebar() {
+    const nextCollapsed = !collapsed;
+    setCollapsed(nextCollapsed);
+    document.cookie = `${SIDEBAR_COOKIE}=${nextCollapsed ? "1" : "0"}; path=/; max-age=31536000; samesite=lax`;
+  }
 
   return (
-    <aside className="app-sidebar" aria-label="Main navigation">
-      <Link href="/dashboard" className="app-brand">
-        <Image src="/boardease-mark.png" alt="" width={493} height={469} className="app-brand-mark" style={{ width: 26, height: "auto" }} priority />
-        BoardEase
-      </Link>
+    <aside className="app-sidebar" aria-label="Main navigation" data-collapsed={collapsed}>
+      <div className="app-sidebar-header">
+        <Link href="/dashboard" className="app-brand" title={collapsed ? "BoardEase" : undefined}>
+          <Image src="/boardease-mark.png" alt="" width={493} height={469} className="app-brand-mark" style={{ width: 26, height: "auto" }} priority />
+          <span className="app-brand-label">BoardEase</span>
+        </Link>
+        <button
+          type="button"
+          className="app-sidebar-toggle"
+          onClick={toggleSidebar}
+          aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+          aria-expanded={!collapsed}
+          aria-controls="workspace-navigation"
+          title={collapsed ? "Expand navigation" : "Collapse navigation"}
+        >
+          <PanelLeftClose className="sidebar-desktop-icon" size={17} aria-hidden="true" />
+          <PanelLeftOpen className="sidebar-desktop-icon is-collapsed" size={17} aria-hidden="true" />
+          <Menu className="sidebar-mobile-icon is-collapsed" size={18} aria-hidden="true" />
+          <X className="sidebar-mobile-icon" size={18} aria-hidden="true" />
+        </button>
+      </div>
 
-      <nav className="app-nav" aria-label="Workspace">
+      <nav id="workspace-navigation" className="app-nav" aria-label="Workspace">
         {groups.map((group) => (
           <div key={group.label} className="app-nav-group">
             <p className="app-nav-label">{group.label}</p>
@@ -69,10 +99,11 @@ export default function DashboardSidebar() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
+                  title={collapsed ? item.label : undefined}
                   className={`app-nav-link${active ? " is-active" : ""}`}
                 >
                   <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
-                  {item.label}
+                  <span className="app-nav-link-label">{item.label}</span>
                 </Link>
               );
             })}
@@ -81,11 +112,11 @@ export default function DashboardSidebar() {
       </nav>
 
       <div className="app-sidebar-foot">
-      <div className="app-house">
+      <div className="app-house" title={collapsed ? "Maple House · Boarding house" : undefined}>
         <span className="app-house-mark" aria-hidden="true">
           MH
         </span>
-        <span>
+        <span className="app-house-details">
           <strong>Maple House</strong>
           <span>Boarding house</span>
         </span>
