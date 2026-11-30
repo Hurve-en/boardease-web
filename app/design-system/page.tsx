@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const SECTIONS = ["foundations", "components", "conventions"];
 
 const COLORS = [
-    { name: "Background / Canvas", hex: "#F7F4EE", v: "--be-canvas" },
+    { name: "Background / Canvas", hex: "#FFFFFF", v: "--be-canvas" },
     { name: "Surface / Default", hex: "#FFFFFF", v: "--be-surface" },
     { name: "Surface / Subtle", hex: "#EEE7DD", v: "--be-surface-subtle" },
     { name: "Surface / Selected", hex: "#EDE1D3", v: "--be-surface-selected" },
