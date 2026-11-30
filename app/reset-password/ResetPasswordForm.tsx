@@ -15,8 +15,6 @@ export default function ResetPasswordForm() {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
-  const [passwordVisible, setPasswordVisible] = useState(false);
-  const [confirmationVisible, setConfirmationVisible] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 

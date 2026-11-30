@@ -3,7 +3,6 @@ import "server-only";
 import {and, desc, eq, inArray, isNotNull, isNull, notExists, sql} from "drizzle-orm";
 import {revalidatePath} from "next/cache";
 import {db} from "@/db";
-import {createClient} from "@/lib/supabase/server";
 import {
 	userRoles,
 	profiles,
@@ -237,11 +236,6 @@ export async function AssignRoom(input: {
     end_date: string;
     status: "active" | "inactive";
 }) {
-
-    const supabase = await createClient()
-    const{data:{user}} = await supabase.auth.getUser()
-
-    if(!user) throw new Error("User not authenticated")
 
         try{
             const assignment = await db.transaction(async(tx) => {

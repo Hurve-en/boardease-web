@@ -287,6 +287,12 @@ Payment status is derived from payment records rather than manually selected by 
 
 ---
 
+## Vercel deployment
+
+Set `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and the server-only `SUPABASE_SECRET_KEY` for the target Supabase project. Set `NEXT_PUBLIC_SITE_URL` to the public HTTPS origin and allow its `/auth/confirm` callback in Supabase Auth. Each preview that needs password recovery must also have its callback allowed. Without an explicit site URL on Vercel, recovery uses the deployment URL.
+
+Apply the committed migrations to the target database using `npm run db:migrate`. Verify the private Supabase Storage bucket `payment_reference` allows each tenant to upload to their own user-ID folder. Set `CRON_SECRET` in the production Vercel environment for the daily bill reminder job, scheduled at 01:00 UTC (09:00 Manila).
+
 ## 🚀 Development Status
 
 BoardEase is currently under development.

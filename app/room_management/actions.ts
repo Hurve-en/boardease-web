@@ -24,6 +24,7 @@ export async function editRoomDetails(
 }
 
 export async function endRoomAssignment(formData: FormData) {
+  await verifyAdmin();
   const roomId = String(formData.get("roomId") ?? "");
   if (!roomId) throw new Error("Room id is required.");
 

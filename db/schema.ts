@@ -1,3 +1,4 @@
+import {authUsers} from "drizzle-orm/supabase";
 import {sql} from "drizzle-orm";
 
 import {
@@ -52,7 +53,7 @@ export const profiles = pgTable("profiles", {
 
 	email: text("email").notNull(),
 
-	name: text("name").notNull(),
+	name: text("name").notNull().default("User"),
 
 	createdAt: timestamp("created_at", {withTimezone: true})
 		.notNull()
@@ -273,3 +274,10 @@ export const notifications = pgTable("notifications", {
 	unique("notifications_event_unique").on(t.recipientId, t.eventKey),
 	index("notifications_inbox_idx").on(t.recipientId, t.role, t.id),
 ]).enableRLS();
+
+export const pushTokens = pgTable("push_tokens", {
+	token: text("token").primaryKey(),
+	userId: uuid("user_id").notNull().references(() => authUsers.id, {onDelete: "cascade"}),
+	platform: text("platform"),
+	updatedAt: timestamp("updated_at", {withTimezone: true}).notNull().defaultNow(),
+}, t => [index("push_tokens_user_id_idx").on(t.userId)]).enableRLS();

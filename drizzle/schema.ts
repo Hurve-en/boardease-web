@@ -1,4 +1,6 @@
 import { pgTable, foreignKey, uuid, numeric, text, timestamp, date, unique, pgPolicy, bigint, check, integer, index, pgEnum } from "drizzle-orm/pg-core"
+import { authUsers as usersInAuth } from "drizzle-orm/supabase"
+export { usersInAuth }
 import { sql } from "drizzle-orm"
 
 export const appPermission = pgEnum("app_permission", ['dashboard.view', 'rooms.manage', 'tenants.manage', 'assignments.manage', 'bills.manage', 'payments.manage', 'billing.view_all', 'billing.view_own'])
@@ -48,7 +50,7 @@ export const userRoles = pgTable("user_roles", {
 }, (table) => [
 	foreignKey({
 			columns: [table.userId],
-			foreignColumns: [users.id],
+			foreignColumns: [usersInAuth.id],
 			name: "user_roles_user_id_fkey"
 		}).onDelete("cascade"),
 	unique("user_roles_user_id_key").on(table.userId),
@@ -72,7 +74,7 @@ export const profiles = pgTable("profiles", {
 }, (table) => [
 	foreignKey({
 			columns: [table.id],
-			foreignColumns: [users.id],
+			foreignColumns: [usersInAuth.id],
 			name: "profiles_id_auth_users_id_fk"
 		}).onDelete("cascade"),
 ]);
@@ -227,7 +229,7 @@ export const pushTokens = pgTable("push_tokens", {
 	index("push_tokens_user_id_idx").using("btree", table.userId.asc().nullsLast().op("uuid_ops")),
 	foreignKey({
 			columns: [table.userId],
-			foreignColumns: [users.id],
+			foreignColumns: [usersInAuth.id],
 			name: "push_tokens_user_id_fkey"
 		}).onDelete("cascade"),
 ]);

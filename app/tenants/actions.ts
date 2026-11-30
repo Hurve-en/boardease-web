@@ -13,6 +13,7 @@ export async function assignRoomAction(input: {
   end_date: string;
   status: "active" | "inactive";
 }) {
+  await verifyAdmin();
   return AssignRoom(input);
 }
 

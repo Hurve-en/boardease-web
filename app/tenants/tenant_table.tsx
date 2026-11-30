@@ -318,11 +318,7 @@ export function TenantTable({
           <h2 id="assign-room-title">Assign a room</h2>
         </header>
 
-        {selectedTenant?.status === "archived" ? (
-          <div className="assignment-form">
-            <p className="assignment-notice">This tenant is archived. Their bills, payment records, and receipts are preserved. Restore them to make the account active again.</p>
-          </div>
-        ) : <div className="assignment-form">
+        <div className="assignment-form">
           <label className="assignment-field assignment-room">
             <span>Available room</span>
             <select
@@ -396,7 +392,7 @@ export function TenantTable({
               {blockedReason}
             </p>
           )}
-        </div>}
+        </div>
 
       </aside>}
       </div>
