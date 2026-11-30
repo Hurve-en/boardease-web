@@ -10,11 +10,13 @@ import ResetLinkErrorNotice from "./ResetLinkErrorNotice";
 export default function ForgotPasswordForm({
   linkError = "",
   linkReason = "",
+  initialEmail = "",
 }: {
   linkError?: string;
   linkReason?: string;
+  initialEmail?: string;
 }) {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);

@@ -6,6 +6,7 @@ import {
   History,
   LayoutDashboard,
   ReceiptText,
+  UserRound,
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
@@ -34,6 +35,10 @@ const groups: { label: string; items: NavItem[] }[] = [
       { label: "Payments", icon: CreditCard, href: "/payments" },
       { label: "Bill history", icon: History, href: "/bill-history" },
     ],
+  },
+  {
+    label: "Account",
+    items: [{ label: "Account", icon: UserRound, href: "/profile" }],
   },
 ];
 
