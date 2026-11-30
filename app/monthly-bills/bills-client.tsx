@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
 	ArrowRight,
 	Clock3,
-	LoaderCircle,
 	Plus,
 	ReceiptText,
 	RefreshCw,
@@ -14,6 +13,8 @@ import {
 	type LucideIcon,
 } from "lucide-react";
 import {billNumber} from "@/lib/bill-math";
+import TableSkeletonRows from "@/app/components/dashboard/TableSkeletonRows";
+import StatSkeletonCards from "@/app/components/dashboard/StatSkeletonCards";
 
 type BillStatus = "paid" | "partial" | "unpaid";
 type Bill = {
@@ -154,11 +155,13 @@ export default function BillsClient() {
 				</div>
 			</section>
 
-			<section className="room-stat-grid" aria-label={`${monthLabel(month)} summary`}>
-				<SummaryFigure icon={ReceiptText} tone="brown" label="Total billed" value={money(summary.totalBilled)} />
-				<SummaryFigure icon={Wallet} tone="green" label="Collected" value={money(summary.totalCollected)} />
-				<SummaryFigure icon={Clock3} tone="sand" label="Outstanding" value={money(summary.totalOutstanding)} />
-			</section>
+			{loading ? <StatSkeletonCards count={3} /> : (
+				<section className="room-stat-grid" aria-label={`${monthLabel(month)} summary`}>
+					<SummaryFigure icon={ReceiptText} tone="brown" label="Total billed" value={money(summary.totalBilled)} />
+					<SummaryFigure icon={Wallet} tone="green" label="Collected" value={money(summary.totalCollected)} />
+					<SummaryFigure icon={Clock3} tone="sand" label="Outstanding" value={money(summary.totalOutstanding)} />
+				</section>
+			)}
 
 			<section className="room-list-panel panel">
 				<div className="room-list-header bills-toolbar">
@@ -201,9 +204,11 @@ export default function BillsClient() {
 				</div>
 
 {loading ? (
-					<div className="room-state">
-						<LoaderCircle className="spin" size={22} />
-						<span>Loading bills…</span>
+					<div className="rooms-table-wrap" aria-busy="true">
+						<table className="rooms-table" aria-label="Bills loading">
+							<thead><tr><th>Bill / tenant</th><th>Room</th><th>Total bill</th><th>Outstanding</th><th>Due date</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
+							<tbody><TableSkeletonRows columns={7} /></tbody>
+						</table>
 					</div>
 				) : error ? (
 					<div className="room-state">

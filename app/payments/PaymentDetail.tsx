@@ -219,8 +219,35 @@ export default function PaymentDetail({
 
     if(loading && !bill){
         return (
-            <div className="dashboard-content">
-                <p className="text-sm text-(--be-text-muted)">Loading bill…</p>
+            <div className="dashboard-content page-skeleton" aria-busy="true" aria-live="polite">
+                <span className="sr-only">Loading bill details…</span>
+                <div className="page-skeleton-heading">
+                    <div>
+                        <span className="tenant-skeleton-block" style={{ display: "block", width: 210, height: 30 }} />
+                        <span className="tenant-skeleton-block" style={{ display: "block", width: 270, height: 13, marginTop: 9 }} />
+                    </div>
+                    <span className="tenant-skeleton-block" style={{ display: "block", width: 140, height: 42 }} />
+                </div>
+                <div className="page-skeleton-detail-grid">
+                    <div>
+                        <section className="page-skeleton-panel page-skeleton-payment-summary">
+                            <span className="tenant-skeleton-block" style={{ display: "block", width: 145, height: 20 }} />
+                            {Array.from({ length: 5 }, (_, index) => <span key={index} className="tenant-skeleton-block" style={{ display: "block", width: index === 4 ? "100%" : "82%", height: 15, marginTop: 18 }} />)}
+                        </section>
+                        <section className="page-skeleton-panel page-skeleton-receipt-card">
+                            <span className="tenant-skeleton-block" style={{ display: "block", width: 155, height: 19 }} />
+                            <span className="tenant-skeleton-block page-skeleton-receipt-image" />
+                            <div>{Array.from({ length: 4 }, (_, index) => <span key={index} className="tenant-skeleton-block" style={{ display: "block", width: index === 0 ? "78%" : "58%", height: 14 }} />)}</div>
+                        </section>
+                    </div>
+                    <div className="page-skeleton-payment-side">
+                        <section className="page-skeleton-panel">
+                            <span className="tenant-skeleton-block" style={{ display: "block", width: 135, height: 19 }} />
+                            {Array.from({ length: 3 }, (_, index) => <span key={index} className="tenant-skeleton-block" style={{ display: "block", width: "100%", height: 43, marginTop: 18 }} />)}
+                            <span className="tenant-skeleton-block" style={{ display: "block", width: "100%", height: 43, marginTop: 23 }} />
+                        </section>
+                    </div>
+                </div>
             </div>
         );
     }
@@ -342,7 +369,10 @@ export default function PaymentDetail({
                         </h2>
 
                         {receiptsLoading ? (
-                            <div className="panel text-sm text-(--be-text-muted)">Loading receipts…</div>
+                            <div className="page-skeleton page-skeleton-receipt-card" aria-busy="true">
+                                <span className="tenant-skeleton-block page-skeleton-receipt-image" aria-hidden="true" />
+                                <div aria-hidden="true">{Array.from({ length: 4 }, (_, index) => <span key={index} className="tenant-skeleton-block" style={{ display: "block", width: index === 0 ? "78%" : "58%", height: 14 }} />)}</div>
+                            </div>
                         ) : receipts.length > 0 ? (
                             <div className="grid gap-4">
                                 {receipts.map((receipt) => (

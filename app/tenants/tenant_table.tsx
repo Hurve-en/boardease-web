@@ -1,17 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { UserRound } from "lucide-react";
 import { assignRoomAction } from "@/app/tenants/actions";
 import TenantArchiveForm from "@/app/tenants/TenantArchiveForm";
 
 type Tenant = {
   id: string;
   name: string;
+  email: string;
   contactNumber: string;
   roomNumber: string | null;
+  boardingHouseName: string;
+  monthlyRent: number | null;
   status: "active" | "inactive" | "archived";
   startDate: string;
+  createdAt: string;
+  endDate: string | null;
 };
 
 type Room = {
@@ -43,6 +47,18 @@ function displayDate(value: string) {
   }).format(date);
 }
 
+function displayTimestamp(value: string) {
+  if (!value) return "Not available";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Not available";
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
+
 function peso(value: number) {
   return new Intl.NumberFormat("en-PH", {
     style: "currency",
@@ -61,7 +77,7 @@ export function TenantTable({
   const [selectedId, setSelectedId] = useState(
     () => tenants.find((tenant) => tenant.status !== "archived" && !tenant.roomNumber)?.id ?? tenants.find((tenant) => tenant.status !== "archived")?.id ?? tenants[0]?.id ?? "",
   );
-  const [roomId, setRoomId] = useState(() => rooms[0]?.roomId ?? "");
+  const [roomId, setRoomId] = useState("");
   const [startDate, setStartDate] = useState(todayInManila);
   const [endDate, setEndDate] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -144,7 +160,7 @@ export function TenantTable({
   }
 
   function resetAssignment() {
-    setRoomId(rooms[0]?.roomId ?? "");
+    setRoomId("");
     setStartDate(todayInManila());
     setEndDate("");
     setMessage(null);
@@ -152,15 +168,19 @@ export function TenantTable({
 
   return (
     <div className="tenants-layout">
-      <div className="tenants-directory-column">
-        <section className="tenant-directory" aria-labelledby="tenant-list-title">
-          <div className="tenant-list-heading">
-            <h2 id="tenant-list-title">All tenants</h2>
-            <span className="tenants-count">
-              {tenants.length} {tenants.length === 1 ? "tenant" : "tenants"}
-            </span>
-          </div>
+      <div className="tenant-directory-toolbar">
+        <span className="tenants-count">
+          {tenants.length} {tenants.length === 1 ? "tenant" : "tenants"}
+        </span>
+        <p className="assignment-summary">
+          {activeAssignments} active {activeAssignments === 1 ? "assignment" : "assignments"}
+          {readyTenants > 0 &&
+            ` · ${readyTenants} ${readyTenants === 1 ? "tenant" : "tenants"} ready for a room`}
+        </p>
+      </div>
 
+      <div className="tenants-directory-column">
+        <section className="tenant-directory" aria-label="Tenant list">
           <div className="tenants-table-wrap">
             <table className="tenants-table">
               <thead>
@@ -178,7 +198,7 @@ export function TenantTable({
                     <tr
                       key={tenant.id}
                       onClick={() => selectTenant(tenant.id)}
-                      data-selected={isSelected}
+                      aria-selected={isSelected}
                       className="tenant-row"
                     >
                       <td>
@@ -191,7 +211,7 @@ export function TenantTable({
                           aria-pressed={isSelected}
                           className="tenant-select"
                         >
-                          <strong>{tenant.name}</strong>
+                          <span className="tenant-table-name">{tenant.name}</span>
                           <span>{tenant.contactNumber || "Contact not provided"}</span>
                         </button>
                       </td>
@@ -221,47 +241,82 @@ export function TenantTable({
           </div>
         </section>
 
-        <p className="assignment-summary">
-          {activeAssignments} active {activeAssignments === 1 ? "assignment" : "assignments"}
-          {readyTenants > 0 &&
-            ` · ${readyTenants} ${readyTenants === 1 ? "tenant" : "tenants"} ready for a room`}
-        </p>
-
-        <section className="assignment-records">
-          <h2>Assignment records</h2>
-          <p className="assignment-records-subtitle">
-            A dated history of each tenant’s stay
-          </p>
-          <p>
-            When a tenant moves out, end their assignment to make the room available.
-            Previous bills stay linked to that tenant.
-          </p>
-        </section>
       </div>
 
-      <aside className="assignment-panel" aria-labelledby="assign-room-title">
+      <div className="tenant-side-column">
+        <section className="tenant-profile" aria-labelledby="tenant-profile-title">
+          {selectedTenant ? (
+            <>
+              <header className="tenant-profile-heading">
+                <span className="tenant-profile-avatar" aria-hidden="true">
+                  {(selectedTenant.name.trim()[0] || "T").toUpperCase()}
+                </span>
+                <span className="tenant-profile-name">
+                  <h2 id="tenant-profile-title">Tenant profile</h2>
+                  <p>{selectedTenant.name}</p>
+                </span>
+                <span className={`tenant-status ${selectedTenant.status === "archived" ? "is-archived" : selectedTenant.roomNumber ? "is-active" : "is-unassigned"}`}>
+                  {selectedTenant.status === "archived" ? "Archived" : selectedTenant.roomNumber ? "Active" : "Unassigned"}
+                </span>
+              </header>
+
+              <div className="tenant-profile-details">
+                <div className="tenant-profile-detail">
+                  <span><small>Email</small>{selectedTenant.email ? <a href={`mailto:${selectedTenant.email}`}>{selectedTenant.email}</a> : <strong>Not provided</strong>}</span>
+                </div>
+                <div className="tenant-profile-detail">
+                  <span><small>Phone number</small>{selectedTenant.contactNumber ? <a href={`tel:${selectedTenant.contactNumber}`}>{selectedTenant.contactNumber}</a> : <strong>Not provided</strong>}</span>
+                </div>
+                <div className="tenant-profile-detail">
+                  <span><small>Current room</small><strong>{selectedTenant.roomNumber ? [selectedTenant.boardingHouseName, `Room ${selectedTenant.roomNumber}`].filter(Boolean).join(" · ") : "No room assigned"}</strong></span>
+                </div>
+                <div className="tenant-profile-detail tenant-profile-stay">
+                  <small>Stay dates</small>
+                  {selectedTenant.roomNumber ? (
+                    <div className="tenant-stay-range">
+                      <span><small>Start</small><strong>{displayDate(selectedTenant.startDate)}</strong></span>
+                      <span><small>End</small><strong>{selectedTenant.endDate ? displayDate(selectedTenant.endDate) : "Ongoing"}</strong></span>
+                    </div>
+                  ) : <strong>No current stay</strong>}
+                </div>
+                {selectedTenant.roomNumber && selectedTenant.monthlyRent !== null && (
+                  <div className="tenant-profile-detail">
+                    <span><small>Monthly rent</small><strong>{peso(selectedTenant.monthlyRent)}</strong></span>
+                  </div>
+                )}
+                <div className="tenant-profile-detail">
+                  <span><small>Account created</small><strong>{displayTimestamp(selectedTenant.createdAt)}</strong></span>
+                </div>
+              </div>
+              {selectedTenant.status === "archived" && (
+                <p className="tenant-profile-note">This tenant is archived. Their bills, payments, and receipts are preserved.</p>
+              )}
+              {selectedTenant && (
+                <details className="tenant-profile-management">
+                  <summary>More tenant actions</summary>
+                  <div className="assignment-danger-zone">
+                    <TenantArchiveForm
+                      key={selectedTenant.id}
+                      tenantId={selectedTenant.id}
+                      tenantName={selectedTenant.name}
+                      archived={selectedTenant.status === "archived"}
+                    />
+                  </div>
+                </details>
+              )}
+            </>
+          ) : (
+            <div className="tenant-profile-empty">
+              <h2 id="tenant-profile-title">Tenant profile</h2>
+              <p>Select a tenant to view their details.</p>
+            </div>
+          )}
+        </section>
+
+      {selectedTenant?.status !== "archived" && <aside className="assignment-panel" aria-labelledby="assign-room-title">
         <header className="assignment-heading">
           <h2 id="assign-room-title">Assign a room</h2>
-          <p>
-            {selectedTenant
-              ? `${selectedTenant.name} · ${
-                  selectedTenant.roomNumber
-                    ? `currently in Room ${selectedTenant.roomNumber}`
-                    : "no current assignment"
-                }`
-              : "Select a tenant to get started"}
-          </p>
         </header>
-
-        {selectedTenant && (
-          <div className="assignment-tenant-card">
-            <UserRound className="assignment-person-icon" aria-hidden="true" size={19} />
-            <span>
-              <strong>{selectedTenant.name}</strong>
-              <small>{selectedTenant.contactNumber || "Contact not provided"}</small>
-            </span>
-          </div>
-        )}
 
         {selectedTenant?.status === "archived" ? (
           <div className="assignment-form">
@@ -290,7 +345,7 @@ export function TenantTable({
             </div>
           )}
 
-          <label className="assignment-field">
+          <label className="assignment-field assignment-date-field">
             <span>Start date</span>
             <input
               type="date"
@@ -299,7 +354,7 @@ export function TenantTable({
             />
           </label>
 
-          <label className="assignment-field">
+          <label className="assignment-field assignment-date-field">
             <span>End date</span>
             <input
               type="date"
@@ -307,15 +362,7 @@ export function TenantTable({
               min={startDate || undefined}
               onChange={(event) => setEndDate(event.target.value)}
             />
-            <small>Choose an end date for this stay.</small>
           </label>
-
-          {selectedRoom && (
-            <p className="assignment-notice">
-              Room {selectedRoom.roomNumber} is available. Saving will mark it as occupied
-              and begin {selectedTenant?.name ?? "the tenant"}’s assignment.
-            </p>
-          )}
 
           {message && (
             <p className="assignment-message" role="status">
@@ -323,41 +370,36 @@ export function TenantTable({
             </p>
           )}
 
-          <button
-            type="button"
-            className="assignment-submit"
-            disabled={isSubmitting || Boolean(blockedReason)}
-            aria-busy={isSubmitting}
-            aria-describedby={blockedReason ? "assign-blocked" : undefined}
-            onClick={() => void handleAssignRoom()}
-          >
-            {isSubmitting ? "Saving assignment…" : "Save room assignment"}
-          </button>
+          <div className="assignment-form-actions">
+            <button
+              type="button"
+              className="assignment-submit"
+              disabled={isSubmitting || Boolean(blockedReason)}
+              aria-busy={isSubmitting}
+              aria-describedby={blockedReason ? "assign-blocked" : undefined}
+              onClick={() => void handleAssignRoom()}
+            >
+              {isSubmitting ? "Saving…" : "Save assignment"}
+            </button>
+            <button
+              type="button"
+              className="assignment-cancel"
+              onClick={() => {
+                resetAssignment();
+              }}
+            >
+              Clear
+            </button>
+          </div>
           {blockedReason && !isSubmitting && (
             <p id="assign-blocked" className="assignment-blocked">
               {blockedReason}
             </p>
           )}
-          <button
-            type="button"
-            className="assignment-cancel"
-            onClick={resetAssignment}
-          >
-            Cancel
-          </button>
         </div>}
 
-        {selectedTenant && (
-          <div className="assignment-danger-zone">
-            <TenantArchiveForm
-              key={selectedTenant.id}
-              tenantId={selectedTenant.id}
-              tenantName={selectedTenant.name}
-              archived={selectedTenant.status === "archived"}
-            />
-          </div>
-        )}
-      </aside>
+      </aside>}
+      </div>
     </div>
   );
 }

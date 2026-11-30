@@ -4,13 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   DoorOpen,
-  LoaderCircle,
   Plus,
   RefreshCw,
   Search,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import TableSkeletonRows from "@/app/components/dashboard/TableSkeletonRows";
+import StatSkeletonCards from "@/app/components/dashboard/StatSkeletonCards";
 
 type Room = {
   roomId: string;
@@ -89,11 +90,13 @@ export default function RoomsClient() {
         </button>
          
       </section>
-      <section className="room-stat-grid" aria-label="Room summary">
-        <RoomStat label="Total rooms" value={summary.total} tone="brown" />
-        <RoomStat label="Occupied" value={summary.occupied} tone="green" />
-        <RoomStat label="Available" value={summary.unoccupied} tone="sand" />
-      </section>
+      {loading ? <StatSkeletonCards count={3} /> : (
+        <section className="room-stat-grid" aria-label="Room summary">
+          <RoomStat label="Total rooms" value={summary.total} tone="brown" />
+          <RoomStat label="Occupied" value={summary.occupied} tone="green" />
+          <RoomStat label="Available" value={summary.unoccupied} tone="sand" />
+        </section>
+      )}
       <section className="room-list-panel panel">
         <div className="room-list-header">
           <div>
@@ -119,9 +122,11 @@ export default function RoomsClient() {
           </div>
         </div>
         {loading ? (
-          <div className="room-state">
-            <LoaderCircle className="spin" size={22} />
-            <span>Loading rooms…</span>
+          <div className="rooms-table-wrap" aria-busy="true">
+            <table className="rooms-table" aria-label="Rooms loading">
+              <thead><tr><th>Room</th><th>Type</th><th>Capacity</th><th>Occupied tenants</th><th>Monthly rent</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
+              <tbody><TableSkeletonRows columns={7} /></tbody>
+            </table>
           </div>
         ) : error ? (
           <div className="room-state">

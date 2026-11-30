@@ -19,12 +19,16 @@ export type TenantData = {
     tenants: {
         id: string;
         name: string;
+        email: string;
         contactNumber: string;
         status: "active" | "inactive" | "archived";
         roomId: string | null;
         startDate: string;
+        createdAt: string;
         hasRecord: boolean;
         roomNumber: string;
+        boardingHouseName: string;
+        monthlyRent: number | null;
         endDate: string | null;
     }[];
 
@@ -54,20 +58,26 @@ export async function getTenantData(): Promise<TenantData> {
         db.select({
             id: tenants.tenantId,
             name: sql<string>`CONCAT(${tenants.firstName}, ' ', ${tenants.lastName})`,
+            email: profiles.email,
             contactNumber: tenants.contactNumber,
+            createdAt: tenants.createdAt,
             archivedAt: tenants.archivedAt,
             status: sql<string>`case when ${tenants.archivedAt} is not null then 'archived' when ${tenantRoomAssignment.assignmentId} is not null then 'active' else 'inactive' end`,
             roomId: tenantRoomAssignment.roomId,
             assignedRoom: rooms.roomNumber,
+            boardingHouseName: boardingHouses.name,
+            monthlyRent: rooms.monthlyRent,
             startDate: tenantRoomAssignment.startDate,
             endDate: tenantRoomAssignment.endDate,
         })
         .from(tenants)
+        .leftJoin(profiles, eq(tenants.userId, profiles.id))
         .leftJoin(tenantRoomAssignment, and(
             eq(tenants.tenantId, tenantRoomAssignment.tenantId),
             eq(tenantRoomAssignment.status, "active"),
         ))
-        .leftJoin(rooms, eq(tenantRoomAssignment.roomId, rooms.roomId)),
+        .leftJoin(rooms, eq(tenantRoomAssignment.roomId, rooms.roomId))
+        .leftJoin(boardingHouses, eq(rooms.boardingHouseId, boardingHouses.id)),
 
         // 2. room summary
         db.select({
@@ -105,6 +115,8 @@ export async function getTenantData(): Promise<TenantData> {
         db.select({
             id: profiles.id,
             name: profiles.name,
+            email: profiles.email,
+            createdAt: profiles.createdAt,
         })
         .from(profiles)
         .innerJoin(userRoles, and(
@@ -121,23 +133,31 @@ export async function getTenantData(): Promise<TenantData> {
         ...tenantSummary.map((t) => ({
             id: t.id,
             name: String(t.name ?? ""),
+            email: String(t.email ?? ""),
             contactNumber: String(t.contactNumber ?? ""),
             roomNumber: String(t.assignedRoom ?? ""),
+            boardingHouseName: String(t.boardingHouseName ?? ""),
+            monthlyRent: t.monthlyRent === null ? null : Number(t.monthlyRent),
             status: String(t.status ?? "inactive") as "active" | "inactive" | "archived",
             hasRecord: true,
             roomId: t.roomId,
             startDate: String(t.startDate ?? ""),
+            createdAt: t.createdAt ? new Date(t.createdAt).toISOString() : "",
             endDate: t.endDate ? String(t.endDate) : null,
         })),
         ...profileOnlyTenants.map((p) => ({
             id: p.id,
             name: String(p.name ?? ""),
+            email: String(p.email ?? ""),
             contactNumber: "",
             roomNumber: "",
+            boardingHouseName: "",
+            monthlyRent: null,
             status: "inactive" as const,
             hasRecord: false,
             roomId: null,
             startDate: "",
+            createdAt: p.createdAt ? new Date(p.createdAt).toISOString() : "",
             endDate: null,
         })),
     ].sort((a, b) => a.name.localeCompare(b.name));

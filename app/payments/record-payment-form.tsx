@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, RefreshCw, Search } from "lucide-react";
 import { billNumber } from "@/lib/bill-math";
+import TableSkeletonRows from "@/app/components/dashboard/TableSkeletonRows";
 import {
     PAYMENTS_PATH,
     resolveMonth,
@@ -120,9 +121,7 @@ export default function PaymentRoomList({ initialMonth }: { initialMonth?: strin
                     </thead>
                     <tbody>
                         {loading && !hasBills ? (
-                            <tr>
-                                <td colSpan={6} className="payments-empty">Loading bills…</td>
-                            </tr>
+                            <TableSkeletonRows columns={6} />
                         ) : openBills.length === 0 ? (
                             <tr>
                                 <td colSpan={6} className="payments-empty">

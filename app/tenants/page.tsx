@@ -20,6 +20,7 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
         <section className="tenant-page-heading">
           <div>
             <h1>Tenants</h1>
+            <p className="tenant-page-description">Select a tenant to view their profile and manage their room assignment.</p>
           </div>
           <Link href="/tenants/archived" className="tenant-archive-link">
             <Archive size={15} aria-hidden="true" />
