@@ -14,7 +14,16 @@ export async function GET(request: Request) {
   try {
     const account = await getTenantAccount(auth.user.id);
     if (!account) return NextResponse.json({error: "Your account profile is unavailable."}, {status: 404, headers});
-    return NextResponse.json(account, {headers});
+    return NextResponse.json(
+      {
+        ...account,
+        profile: {
+          ...account.profile,
+          phone: account.profile.phone || auth.user.phone,
+        },
+      },
+      { headers },
+    );
   } catch {
     return NextResponse.json({error: "Failed to load account information."}, {status: 500, headers});
   }

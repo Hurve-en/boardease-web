@@ -50,7 +50,8 @@ export const CreateTenantSchema = z.object({
 	contactNumber: z
 		.string({error: "Contact number is required."})
 		.trim()
-		.regex(/^09\d{9}$/, {error: "Enter a valid contact number (09XXXXXXXXX)."}),
+		.regex(/^09\d{9}$/, {error: "Enter a valid contact number (09XXXXXXXXX)."})
+		.optional()
 });
 
 export const UpdateTenantSchema = CreateTenantSchema.omit({userId: true})

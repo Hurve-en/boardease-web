@@ -3,6 +3,7 @@ import {authorize} from "@/lib/api-auth";
 import {CreateTenantSchema} from "@/lib/definitions";
 import {isForeignKeyViolation, isUniqueViolation} from "@/lib/db-errors";
 import {createTenant, getUserRole} from "@/lib/tenant-info";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export async function POST(request: Request) {
 	const auth = await authorize(request, ["admin"]);
@@ -30,7 +31,28 @@ export async function POST(request: Request) {
 			);
 		}
 
-		const tenant = await createTenant(parsed.data);
+		const supabaseAdmin = createSupabaseAdminClient();
+		const { data: authResult, error: authError } =
+			await supabaseAdmin.auth.admin.getUserById(parsed.data.userId);
+
+		if(authError || !authResult.user){
+			return NextResponse.json({ error: "User not found."}, { status: 404 });
+		}
+
+		const metadata = authResult.user.user_metadata;
+		const signupPhone =
+			typeof metadata?.phone === "string" ? metadata.phone.trim() : "";
+
+		const contactNumber = parsed.data.contactNumber || signupPhone;
+
+		if(!/^09\d{9}$/.test(contactNumber)){
+			return NextResponse.json(
+				{ error: "Enter a valid contact number (09xxxxxxxxx)"},
+				{ status: 400 },
+			);
+		}
+
+		const tenant = await createTenant({ ...parsed.data, contactNumber, });
 		return NextResponse.json(tenant, {status: 201});
 	} catch (error) {
 		if (isUniqueViolation(error)) {
