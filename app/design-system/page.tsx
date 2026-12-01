@@ -1,9 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import "@fontsource-variable/inter";
 import s from "./design-system.module.css";
-
-const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"]});
 
 export const metadata: Metadata = {
     title: "Design System - Boardease",
@@ -13,7 +11,7 @@ export const metadata: Metadata = {
 const SECTIONS = ["foundations", "components", "conventions"];
 
 const COLORS = [
-    { name: "Background / Canvas", hex: "#F7F4EE", v: "--be-canvas" },
+    { name: "Background / Canvas", hex: "#FFFFFF", v: "--be-canvas" },
     { name: "Surface / Default", hex: "#FFFFFF", v: "--be-surface" },
     { name: "Surface / Subtle", hex: "#EEE7DD", v: "--be-surface-subtle" },
     { name: "Surface / Selected", hex: "#EDE1D3", v: "--be-surface-selected" },
@@ -67,7 +65,7 @@ export default function DesignSystemPage() {
   if (process.env.NODE_ENV === "production") notFound(); // dev only
 
     return (
-        <div className={`${s.page} ${inter.className}`}>
+        <div className={s.page}>
         <div className={s.wrap}>
             <p className={s.meta}>Internal · dev only</p>
             <h1 className={s.h1}>BoardEase design system</h1>

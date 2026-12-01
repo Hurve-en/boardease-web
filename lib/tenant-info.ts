@@ -23,7 +23,7 @@ export async function getUserRole(userId: string): Promise<string | undefined> {
 	return rows[0]?.role;
 }
 
-export async function createTenant(input: CreateTenantInput) {
+export async function createTenant(input: CreateTenantInput & { contactNumber: string }) {
 	const [tenant] = await db.insert(tenants).values(input).returning();
 	return tenant;
 }
