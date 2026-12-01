@@ -33,13 +33,41 @@ export async function sendPushForNotice(n: PushNotice) {
         title: n.title,
         body: n.body,
         sound: "default",
+        channelId: "default",
+        priority: "high",
         data: { noticeId: n.id, billId: n.billId },
       }))),
     });
-    if (!res.ok) return;
+    if (!res.ok) {
+      const responseBody = (await res.text()).slice(0, 1000);
+      console.error("Expo push request rejected", {
+        status: res.status,
+        response: responseBody,
+      });
+      return;
+    }
 
     const json = (await res.json()) as { data?: ExpoTicket[] };
     const tickets = json.data ?? [];
+
+    const failures = tickets
+      .map((ticket, index) => ({ ticket, index }))
+      .filter(({ ticket }) => ticket.status === "error");
+
+    if (failures.length) {
+      console.error("Expo push delivery tickets failed", failures.map(({ ticket, index }) => ({
+        tokenIndex: index,
+        error: ticket.details?.error ?? "UnknownError",
+        message: ticket.message,
+      })));
+    }
+
+    if (tickets.length !== tokens.length) {
+      console.error("Expo push response count did not match request", {
+        requested: tokens.length,
+        received: tickets.length,
+      });
+    }
 
     const dead = tickets
       .map((t, i) =>
