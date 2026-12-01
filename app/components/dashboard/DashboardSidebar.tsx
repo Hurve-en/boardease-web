@@ -103,7 +103,7 @@ export default function DashboardSidebar({ initialCollapsed = false }: { initial
                   title={collapsed ? item.label : undefined}
                   className={`app-nav-link${active ? " is-active" : ""}`}
                 >
-                  {active && <NavHighlight href={item.href} />}
+                  <NavHighlight href={item.href} active={active} />
                   <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
                   <span className="app-nav-link-label">{item.label}</span>
                 </Link>

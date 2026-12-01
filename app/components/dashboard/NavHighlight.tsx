@@ -1,17 +1,25 @@
 "use client";
 
+import { useLinkStatus } from "next/link";
 import { useLayoutEffect, useRef } from "react";
 
-let previousHref = "";
+// A loading shell can be replaced mid-slide. Resume its timeline in the next shell.
+const duration = 420;
+let slide = { from: "", to: "", started: 0 };
 
-export default function NavHighlight({ href }: { href: string }) {
+export default function NavHighlight({ href, active }: { href: string; active: boolean }) {
+  const { pending } = useLinkStatus();
+  const visible = active || pending;
   const marker = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
-    const from = previousHref;
-    previousHref = href;
+    if (!visible) return;
+    const now = performance.now();
+    if (slide.to !== href) slide = { from: slide.to, to: href, started: now };
+    const { from, started } = slide;
+    const elapsed = now - started;
     const element = marker.current;
-    if (!element || !from || from === href ||
+    if (!element || !from || elapsed >= duration ||
         !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
 
     const link = element.closest("a");
@@ -24,10 +32,11 @@ export default function NavHighlight({ href }: { href: string }) {
     const animation = element.animate(
       [{ transform: `translate(${(start.left - end.left) / zoom}px, ${(start.top - end.top) / zoom}px)` },
        { transform: "none" }],
-      { duration: 300, easing: "ease-in-out" },
+      { duration, easing: "ease-in-out" },
     );
+    animation.currentTime = elapsed;
     return () => animation.cancel();
-  }, [href]);
+  }, [href, visible]);
 
-  return <span ref={marker} className="app-nav-highlight" aria-hidden="true" />;
+  return visible ? <span data-pending={pending || undefined} ref={marker} className="app-nav-highlight" aria-hidden="true" /> : null;
 }

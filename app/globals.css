@@ -216,9 +216,14 @@ a {
   background: var(--be-surface-subtle);
   color: var(--be-text-primary);
 }
-.app-nav-link.is-active {
+.app-nav-link:has(.app-nav-highlight) {
   position: relative;
   isolation: isolate;
+}
+.app-nav:has(.app-nav-highlight[data-pending]) .app-nav-highlight:not([data-pending]) {
+  visibility: hidden;
+}
+.app-nav-link.is-active {
   color: var(--be-text-primary);
   font-weight: 600;
 }
