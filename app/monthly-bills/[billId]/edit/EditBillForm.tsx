@@ -136,13 +136,13 @@ export default function EditBillForm({
 	}
 
 	return (
-		<div className="mx-auto w-full max-w-[1200px] flex-1 px-8 pb-12 pt-8">
+		<div className="w-full flex-1 px-8 pb-12 pt-8">
 			<div className="flex flex-wrap items-start justify-between gap-4">
 				<div>
-					<h1 className="text-[32px] font-semibold tracking-tight text-(--be-text-primary)">
+					<h1>
 						Edit bill
 					</h1>
-					<p className="mt-1 text-sm text-(--be-text-muted)">
+					<p>
 						{bill.tenantName},{" "}
 						{bill.roomNumber ? `Room ${bill.roomNumber}` : "No room"},{" "}
 						{monthLabel(bill.billingMonth)}

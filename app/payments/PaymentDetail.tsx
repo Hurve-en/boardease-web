@@ -284,7 +284,7 @@ export default function PaymentDetail({
     if(!bill){
         return (
             <div className="dashboard-content">
-                <section className="panel py-12 text-center">
+                <section className="panel text-center">
                     <h2 className="m-0 text-lg font-semibold text-(--be-text-primary)">Bill not found</h2>
                     <p className="mb-5 mt-2 text-sm text-(--be-text-muted)">
                         {error || "This bill doesn't exist for the selected month."}
@@ -308,10 +308,10 @@ export default function PaymentDetail({
         <div className="dashboard-content">
             <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <h1 className="m-0 text-3xl font-semibold tracking-tight text-(--be-text-primary)">
+                    <h1>
                         Bill {billNumber(bill.billingMonth, bill.roomNumber)}
                     </h1>
-                    <p className="mt-2 text-sm text-(--be-text-muted)">
+                    <p>
                         {bill.tenantName}, Room {bill.roomNumber ?? "—"}, {monthLabel(bill.billingMonth)}
                     </p>
                 </div>
