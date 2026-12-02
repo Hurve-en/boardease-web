@@ -1,7 +1,7 @@
 
 
 import "server-only";
-import {and, eq, gte, lte, or, isNull, sql} from "drizzle-orm";
+import {and, desc, eq, sql} from "drizzle-orm";
 import {db} from "@/db";
 import {
 	boardingHouses,
@@ -12,7 +12,7 @@ import {
 	tenantRoomAssignment,
 } from "@/db/schema";
 import { resolveHouseId, isDuplicateRoomNumber } from "./room";
-import { HouseNameSchema } from "./definitions";
+import { CreateRoomSchema } from "./definitions";
 import { revalidatePath } from "next/cache";
 
 export type RoomDetails = {
@@ -67,8 +67,9 @@ function currentDate(now = new Date()): string {
 
 export async function getRoomDetails(roomId: string): Promise<RoomDetails | null> {
 	const month = CurrentMonthlyBill();
-	const today = currentDate();
 
+	// Like the rest of the app, an assignment with status 'active' means the tenant occupies the room,
+	// so this page and its End assignment button agree with the rooms and tenants lists.
 	const [row] = await db
 		.select({
 			roomId: rooms.roomId,
@@ -98,11 +99,6 @@ export async function getRoomDetails(roomId: string): Promise<RoomDetails | null
 			and(
 				eq(tenantRoomAssignment.roomId, rooms.roomId),
 				eq(tenantRoomAssignment.status, "active"),
-				lte(tenantRoomAssignment.startDate, today),
-				or(
-					isNull(tenantRoomAssignment.endDate),
-					gte(tenantRoomAssignment.endDate, today),
-				),
 			),
 		)
 		.leftJoin(tenants, eq(tenants.tenantId, tenantRoomAssignment.tenantId))
@@ -115,6 +111,7 @@ export async function getRoomDetails(roomId: string): Promise<RoomDetails | null
 			),
 		)
 		.where(eq(rooms.roomId, roomId))
+		.orderBy(desc(tenantRoomAssignment.startDate))
 		.limit(1);
 
 	if (!row) return null;
@@ -125,8 +122,6 @@ export async function getRoomDetails(roomId: string): Promise<RoomDetails | null
 		.where(and(
 			eq(tenantRoomAssignment.roomId, roomId),
 			eq(tenantRoomAssignment.status, "active"),
-			lte(tenantRoomAssignment.startDate, today),
-			gte(tenantRoomAssignment.endDate, today),
 		));
 
 	return {
@@ -176,6 +171,8 @@ export async function EndRoomAssignment(roomId: string) {
 			eq(tenantRoomAssignment.roomId, roomId),
 			eq(tenantRoomAssignment.status, "active"),
 		))
+		// Same assignment the room page shows.
+		.orderBy(desc(tenantRoomAssignment.startDate))
 		.limit(1);
 
 	if (!assignment) {
@@ -220,21 +217,49 @@ export async function EditRoomDetails(
   formData: FormData,
 ): Promise<UpdateActionState> {
 
-	const roomId = String(formData.get("roomId"));
+	const roomId = String(formData.get("roomId") ?? "");
+	if (!roomId.trim()) return {success: false, error: "A valid room is required."};
+
+	// Blank house name keeps the current house, so it is validated only when given.
 	const rawName = formData.get("boardingHouseName");
-	const house = rawName ? HouseNameSchema.safeParse(rawName) : undefined;
-	if (house && !house.success) return {success: false, error: house.error.issues[0].message};
+	const toNumber = (value: FormDataEntryValue | null) => {
+		const text = String(value ?? "").replace(/,/g, "").trim();
+		return text === "" ? Number.NaN : Number(text);
+	};
+	const parsed = CreateRoomSchema.safeParse({
+		boardingHouseName: rawName ? String(rawName) : undefined,
+		roomNumber: String(formData.get("roomName") ?? ""),
+		monthlyRent: toNumber(formData.get("monthlyRent")),
+		maxOccupancy: toNumber(formData.get("maxOccupancy")),
+	});
+	if (!parsed.success) return {success: false, error: parsed.error.issues[0].message};
+	const input = parsed.data;
+
 	try {
-		await db.transaction(async (tx) => {
-			const boardingHouseId = house?.success ? await resolveHouseId(tx, house.data) : undefined;
+		const outcome = await db.transaction(async (tx) => {
+			const [occupants] = await tx
+				.select({count: sql<number>`count(*)`})
+				.from(tenantRoomAssignment)
+				.where(and(
+					eq(tenantRoomAssignment.roomId, roomId),
+					eq(tenantRoomAssignment.status, "active"),
+				));
+			const current = Number(occupants?.count ?? 0);
+			if (input.maxOccupancy < current) {
+				return {success: false, error: `Max occupancy can't be lower than the ${current} current ${current === 1 ? "tenant" : "tenants"}.`};
+			}
+
+			const boardingHouseId = input.boardingHouseName ? await resolveHouseId(tx, input.boardingHouseName) : undefined;
 			const [room] = await tx.update(rooms).set({
 				boardingHouseId,
-				roomNumber: formData.get("roomName")?.toString(),
-				monthlyRent: formData.get("monthlyRent")?.toString(),
-				maxOccupancy: Number(formData.get("maxOccupancy")),
+				roomNumber: input.roomNumber,
+				monthlyRent: input.monthlyRent.toFixed(2),
+				maxOccupancy: input.maxOccupancy,
 			}).where(eq(rooms.roomId, roomId)).returning({id: rooms.roomId});
-			if (!room) throw new Error("Room not found");
+			if (!room) return {success: false, error: "Room not found."};
+			return null;
 		});
+		if (outcome) return outcome;
 	} catch (error) {
 		return {success: false, error: isDuplicateRoomNumber(error)
 			? "This room identifier already exists in that house." : "Could not update the room."};
