@@ -70,6 +70,11 @@
   --be-shadow-card: 0 1px 2px rgba(28, 26, 24, 0.03);
   --be-shadow-raised: 0 1px 2px rgba(28, 26, 24, 0.05), 0 12px 32px -12px rgba(28, 26, 24, 0.18);
 
+  /* Motion */
+  --be-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --be-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --be-dur-hover: 140ms;
+
   --be-focus-width: 2px;
   --be-focus-gap: 2px;
 
@@ -211,16 +216,15 @@
     gap: 2px;
   }
   .app-nav-label {
-    max-height: 20px;
     margin: 0 0 4px;
     padding: 0 8px;
+    overflow: hidden;
+    white-space: nowrap;
     color: var(--be-text-muted);
     font-size: 10.5px;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    opacity: 1;
-    transition: max-height 220ms ease, opacity 160ms ease, margin 220ms ease, padding 220ms ease;
   }
   .app-nav-link {
     display: flex;
@@ -232,12 +236,12 @@
     color: var(--be-text-secondary);
     font-size: var(--be-type-body);
     font-weight: 500;
-    transition: background-color 140ms ease, color 140ms ease;
+    transition: background-color var(--be-dur-hover) ease, color var(--be-dur-hover) ease;
   }
   .app-nav-link svg {
     flex: none;
     color: var(--be-text-muted);
-    transition: color 140ms ease;
+    transition: color var(--be-dur-hover) ease;
   }
   @media (hover: hover) and (pointer: fine) {
     .app-nav-link:hover {
@@ -395,7 +399,7 @@
     font-size: var(--be-type-caption);
     font-weight: 500;
     cursor: pointer;
-    transition: background-color 140ms ease, color 140ms ease;
+    transition: background-color var(--be-dur-hover) ease, color var(--be-dur-hover) ease;
   }
   @media (hover: hover) and (pointer: fine) {
     .app-signout:hover,
@@ -435,19 +439,6 @@
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
-    transition: max-width 220ms ease, opacity 160ms ease, margin 220ms ease;
-  }
-  .app-brand-label {
-    max-width: 150px;
-    opacity: 1;
-  }
-  .app-nav-link-label {
-    max-width: 180px;
-    opacity: 1;
-  }
-  .app-house-details {
-    max-width: 160px;
-    opacity: 1;
   }
   .app-sidebar-toggle {
     width: 32px;
@@ -460,7 +451,7 @@
     background: var(--be-surface);
     color: var(--be-text-secondary);
     cursor: pointer;
-    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    transition: background-color var(--be-dur-hover) ease, color var(--be-dur-hover) ease, border-color var(--be-dur-hover) ease;
   }
   @media (hover: hover) and (pointer: fine) {
     .app-sidebar-toggle:hover {
@@ -475,9 +466,66 @@
   }
 
   @media (min-width: 901px) {
+    /* Collapsing animates only the sidebar's width. Padding, gaps and alignment are the same in
+       both states, so the nav icons stay put: 12px padding + 8px + half an icon = 28px, the
+       centre of the 56px collapsed sidebar. */
     .app-sidebar {
       overflow-x: hidden;
-      transition: width 240ms ease, flex-basis 240ms ease, padding 240ms ease;
+      padding-right: 12px;
+      padding-left: 12px;
+    }
+    .app-sidebar-header {
+      gap: 0;
+    }
+    /* Takes only the space the toggle leaves, which is none once collapsed. */
+    .app-sidebar-header .app-brand {
+      flex: 1 1 0;
+      width: 0;
+      padding: 0;
+    }
+    .app-brand-mark {
+      flex: none;
+      margin-left: 3px;
+    }
+    .app-nav,
+    .app-nav-group,
+    .app-sidebar-foot {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .app-nav-link {
+      min-width: 0;
+    }
+    /* Labels keep their width and are clipped by the narrowing sidebar. */
+    .app-brand-label,
+    .app-nav-link-label,
+    .app-house-details {
+      flex: none;
+    }
+    .app-house {
+      overflow: hidden;
+    }
+    .app-copyright {
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    /* data-animating is set only while the toggle is being used, so resizing across the
+       breakpoint doesn't animate. These are the expanding timings. */
+    .app-sidebar[data-animating] .app-brand,
+    .app-sidebar[data-animating] .app-nav-label,
+    .app-sidebar[data-animating] .app-nav-link-label,
+    .app-sidebar[data-animating] .app-house-details,
+    .app-sidebar[data-animating] .app-copyright {
+      transition: opacity 150ms var(--be-ease-out) 90ms;
+    }
+    .app-sidebar[data-animating][data-collapsed="true"] .app-nav-label,
+    .app-sidebar[data-animating][data-collapsed="true"] .app-nav-link-label,
+    .app-sidebar[data-animating][data-collapsed="true"] .app-house-details,
+    .app-sidebar[data-animating][data-collapsed="true"] .app-copyright {
+      transition: opacity 100ms var(--be-ease-out);
+    }
+    .app-sidebar[data-animating][data-collapsed="true"] .app-brand {
+      transition: opacity 100ms var(--be-ease-out), visibility 0s linear 100ms;
     }
     .app-nav-group {
       padding: 10px 0;
@@ -489,58 +537,29 @@
     }
 
     .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-sidebar {
-      width: 64px;
-      flex-basis: 64px;
-      padding-right: 8px;
-      padding-left: 8px;
-    }
-    .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-sidebar-header {
-      flex-direction: column;
-      gap: 10px;
+      width: 56px;
+      flex-basis: 56px;
     }
     .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-brand {
-      width: 100%;
-      flex: none;
-      justify-content: center;
-      padding: 0;
+      opacity: 0;
+      visibility: hidden;
     }
-    .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-brand-label,
+    .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-nav-label,
     .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-nav-link-label,
-    .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-house-details {
-      max-width: 0;
-      margin: 0;
+    .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-house-details,
+    .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-copyright {
       opacity: 0;
-    }
-    .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-nav-label {
-      max-height: 0;
-      margin: 0;
-      padding-top: 0;
-      padding-bottom: 0;
-      opacity: 0;
-      overflow: hidden;
     }
     .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-nav-group {
-      padding: 8px 0;
       border-color: transparent;
     }
-    .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-nav-link {
-      justify-content: center;
-      gap: 0;
-      padding-right: 0;
-      padding-left: 0;
-    }
     .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-house {
-      justify-content: center;
-      gap: 0;
-      padding: 6px 0;
       border-color: transparent;
       background: transparent;
     }
-    .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-copyright {
-      height: 0;
-      margin: 0;
-      overflow: hidden;
-      opacity: 0;
+    /* Centres the house mark without changing the card's padding. */
+    .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-house-mark {
+      transform: translateX(-7px);
     }
     .app-sidebar[data-collapsed="true"] .sidebar-desktop-icon:not(.is-collapsed) {
       display: none;
@@ -553,9 +572,8 @@
        position: fixed lets the label escape the sidebar's overflow clipping. */
     .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-nav-link:focus-visible .app-nav-link-label {
       position: fixed;
-      left: 70px;
+      left: 62px;
       z-index: 40;
-      max-width: none;
       padding: 4px 8px;
       border-radius: var(--be-radius-control);
       background: var(--be-tooltip);
@@ -570,9 +588,8 @@
   @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
     .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-nav-link:hover .app-nav-link-label {
       position: fixed;
-      left: 70px;
+      left: 62px;
       z-index: 40;
-      max-width: none;
       padding: 4px 8px;
       border-radius: var(--be-radius-control);
       background: var(--be-tooltip);
@@ -582,6 +599,15 @@
       opacity: 1;
       pointer-events: none;
       transition: none;
+    }
+  }
+
+  @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+    .app-sidebar[data-animating] {
+      transition: flex-basis 240ms var(--be-ease-drawer);
+    }
+    .app-sidebar[data-animating] .app-house-mark {
+      transition: transform 240ms var(--be-ease-drawer);
     }
   }
 
@@ -627,7 +653,9 @@
       overflow-x: auto;
       opacity: 1;
       visibility: visible;
-      transition: max-height 220ms ease, opacity 160ms ease, margin 220ms ease, padding 220ms ease, visibility 0s;
+    }
+    .app-sidebar[data-animating] .app-nav {
+      transition: max-height 200ms var(--be-ease-out), margin 200ms var(--be-ease-out), padding 200ms var(--be-ease-out), opacity 160ms var(--be-ease-out) 60ms, visibility 0s;
     }
     .app-sidebar[data-collapsed="true"] .app-nav {
       max-height: 0;
@@ -637,7 +665,9 @@
       overflow: hidden;
       opacity: 0;
       visibility: hidden;
-      transition: max-height 220ms ease, opacity 160ms ease, margin 220ms ease, padding 220ms ease, visibility 0s linear 220ms;
+    }
+    .app-sidebar[data-animating][data-collapsed="true"] .app-nav {
+      transition: max-height 200ms var(--be-ease-out), margin 200ms var(--be-ease-out), padding 200ms var(--be-ease-out), opacity 120ms var(--be-ease-out), visibility 0s linear 200ms;
     }
     .app-nav-group {
       display: flex;
@@ -677,14 +707,13 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .app-sidebar,
-    .app-brand-label,
-    .app-nav-label,
-    .app-nav-link-label,
-    .app-house-details,
-    .app-nav {
-      transition-duration: 0.01ms !important;
+  /* Reduced motion keeps the mobile nav's fade and drops its movement. */
+  @media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+    .app-sidebar[data-animating] .app-nav {
+      transition: opacity 160ms var(--be-ease-out) 60ms, visibility 0s;
+    }
+    .app-sidebar[data-animating][data-collapsed="true"] .app-nav {
+      transition: opacity 120ms var(--be-ease-out), visibility 0s linear 120ms;
     }
   }
 
@@ -919,7 +948,7 @@
     text-align: center;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    transition: background-color var(--be-dur-hover) ease, border-color var(--be-dur-hover) ease, color var(--be-dur-hover) ease;
   }
   .be-button.is-lg {
     min-height: 40px;
@@ -954,12 +983,48 @@
       border-color: var(--be-danger-text);
     }
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .be-button.is-primary {
+      transition: background-color var(--be-dur-hover) ease, border-color var(--be-dur-hover) ease, color var(--be-dur-hover) ease, transform 160ms var(--be-ease-out);
+    }
+    .be-button.is-primary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+  }
   .be-button:disabled {
     opacity: 0.65;
     cursor: not-allowed;
   }
   .be-button[aria-busy="true"] {
     cursor: progress;
+  }
+
+  /* Receipt dialog entrance (app/payments/PaymentDetail) */
+  .receipt-dialog[open],
+  .receipt-dialog[open]::backdrop {
+    opacity: 1;
+  }
+  .receipt-dialog[open] {
+    transition: opacity 220ms var(--be-ease-out);
+  }
+  .receipt-dialog[open]::backdrop {
+    transition: opacity 200ms var(--be-ease-out);
+  }
+  @starting-style {
+    .receipt-dialog[open],
+    .receipt-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .receipt-dialog[open] {
+      transition: opacity 220ms var(--be-ease-out), transform 220ms var(--be-ease-out);
+    }
+    @starting-style {
+      .receipt-dialog[open] {
+        transform: scale(0.96);
+      }
+    }
   }
 
   /* Fields (app/components/ui/Field) */
@@ -1316,7 +1381,6 @@
   }
   .tenant-row {
     cursor: pointer;
-    transition: background-color 140ms ease;
   }
   @media (hover: hover) and (pointer: fine) {
     .tenant-row:hover {
@@ -1369,7 +1433,7 @@
     font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 140ms ease, border-color 140ms ease;
+    transition: background-color var(--be-dur-hover) ease, border-color var(--be-dur-hover) ease;
   }
   .tenant-archive-link {
     min-height: 40px;
@@ -1693,9 +1757,7 @@
   .tenant-skeleton-block {
     display: block;
     border-radius: 7px;
-    background: linear-gradient(100deg, var(--be-skeleton-base) 20%, var(--be-skeleton-shine) 42%, var(--be-skeleton-base) 64%);
-    background-size: 220% 100%;
-    animation: tenant-skeleton-shimmer 1.5s ease-in-out infinite;
+    background: var(--be-skeleton-base);
   }
   .tenant-skeleton-title {
     width: 145px;
@@ -2035,9 +2097,7 @@
     width: 100%;
     margin-top: auto;
     border-radius: 9px;
-    background: repeating-linear-gradient(to bottom, transparent 0, transparent 47px, var(--be-border-subtle) 48px), linear-gradient(100deg, var(--be-skeleton-base) 20%, var(--be-skeleton-shine) 42%, var(--be-skeleton-base) 64%);
-    background-size: auto, 220% 100%;
-    animation: tenant-skeleton-shimmer 1.5s ease-in-out infinite;
+    background: repeating-linear-gradient(to bottom, transparent 0, transparent 47px, var(--be-border-subtle) 48px), var(--be-skeleton-base);
   }
   .page-skeleton-detail-grid {
     display: grid;
@@ -2121,9 +2181,7 @@
   .auth-skeleton-form-inner .auth-skeleton-field > span {
     display: block;
     border-radius: 8px;
-    background: linear-gradient(100deg, var(--be-skeleton-base) 20%, var(--be-skeleton-shine) 42%, var(--be-skeleton-base) 64%);
-    background-size: 220% 100%;
-    animation: tenant-skeleton-shimmer 1.5s ease-in-out infinite;
+    background: var(--be-skeleton-base);
   }
   .auth-skeleton-mark {
     width: 70px;
@@ -2308,17 +2366,36 @@
       min-width: 590px;
     }
   }
+  /* Shimmer: a highlight slides across each block with transform only. */
+  .tenant-skeleton-block,
+  .page-skeleton-chart-area,
+  .auth-page-skeleton-brand > span,
+  .auth-skeleton-form-inner > span,
+  .auth-skeleton-form-inner .auth-skeleton-field > span {
+    position: relative;
+    overflow: hidden;
+  }
+  .tenant-skeleton-block::after,
+  .page-skeleton-chart-area::after,
+  .auth-page-skeleton-brand > span::after,
+  .auth-skeleton-form-inner > span::after,
+  .auth-skeleton-form-inner .auth-skeleton-field > span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--be-skeleton-shine), transparent);
+    transform: translateX(-100%);
+    animation: tenant-skeleton-shimmer 1.4s linear infinite;
+  }
   @keyframes tenant-skeleton-shimmer {
-    to { background-position: -220% 0; }
+    to { transform: translateX(100%); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tenant-skeleton-block,
-    .page-skeleton-chart-area {
-      animation: none;
-    }
-    .auth-page-skeleton-brand > span,
-    .auth-skeleton-form-inner > span,
-    .auth-skeleton-form-inner .auth-skeleton-field > span {
+    .tenant-skeleton-block::after,
+    .page-skeleton-chart-area::after,
+    .auth-page-skeleton-brand > span::after,
+    .auth-skeleton-form-inner > span::after,
+    .auth-skeleton-form-inner .auth-skeleton-field > span::after {
       animation: none;
     }
   }
@@ -2468,7 +2545,7 @@
     font-size: 12.5px;
     font-weight: 500;
     cursor: pointer;
-    transition: background-color 140ms ease, color 140ms ease;
+    transition: background-color var(--be-dur-hover) ease, color var(--be-dur-hover) ease;
   }
   .filter-chip span {
     color: var(--be-text-muted);

@@ -91,7 +91,7 @@ export default function LoginForm({
             </label>
             <Link
               href="/forgot-password"
-              className="text-sm text-(--be-text-secondary) underline underline-offset-4 transition hover:text-(--be-action-primary)"
+              className="text-sm text-(--be-text-secondary) underline underline-offset-4 transition-[color] duration-(--be-dur-hover) hover:text-(--be-action-primary)"
             >
               Forgot password?
             </Link>

@@ -131,7 +131,7 @@ export default function ForgotPasswordForm({
 
       <Link
         href="/login"
-        className="mx-auto mt-8 flex w-fit items-center gap-1.5 text-sm text-(--be-text-secondary) transition hover:text-(--be-action-primary)"
+        className="mx-auto mt-8 flex w-fit items-center gap-1.5 text-sm text-(--be-text-secondary) transition-[color] duration-(--be-dur-hover) hover:text-(--be-action-primary)"
       >
         <ArrowLeft size={15} aria-hidden="true" />
         Back to sign in

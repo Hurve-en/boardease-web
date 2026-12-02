@@ -25,7 +25,7 @@ export default function PasswordField({ id, label, ...props }: PasswordFieldProp
           aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
           aria-pressed={visible}
           aria-controls={id}
-          className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-(--be-text-muted) transition hover:bg-white hover:text-(--be-text-primary)"
+          className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-(--be-text-muted) transition-[background-color,color] duration-(--be-dur-hover) hover:bg-white hover:text-(--be-text-primary)"
         >
           {visible ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
         </button>
