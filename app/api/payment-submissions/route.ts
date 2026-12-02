@@ -136,6 +136,13 @@ export async function GET(request: Request) {
     if (auth.response) return withCors(auth.response);
 
     const billId = new URL(request.url).searchParams.get("billId");
+    // An empty or missing billId still lists every submission, as before.
+    if (billId && !z.uuid().safeParse(billId).success) {
+        return withCors(NextResponse.json(
+            { error: "Invalid bill id." },
+            { status: 400 },
+        ));
+    }
 
     try {
         const supabaseAdmin = createSupabaseAdminClient();

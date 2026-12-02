@@ -7,13 +7,14 @@ import {and, eq, isNull, sql} from "drizzle-orm";
 import {db} from "@/db";
 import {
 	bills,
+	boardingHouses,
 	payments,
 	profiles,
 	rooms,
 	tenantRoomAssignment,
 	tenants,
 } from "@/db/schema";
-import {calculateTotal} from "@/lib/bill-math";
+import {calculateTotal, toCents} from "@/lib/bill-math";
 import type {UpdateBillInput} from "@/lib/definitions";
 
 // tenant current room
@@ -33,6 +34,7 @@ export async function getBillableTenants() {
 			tenantId: tenants.tenantId,
 			name: sql<string>`${tenants.firstName} || ' ' || ${tenants.lastName}`,
 			roomNumber: rooms.roomNumber,
+			houseName: boardingHouses.name,
 			monthlyRent: rooms.monthlyRent,
 		})
 		.from(tenants)
@@ -44,6 +46,7 @@ export async function getBillableTenants() {
 			),
 		)
 		.innerJoin(rooms, eq(rooms.roomId, tenantRoomAssignment.roomId))
+		.leftJoin(boardingHouses, eq(boardingHouses.id, rooms.boardingHouseId))
 		.where(isNull(tenants.archivedAt))
 		.orderBy(tenants.firstName);
 }
@@ -97,6 +100,8 @@ export async function createBill(input: NewBill) {
 				waterCharge: input.waterCharge.toFixed(2),
 				totalAmount: total,
 				outstandingBalance: total,
+				// Nothing to collect on a ₱0 bill, so it is settled from the start (same rule as updateBill).
+				status: toCents(Number(total)) === 0 ? "paid" : "unpaid",
 			})
 			.returning();
 

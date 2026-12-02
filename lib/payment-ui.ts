@@ -37,7 +37,7 @@ export function currentMonth(){
 
 // Accepts "YYYY-MM" from the URL, otherwise falls back to the current month.
 export function resolveMonth(value?: string){
-    return value && /^\d{4}-\d{2}$/.test(value) ? value : currentMonth();
+    return value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : currentMonth();
 }
 
 export const money = (value: string | number) =>

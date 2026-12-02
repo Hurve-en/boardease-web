@@ -15,11 +15,11 @@ export default async function PaymentPage({
 }){
     await verifyAdmin();
     const month = resolveMonth((await searchParams).month);
-    const { received, pending } = await getPaymentsOverview(month);
+    const { received, pending, receivedTotal } = await getPaymentsOverview(month);
 
     return(
         <DashboardShell section="PAYMENTS">
-            <PaymentsOverview month={month} received={received} pending={pending}>
+            <PaymentsOverview month={month} received={received} receivedTotal={receivedTotal} pending={pending}>
                 <PaymentRoomList key={month} initialMonth={month} />
             </PaymentsOverview>
         </DashboardShell>

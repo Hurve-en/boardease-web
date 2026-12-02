@@ -209,13 +209,15 @@ const tenantName = sql<string>`${tenants.firstName} || ' ' || ${tenants.lastName
 export async function getPaymentsOverview(month: string): Promise<{
     received: ReceivedPayment[];
     pending: PendingProof[];
+    // Every payment toward this month's bills, including fully paid ones (matches the dashboard "Collected").
+    receivedTotal: { amount: string; count: number };
 }> {
     const activeRoom = and(
         eq(tenants.tenantId, tenantRoomAssignment.tenantId),
         eq(tenantRoomAssignment.status, "active"),
     );
 
-    const [received, pending] = await Promise.all([
+    const [received, pending, [totals]] = await Promise.all([
         db
             .select({
                 paymentId: payments.paymentId,
@@ -254,9 +256,21 @@ export async function getPaymentsOverview(month: string): Promise<{
             .leftJoin(rooms, eq(tenantRoomAssignment.roomId, rooms.roomId))
             .where(eq(paymentSubmissions.status, "pending"))
             .orderBy(desc(paymentSubmissions.submittedAt)),
+        db
+            .select({
+                amount: sql<string>`coalesce(sum(${payments.amount}), 0)`,
+                count: sql<number>`count(*)`,
+            })
+            .from(payments)
+            .innerJoin(bills, eq(payments.billId, bills.billId))
+            .where(eq(bills.billingMonth, `${month}-01`)),
     ]);
 
-    return { received, pending };
+    return {
+        received,
+        pending,
+        receivedTotal: { amount: totals?.amount ?? "0", count: Number(totals?.count ?? 0) },
+    };
 }
 
 export async function getPaidBillHistory(month: string): Promise<PaidBillHistoryItem[]> {
