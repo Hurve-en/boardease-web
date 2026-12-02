@@ -5,13 +5,7 @@ import { notifications } from "@/db/schema";
 import { authorize } from "@/lib/api-auth";
 import { inboxScope, listNotifications } from "@/lib/notifications";
 
-const headers = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, PATCH, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
-  "Cache-Control": "private, no-store",
-};
-export function OPTIONS() { return new Response(null, { status: 204, headers }); }
+const headers = { "Cache-Control": "private, no-store" };
 
 export async function GET(request: Request) {
   const auth = await authorize(request, ["admin", "tenant"], { headers });

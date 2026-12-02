@@ -15,14 +15,6 @@ const nextConfig: NextConfig = {
           {key: "X-Content-Type-Options", value: "nosniff"},
         ],
       },
-      {
-        source: "/api/:path*",
-        headers: [
-          {key: "Access-Control-Allow-Origin", value: "*"},
-          {key: "Access-Control-Allow-Methods", value: "GET, POST, PUT, PATCH, DELETE, OPTIONS"},
-          {key: "Access-Control-Allow-Headers", value: "Authorization, Content-Type, Accept"},
-        ],
-      },
     ];
   },
 };

@@ -17,38 +17,18 @@ const SubmissionPageSchema = z.object({
     before: z.coerce.date().optional(),
 });
 
-const corsHeaders = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
-};
-
-function withCors(response: NextResponse) {
-    Object.entries(corsHeaders).forEach(([name, value]) => {
-        response.headers.set(name, value);
-    });
-    return response;
-}
-
-export function OPTIONS() {
-    return new NextResponse(null, {
-        status: 204,
-        headers: corsHeaders,
-    });
-}
-
 export async function POST(request: Request){
-    const auth = await authorize(request, ["tenant"], { headers: corsHeaders });
+    const auth = await authorize(request, ["tenant"]);
     if (auth.response) return auth.response;
 
     const body = await request.json().catch(() => null);
     const parsed = CreatePaymentSubmissionSchema.safeParse(body);
 
     if(!parsed.success){
-        return withCors(NextResponse.json(
+        return NextResponse.json(
             { error: parsed.error.issues[0].message },
             { status: 400 },
-        ));
+        );
     }
 
     // The receipt must live in this tenant's own storage folder
@@ -58,10 +38,10 @@ export async function POST(request: Request){
         !receiptPath.startsWith(`${auth.user.id}/`) ||
         receiptPath.includes("..")
     ){
-        return withCors(NextResponse.json(
+        return NextResponse.json(
             { error: "Invalid receipt path." },
             { status: 400 },
-        ));
+        );
     }
 
     try{
@@ -85,7 +65,7 @@ export async function POST(request: Request){
             .limit(1);
 
         if(!bill){
-            return withCors(NextResponse.json({ error: "Bill not found." }, { status: 404 }));
+            return NextResponse.json({ error: "Bill not found." }, { status: 404 });
         }
 
         // Compare whole cents to avoid floating-point money comparisons.
@@ -93,10 +73,10 @@ export async function POST(request: Request){
         const balanceCents = Math.round(Number(bill.outstandingBalance) * 100);
 
         if(amountCents > balanceCents){
-            return withCors(NextResponse.json(
+            return NextResponse.json(
                 { error: "Amount exceeds the bill balance." },
                 { status: 400 },
-            ));
+            );
         }
 
         const result = await db.transaction(async tx => {
@@ -135,36 +115,36 @@ export async function POST(request: Request){
         });
 
         if (!result) {
-            return withCors(NextResponse.json(
+            return NextResponse.json(
                 { error: "You already sent a payment proof for this bill that is waiting for review. You can send another once it has been reviewed." },
                 { status: 409 },
-            ));
+            );
         }
         const { submission, notices } = result;
 
         // Send pushes only after the transaction has committed
         await Promise.all(notices.map((n) => sendPushForNotice(n)));
 
-        return withCors(NextResponse.json(submission, { status: 201 }));
+        return NextResponse.json(submission, { status: 201 });
     }catch{
-        return withCors(NextResponse.json(
+        return NextResponse.json(
             { error: "Failed to submit payment." },
             { status: 500 },
-        ));
+        );
     }
 }
 
 export async function GET(request: Request) {
-    const auth = await authorize(request, ["admin"], { headers: corsHeaders });
+    const auth = await authorize(request, ["admin"]);
     if (auth.response) return auth.response;
 
     const params = new URL(request.url).searchParams;
     const billId = params.get("billId");
     if (billId && !z.uuid().safeParse(billId).success) {
-        return withCors(NextResponse.json(
+        return NextResponse.json(
             { error: "Invalid bill id." },
             { status: 400 },
-        ));
+        );
     }
     // Without a billId the list is paged: newest first, `limit` rows (default 50,
     // max 100) submitted before the optional `before` timestamp.
@@ -173,10 +153,10 @@ export async function GET(request: Request) {
         before: params.get("before") || undefined,
     });
     if (!billId && !page.success) {
-        return withCors(NextResponse.json(
+        return NextResponse.json(
             { error: "Use limit=1-100 and before=<ISO timestamp>." },
             { status: 400 },
-        ));
+        );
     }
 
     try {
@@ -184,22 +164,20 @@ export async function GET(request: Request) {
             billId ? { billId } : { limit: page.data?.limit, before: page.data?.before },
         );
 
-        return withCors(NextResponse.json(submissions, { status: 200 }));
+        return NextResponse.json(submissions, { status: 200 });
     } catch (error) {
         console.error("GET PAYMENT SUBMISSION ERROR:", error);
         const missingStorageKey =
             error instanceof Error &&
             /Missing (SUPABASE_SECRET_KEY|SUPABASE_SECRET|NEXT_PUBLIC_SUPABASE_URL)/.test(error.message);
-        return withCors(
-            NextResponse.json(
+        return NextResponse.json(
                 {
                     error: missingStorageKey
                         ? "Receipt image signing is not configured. Add the Supabase server secret to the web server environment and restart it."
                         : "Failed to load payment submissions.",
                 },
                 { status: missingStorageKey ? 503 : 500 },
-            ),
-        );
+            );
     }
 }
 
@@ -210,16 +188,16 @@ const ReviewSubmissionSchema = z.object({
 });
 
 export async function PATCH(request: Request) {
-    const auth = await authorize(request, ["admin"], { headers: corsHeaders });
+    const auth = await authorize(request, ["admin"]);
     if (auth.response) return auth.response;
 
     const body = await request.json().catch(() => null);
     const parsed = ReviewSubmissionSchema.safeParse(body);
     if (!parsed.success) {
-        return withCors(NextResponse.json(
+        return NextResponse.json(
             {error: "Provide a valid submission status and review note."},
             {status: 400},
-        ));
+        );
     }
 
     try {
@@ -260,21 +238,21 @@ export async function PATCH(request: Request) {
         });
 
         if (!updated) {
-            return withCors(NextResponse.json(
+            return NextResponse.json(
                 {error: "This submission is unavailable or has already been approved."},
                 {status: 409},
-            ));
+            );
         }
 
         // Send the push only after the transaction has committed
         if (notice) await sendPushForNotice(notice);
 
-        return withCors(NextResponse.json(updated));
+        return NextResponse.json(updated);
     } catch (error) {
         console.error("PATCH PAYMENT SUBMISSION ERROR:", error);
-        return withCors(NextResponse.json(
+        return NextResponse.json(
             {error: "Failed to update the payment submission."},
             { status: 500 },
-        ));
+        );
     }
 }

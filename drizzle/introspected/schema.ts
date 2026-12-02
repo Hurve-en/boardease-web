@@ -1,3 +1,5 @@
+// Not imported by the app, reference only: `drizzle-kit pull` output describing the live
+// database. The schema the app uses is db/schema.ts.
 import { pgTable, foreignKey, uuid, numeric, text, timestamp, date, unique, pgPolicy, bigint, check, integer, index, pgEnum } from "drizzle-orm/pg-core"
 import { authUsers as usersInAuth } from "drizzle-orm/supabase"
 export { usersInAuth }

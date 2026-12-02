@@ -4,13 +4,7 @@ import { db } from "@/db";
 import { pushTokens } from "@/db/schema";
 import { authorize } from "@/lib/api-auth";
 
-const headers = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
-  "Cache-Control": "private, no-store",
-};
-export function OPTIONS() { return new Response(null, { status: 204, headers }); }
+const headers = { "Cache-Control": "private, no-store" };
 
 // How long a token must go without being re-registered before another account may claim it.
 const STALE_AFTER = "30 days";
