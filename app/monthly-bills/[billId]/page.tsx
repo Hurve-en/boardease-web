@@ -1,12 +1,13 @@
 import type {Metadata} from "next";
 import Link from "next/link";
 import {notFound} from "next/navigation";
-import {ArrowLeft, Info, Pencil} from "lucide-react";
+import {ArrowLeft, Banknote, Pencil} from "lucide-react";
 import {z} from "zod";
 import DashboardShell from "@/app/components/dashboard/DashboardShell";
 import {verifyAdmin} from "@/lib/dal";
 import {getBillDetails} from "@/lib/billing";
 import {billNumber} from "@/lib/bill-math";
+import {PAYMENTS_PATH, manilaToday} from "@/lib/payment-ui";
 
 export const metadata: Metadata = {title: "Bill details"};
 
@@ -54,6 +55,8 @@ export default async function BillDetailPage(
 	const {bill, payments} = details;
 	const status = bill.status as BillStatus;
 	const number = billNumber(bill.billingMonth, bill.roomNumber);
+	const hasBalance = Number(bill.outstandingBalance) > 0;
+	const overdue = hasBalance && bill.dueDate < manilaToday();
 	const paidSoFar =
 		payments.reduce((sum, p) => sum + Math.round(Number(p.amount) * 100), 0) /
 		100;
@@ -138,7 +141,8 @@ export default async function BillDetailPage(
 									<span className="text-xs text-(--be-text-muted)">
 										Outstanding balance
 									</span>
-									<strong className="mt-1 block text-2xl font-semibold text-(--be-action-primary)">
+									<strong
+										className={`mt-1 block text-2xl font-semibold ${overdue ? "text-(--be-danger-text)" : "text-(--be-text-primary)"}`}>
 										{money(bill.outstandingBalance)}
 									</strong>
 								</div>
@@ -199,11 +203,12 @@ export default async function BillDetailPage(
 					</div>
 
 					<aside>
-						<p className="flex gap-3 rounded-2xl bg-(--be-surface-muted) p-4 text-xs leading-relaxed text-(--be-text-secondary)">
-							<Info size={15} className="mt-0.5 shrink-0" />
-							Recording payments is part of the Payments feature and will appear
-							here.
-						</p>
+						<Link
+							href={`${PAYMENTS_PATH}/${bill.billId}?month=${bill.billingMonth.slice(0, 7)}`}
+							className="inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-lg border border-(--be-border-strong) bg-white px-4 text-[13px] font-semibold text-(--be-action-primary) hover:bg-(--be-surface-subtle)">
+							<Banknote size={15} aria-hidden="true" />
+							{hasBalance ? "Record payment" : "View payments"}
+						</Link>
 					</aside>
 				</div>
 			</div>
