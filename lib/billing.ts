@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { notifyTenant } from "./notifications";
 import { sendPushForNotice } from "./push";
 
-import {and, eq, isNull, sql} from "drizzle-orm";
+import {and, desc, eq, isNull, or, sql} from "drizzle-orm";
 import {db} from "@/db";
 import {
 	bills,
@@ -26,6 +26,9 @@ const currentRoomNumber = sql<string | null>`(
     order by ${tenantRoomAssignment.startDate} desc 
     limit 1
 )`;
+
+// Room the bill was issued for; bills created before bills.room_number existed fall back to the current room.
+const billRoomNumber = sql<string | null>`coalesce(${bills.roomNumber}, ${currentRoomNumber})`;
 
 // tenants with active room
 export async function getBillableTenants() {
@@ -89,6 +92,21 @@ export async function createBill(input: NewBill) {
 	);
 
 	const { bill, notice } = await db.transaction(async tx => {
+		// Snapshot the room so the bill number stays the same after the tenant moves:
+		// the latest stay overlapping the billing month, else the tenant's current room.
+		const overlapsMonth = sql`(${tenantRoomAssignment.startDate} < (${input.billingMonth}::date + interval '1 month')
+			and (${tenantRoomAssignment.status} = 'active' or ${tenantRoomAssignment.endDate} > ${input.billingMonth}::date))`;
+		const [room] = await tx
+			.select({roomNumber: rooms.roomNumber})
+			.from(tenantRoomAssignment)
+			.innerJoin(rooms, eq(rooms.roomId, tenantRoomAssignment.roomId))
+			.where(and(
+				eq(tenantRoomAssignment.tenantId, input.tenantId),
+				or(overlapsMonth, eq(tenantRoomAssignment.status, "active")),
+			))
+			.orderBy(desc(overlapsMonth), desc(tenantRoomAssignment.startDate))
+			.limit(1);
+
 		const [bill] = await tx
 			.insert(bills)
 			.values({
@@ -100,6 +118,7 @@ export async function createBill(input: NewBill) {
 				waterCharge: input.waterCharge.toFixed(2),
 				totalAmount: total,
 				outstandingBalance: total,
+				roomNumber: room?.roomNumber ?? null,
 				// Nothing to collect on a ₱0 bill, so it is settled from the start (same rule as updateBill).
 				status: toCents(Number(total)) === 0 ? "paid" : "unpaid",
 			})
@@ -124,7 +143,7 @@ export async function getBillsForMonth(billingMonth: string) {
 			.select({
 				billId: bills.billId,
 				tenantName: sql<string>`${tenants.firstName} || ' ' || ${tenants.lastName}`,
-				roomNumber: currentRoomNumber,
+				roomNumber: billRoomNumber,
 				billingMonth: bills.billingMonth,
 				totalAmount: bills.totalAmount,
 				outstandingBalance: bills.outstandingBalance,
@@ -191,7 +210,7 @@ export async function getBillDetails(billId: string) {
 			outstandingBalance: bills.outstandingBalance,
 			status: bills.status,
 			tenantName: sql<string>`${tenants.firstName} || ' ' || ${tenants.lastName}`,
-			roomNumber: currentRoomNumber,
+			roomNumber: billRoomNumber,
 		})
 		.from(bills)
 		.innerJoin(tenants, eq(tenants.tenantId, bills.tenantId))

@@ -3,7 +3,7 @@ import { getBoardingHouses } from "@/lib/room";
 import DashboardShell from "@/app/components/dashboard/DashboardShell";
 import EditRoomForm from "@/app/room_management/EditRoom";
 import { verifyAdmin } from "@/lib/dal";
-import { getRoomDetails } from "@/lib/room_management";
+import { DELETE_ROOM_ERRORS, getRoomDetails } from "@/lib/room_management";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Edit room" };
@@ -21,11 +21,17 @@ export default async function EditRoomPage({
 
   if (!details) notFound();
 
+  const deleteError = query.delete_error
+    ? query.delete_error === "occupied" || query.delete_error === "history"
+      ? DELETE_ROOM_ERRORS[query.delete_error]
+      : "This room could not be deleted while it has linked records."
+    : null;
+
   return (
     <DashboardShell section="ROOMS">
-      {query.delete_error ? (
+      {deleteError ? (
         <p role="alert" className="mx-auto mt-6 w-full max-w-[1200px] px-8 text-sm text-(--be-danger-text)">
-          This room could not be deleted while it has linked records.
+          {deleteError}
         </p>
       ) : null}
       <EditRoomForm
