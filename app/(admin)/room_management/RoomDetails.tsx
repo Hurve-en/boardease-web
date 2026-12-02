@@ -6,6 +6,7 @@ import { buttonClass } from "@/app/components/ui/button-class";
 import PageFrame from "@/app/components/ui/PageFrame";
 import styles from "./RoomDetails.module.css";
 import { endRoomAssignment } from "./actions";
+import { money } from "@/lib/format";
 
 export type RoomDetailsProps = {
   room: {
@@ -25,9 +26,6 @@ export type RoomDetailsProps = {
     dueDate: string;
   } | null;
 };
-
-const php = (n: number) =>
-  new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(n);
 
 const day = (d: string) =>
   new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
@@ -114,17 +112,17 @@ export default function RoomDetails({
               <dl className={`${styles.rows} ${styles.rowsPlain}`}>
                 <div className={styles.row}>
                   <dt>Monthly rent (PHP)</dt>
-                  <dd>{php(room.monthly_rent)}</dd>
+                  <dd>{money(room.monthly_rent)}</dd>
                 </div>
                 {currentBill && (
                   <>
                     <div className={styles.row}>
                       <dt>Current bill</dt>
-                      <dd>{php(currentBill.totalAmount)}</dd>
+                      <dd>{money(currentBill.totalAmount)}</dd>
                     </div>
                     <div className={styles.row}>
                       <dt>Outstanding</dt>
-                      <dd>{php(currentBill.outstandingBalance)}</dd>
+                      <dd>{money(currentBill.outstandingBalance)}</dd>
                     </div>
                   </>
                 )}
@@ -148,7 +146,7 @@ export default function RoomDetails({
               <div className={styles.rent}>{occupancy} / {maxOccupancy}</div>
               <hr />
               <div className={styles.lbl}>Monthly rent</div>
-              <div className={styles.rent}>{php(room.monthly_rent)}</div>
+              <div className={styles.rent}>{money(room.monthly_rent)}</div>
               <Link className={buttonClass({ variant: "secondary", size: "lg", className: "mt-4 w-full" })} href={assignHref}>
                 Manage assignment
               </Link>

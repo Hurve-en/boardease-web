@@ -1,6 +1,6 @@
 import {verifyAdmin} from "@/lib/dal";
 import {getBillsForMonth} from "@/lib/billing";
-import {resolveMonth} from "@/lib/payment-ui";
+import {resolveMonth} from "@/lib/dates";
 import BillsClient, {type Bill, type Summary} from "./bills-client";
 import type {Metadata} from "next";
 

@@ -12,6 +12,7 @@ import PageFrame from "@/app/components/ui/PageFrame";
 import type { UpdateActionState } from "@/lib/room_management";
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { money } from "@/lib/format";
 
 type FormValues = {
   roomName: string;
@@ -145,7 +146,7 @@ export default function EditRoomForm({
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-(--be-text-muted)">Monthly rent</dt>
-                <dd className="font-semibold text-(--be-text-primary)">₱{room.monthly_rent.toLocaleString()}</dd>
+                <dd className="font-semibold text-(--be-text-primary)">{money(room.monthly_rent)}</dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-(--be-text-muted)">Max occupancy</dt>

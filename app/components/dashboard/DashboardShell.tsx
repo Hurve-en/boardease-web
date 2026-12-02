@@ -7,17 +7,9 @@ import DashboardSidebar from "./DashboardSidebar";
 import ZoomToggle from "./ZoomToggle";
 import { ZOOM_COOKIE } from "./zoom";
 import { getAdminDisplayName } from "@/lib/admin-account";
+import { initials } from "@/lib/format";
 
 const SIDEBAR_COOKIE = "be-sidebar-collapsed";
-
-const initialsOf = (name: string) =>
-  name
-    .split(" ")
-    .filter(Boolean)
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
 
 // Session and profile lookups stream in behind a placeholder so the frame and
 // page content are not held back. Each page still runs verifyAdmin() itself.
@@ -28,7 +20,7 @@ async function AccountMenu() {
   return (
     <>
       <span className="app-account-avatar" aria-hidden="true">
-        {initialsOf(name)}
+        {initials(name)}
       </span>
       <span className="app-account-text" title={admin.email}>
         <strong>{name}</strong>

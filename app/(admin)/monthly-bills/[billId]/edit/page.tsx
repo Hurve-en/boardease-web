@@ -4,6 +4,7 @@ import {verifyAdmin} from "@/lib/dal";
 import {getBillDetails} from "@/lib/billing";
 import EditBillForm from "./EditBillForm";
 import type {Metadata} from "next";
+import {toCents} from "@/lib/bill-math";
 
 export const metadata: Metadata = {title: "Edit bill"};
 
@@ -20,7 +21,7 @@ export default async function EditBillPage(
 
 	const {bill, payments} = details;
 	const paidCents = payments.reduce(
-		(sum, p) => sum + Math.round(Number(p.amount) * 100),
+		(sum, p) => sum + toCents(Number(p.amount)),
 		0,
 	);
 

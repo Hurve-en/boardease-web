@@ -9,7 +9,7 @@ import {
 	getBillsForTenant,
 	getTenantRent,
 } from "@/lib/billing";
-import {currentBillingMonth} from "@/lib/dashboard";
+import {billingMonthStart} from "@/lib/dates";
 
 export async function GET(request: Request) {
 	const auth = await authorize(request, ["admin", "tenant"]);
@@ -17,7 +17,7 @@ export async function GET(request: Request) {
 
 	const month =
 		new URL(request.url).searchParams.get("month") ??
-		currentBillingMonth().slice(0, 7);
+		billingMonthStart().slice(0, 7);
 	if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
 		return NextResponse.json({error: "Use month=YYYY-MM."}, {status: 400});
 	}

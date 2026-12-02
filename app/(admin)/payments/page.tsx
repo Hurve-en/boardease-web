@@ -1,7 +1,7 @@
 import { verifyAdmin } from "@/lib/dal";
 import { getPaymentsOverview } from "@/lib/payment";
 import { getBillsForMonth } from "@/lib/billing";
-import { resolveMonth } from "@/lib/payment-ui";
+import { resolveMonth } from "@/lib/dates";
 import PaymentsOverview from "./PaymentsOverview";
 import PaymentRoomList from "./record-payment-form";
 import type { Metadata } from "next";

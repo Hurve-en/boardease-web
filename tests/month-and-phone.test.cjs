@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Pure helpers loaded through the existing tsx/Node runner. */
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { resolveMonth, currentMonth } = require('../lib/payment-ui');
+const { resolveMonth, currentMonth } = require('../lib/dates');
 const { normalizePhone } = require('../lib/definitions');
 
 test('resolveMonth keeps real months and falls back for impossible ones', () => {

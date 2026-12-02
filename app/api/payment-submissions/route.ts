@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import { notifyTenant } from "@/lib/notifications";
 import { sendPushForNotice } from "@/lib/push";
 import { authorize } from "@/lib/api-auth";
+import { toCents } from "@/lib/bill-math";
 import { CreatePaymentSubmissionSchema } from "@/lib/definitions";
 import { getPaymentSubmissions } from "@/lib/payment";
 import { db } from "@/db";
@@ -69,8 +70,8 @@ export async function POST(request: Request){
         }
 
         // Compare whole cents to avoid floating-point money comparisons.
-        const amountCents = Math.round(parsed.data.amount * 100);
-        const balanceCents = Math.round(Number(bill.outstandingBalance) * 100);
+        const amountCents = toCents(parsed.data.amount);
+        const balanceCents = toCents(Number(bill.outstandingBalance));
 
         if(amountCents > balanceCents){
             return NextResponse.json(

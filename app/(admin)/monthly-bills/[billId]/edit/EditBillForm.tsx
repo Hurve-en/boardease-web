@@ -9,6 +9,8 @@ import Button from "@/app/components/ui/Button";
 import {buttonClass} from "@/app/components/ui/button-class";
 import Input from "@/app/components/ui/Field";
 import PageFrame from "@/app/components/ui/PageFrame";
+import {amountInput, isDate, isMoney, toAmount} from "@/lib/amount";
+import {money, monthLabel} from "@/lib/format";
 
 export type EditableBill = {
 	billId: string;
@@ -28,29 +30,6 @@ type Errors = {
 	water?: string;
 	form?: string;
 };
-
-const AMOUNT_PATTERN = /^\d{0,8}(\.\d{0,2})?$/;
-const amountInput =
-	(set: (value: string) => void) =>
-	(e: React.ChangeEvent<HTMLInputElement>) => {
-		if (AMOUNT_PATTERN.test(e.target.value)) set(e.target.value);
-	};
-const toAmount = (value: string) =>
-	value.trim() === "" ? Number.NaN : Number(value);
-const isMoney = (n: number) =>
-	Number.isFinite(n) && n >= 0 && Math.abs(Math.round(n * 100) - n * 100) < 1e-6;
-const isDate = (value: string) =>
-	/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
-const money = (value: string | number) =>
-	new Intl.NumberFormat("en-PH", {style: "currency", currency: "PHP"}).format(
-		Number(value) || 0,
-	);
-const monthLabel = (iso: string) =>
-	new Intl.DateTimeFormat("en-GB", {
-		month: "long",
-		year: "numeric",
-		timeZone: "UTC",
-	}).format(new Date(`${iso}T00:00:00Z`));
 
 const INVALID = "Enter a valid amount (₱0.00 or more, up to 2 decimals).";
 

@@ -258,8 +258,8 @@ export async function updateBill(billId: string, input: UpdateBillInput) {
 			input.electricCharge,
 			input.waterCharge,
 		);
-		const totalCents = Math.round(Number(total) * 100);
-		const paidCents = Math.round(Number(sum?.paid ?? 0) * 100);
+		const totalCents = toCents(Number(total));
+		const paidCents = toCents(Number(sum?.paid ?? 0));
 		if (totalCents < paidCents)
 			return {
 				result: "below-paid",

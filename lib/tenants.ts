@@ -13,6 +13,7 @@ import {
 } from "@/db/schema";
 import { UpdateActionState } from "./room_management";
 import { isUniqueViolation, violatedConstraint } from "./db-errors";
+import { dayAfter, manilaToday } from "./dates";
 
 export type TenantData = {
 
@@ -374,20 +375,6 @@ export async function AssignRoom(input: {
 
 
 
-
-function manilaToday() {
-    return new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Manila",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    }).format(new Date());
-}
-
-function dayAfter(value: string) {
-    const [year, month, day] = value.split("-").map(Number);
-    return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
-}
 
 export async function setTenantArchived(
     tenantId: string,

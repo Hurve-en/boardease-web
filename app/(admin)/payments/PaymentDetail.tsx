@@ -4,22 +4,13 @@ import { useEffect, useRef, useState, useTransition, type ReactNode } from "reac
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
-import { billNumber } from "@/lib/bill-math";
+import { billNumber, toCents } from "@/lib/bill-math";
 import Button from "@/app/components/ui/Button";
 import { buttonClass } from "@/app/components/ui/button-class";
 import Input from "@/app/components/ui/Field";
-import {
-    PAYMENTS_PATH,
-    manilaToday,
-    money,
-    monthLabel,
-    dateTime,
-    statusClass,
-    submissionStatusClass,
-    statusLabel,
-    type Bill,
-    type Receipt,
-} from "@/lib/payment-ui";
+import { manilaToday } from "@/lib/dates";
+import { dateTime, money, monthLabel, statusClass, statusLabel } from "@/lib/format";
+import { PAYMENTS_PATH, type Bill, type Receipt } from "@/lib/payment-ui";
 
 function Detail({ label, children }: { label: string; children: ReactNode }){
     return (
@@ -39,7 +30,7 @@ function ReceiptDetails({ receipt }: { receipt: Receipt }){
     return (
         <div className="grid gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className={submissionStatusClass(receipt.status)}>
+                <span className={statusClass(receipt.status)}>
                     {statusLabel(receipt.status)}
                 </span>
                 <strong className="text-xl text-(--be-text-primary)">{money(receipt.amount)}</strong>
@@ -129,8 +120,8 @@ export default function PaymentDetail({
             requestAnimationFrame(() => document.getElementById(`payment-${field}`)?.focus());
         }
 
-        const amountInCents = Math.round(Number(amount) * 100);
-        const balanceInCents = Math.round(Number(bill.outstandingBalance) * 100);
+        const amountInCents = toCents(Number(amount));
+        const balanceInCents = toCents(Number(bill.outstandingBalance));
 
         if (!/^\d+(\.\d{1,2})?$/.test(amount) || amountInCents <= 0) {
             fieldError("amount", "Enter an amount greater than zero with up to two decimal places.");

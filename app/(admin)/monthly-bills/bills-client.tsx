@@ -18,6 +18,7 @@ import StatSkeletonCards from "@/app/components/dashboard/StatSkeletonCards";
 import {buttonClass} from "@/app/components/ui/button-class";
 import StatCard from "@/app/components/ui/StatCard";
 import MonthPicker from "@/app/components/MonthPicker";
+import {money, monthLabel} from "@/lib/format";
 
 type BillStatus = "paid" | "partial" | "unpaid";
 export type Bill = {
@@ -37,11 +38,6 @@ export type Summary = {
 };
 type Filter = "all" | BillStatus;
 
-const money = (value: string | number) =>
-	new Intl.NumberFormat("en-PH", {style: "currency", currency: "PHP"}).format(
-		Number(value) || 0,
-	);
-
 const shortDate = (iso: string) =>
 	new Intl.DateTimeFormat("en-GB", {
 		day: "numeric",
@@ -49,13 +45,6 @@ const shortDate = (iso: string) =>
 		year: "numeric",
 		timeZone: "UTC",
 	}).format(new Date(`${iso}T00:00:00Z`));
-
-const monthLabel = (month: string) =>
-	new Intl.DateTimeFormat("en-GB", {
-		month: "long",
-		year: "numeric",
-		timeZone: "UTC",
-	}).format(new Date(`${month}-01T00:00:00Z`));
 
 // The month's bills are loaded on the server (?month=YYYY-MM); filtering and
 // search stay on the client, and Refresh re-renders the server page.

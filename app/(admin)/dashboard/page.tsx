@@ -1,6 +1,6 @@
 import { verifyAdmin } from "@/lib/dal";
 import { getDashboardData } from "@/lib/dashboard";
-import { resolveMonth } from "@/lib/payment-ui";
+import { resolveMonth } from "@/lib/dates";
 import { getAdminDisplayName } from "@/lib/admin-account";
 import DashboardView from "./DashboardView";
 import type { Metadata } from "next";

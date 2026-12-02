@@ -4,6 +4,7 @@ import {getRoomSummary} from "@/lib/room";
 
 import {and, eq, gt, isNull, lt, sql} from "drizzle-orm";
 import {db} from "@/db";
+import {billingMonthStart, manilaToday} from "@/lib/dates";
 import {
 	rooms,
 	bills,
@@ -55,26 +56,8 @@ export type DashboardData = {
 	}[];
 };
 
-export function currentBillingMonth(now = new Date()): string {
-	const [year, month] = new Intl.DateTimeFormat("en-CA", {
-		timeZone: "Asia/Manila",
-		year: "numeric",
-		month: "2-digit",
-	})
-		.format(now)
-		.split("-");
-
-	return `${year}-${month}-01`;
-}
-
-function currentDate(now = new Date()): string {
-	return new Intl.DateTimeFormat("en-CA", {
-		timeZone: "Asia/Manila",
-	}).format(now);
-}
-
-export async function getDashboardData(month = currentBillingMonth()): Promise<DashboardData> {
-	const today = currentDate();
+export async function getDashboardData(month = billingMonthStart()): Promise<DashboardData> {
+	const today = manilaToday();
 	const [roomSummary, billing, overdue, recentPayments, tenantSummary, ledger, totalCollected] =
 		await Promise.all([
 			getRoomSummary(),

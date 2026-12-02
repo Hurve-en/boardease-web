@@ -15,6 +15,7 @@ import { resolveHouseId, isDuplicateRoomNumber } from "./room";
 import { isForeignKeyViolation } from "./db-errors";
 import { CreateRoomSchema } from "./definitions";
 import { revalidatePath } from "next/cache";
+import { billingMonthStart, dayAfter, manilaToday } from "./dates";
 
 export type RoomDetails = {
   room: {
@@ -47,27 +48,8 @@ export type RoomDetails = {
   } | null;
 };
 
-export function CurrentMonthlyBill(now = new Date()): string {
-	const [year, month] = new Intl.DateTimeFormat("en-CA", {
-		timeZone: "Asia/Manila",
-		year: "numeric",
-		month: "2-digit",
-	})
-		.format(now)
-		.split("-");
-	return `${year}-${month}-01`;
-}
-
-function currentDate(now = new Date()): string {
-	return new Intl.DateTimeFormat("en-CA", {
-		timeZone: "Asia/Manila",
-	}).format(now);
-}
-
-
-
 export async function getRoomDetails(roomId: string): Promise<RoomDetails | null> {
-	const month = CurrentMonthlyBill();
+	const month = billingMonthStart();
 
 	// Like the rest of the app, an assignment with status 'active' means the tenant occupies the room,
 	// so this page and its End assignment button agree with the rooms and tenants lists.
@@ -178,7 +160,7 @@ export async function getRoomForEdit(roomId: string) {
 }
 
 export async function EndRoomAssignment(roomId: string) {
-	const today = currentDate();
+	const today = manilaToday();
 
 	const [assignment] = await db
 		.select({
@@ -219,11 +201,6 @@ export async function EndRoomAssignment(roomId: string) {
 	revalidatePath(`/room_management/${roomId}`);
 }
 
-
-function dayAfter(value: string) {
-	const [year, month, day] = value.split("-").map(Number);
-	return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
-}
 
 export type UpdateActionState = {
   success: boolean;

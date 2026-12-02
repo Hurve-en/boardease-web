@@ -5,19 +5,16 @@ import {ArrowLeft, Banknote, Pencil} from "lucide-react";
 import {z} from "zod";
 import {verifyAdmin} from "@/lib/dal";
 import {getBillDetails} from "@/lib/billing";
-import {billNumber} from "@/lib/bill-math";
+import {billNumber, toCents} from "@/lib/bill-math";
 import {buttonClass} from "@/app/components/ui/button-class";
 import PageFrame from "@/app/components/ui/PageFrame";
-import {PAYMENTS_PATH, manilaToday} from "@/lib/payment-ui";
+import {manilaToday} from "@/lib/dates";
+import {money, monthLabel} from "@/lib/format";
+import {PAYMENTS_PATH} from "@/lib/payment-ui";
 
 export const metadata: Metadata = {title: "Bill details"};
 
 type BillStatus = "paid" | "partial" | "unpaid";
-
-const money = (value: string | number) =>
-	new Intl.NumberFormat("en-PH", {style: "currency", currency: "PHP"}).format(
-		Number(value) || 0,
-	);
 
 const dateLabel = (iso: string) =>
 	new Intl.DateTimeFormat("en-GB", {
@@ -34,13 +31,6 @@ const issuedLabel = (when: Date) =>
 		year: "numeric",
 		timeZone: "Asia/Manila",
 	}).format(when);
-
-const monthLabel = (iso: string) =>
-	new Intl.DateTimeFormat("en-GB", {
-		month: "long",
-		year: "numeric",
-		timeZone: "UTC",
-	}).format(new Date(`${iso}T00:00:00Z`));
 
 export default async function BillDetailPage(
 	props: PageProps<"/monthly-bills/[billId]">,
@@ -59,7 +49,7 @@ export default async function BillDetailPage(
 	const hasBalance = Number(bill.outstandingBalance) > 0;
 	const overdue = hasBalance && bill.dueDate < manilaToday();
 	const paidSoFar =
-		payments.reduce((sum, p) => sum + Math.round(Number(p.amount) * 100), 0) /
+		payments.reduce((sum, p) => sum + toCents(Number(p.amount)), 0) /
 		100;
 
 	const perDay = new Map<string, number>();
