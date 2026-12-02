@@ -52,43 +52,6 @@
 	gap: 8px;
 }
 
-.monthChip,
-.primaryButton {
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-	height: 30px;
-	padding: 0 10px;
-	border-radius: var(--be-radius-control);
-	font-size: 12px;
-	font-weight: 500;
-	white-space: nowrap;
-	text-decoration: none;
-}
-
-.monthChip {
-	background: var(--be-surface);
-	border: 1px solid var(--be-border-subtle);
-	color: var(--be-text-primary);
-}
-
-.monthChip svg {
-	color: var(--be-text-muted);
-}
-
-.primaryButton {
-	background: var(--be-action-primary);
-	border: 1px solid var(--be-action-primary);
-	color: var(--be-text-inverse);
-	font-weight: 600;
-	transition: background-color 0.15s ease;
-}
-
-.primaryButton:hover {
-	background: var(--be-action-primary-hover);
-}
-
-.primaryButton:focus-visible,
 .textLink:focus-visible,
 .column:focus-visible,
 .payColumn:focus-visible {
@@ -141,49 +104,6 @@
 	gap: 12px;
 }
 
-.hint {
-	position: relative;
-	display: inline-grid;
-	place-items: center;
-	min-width: 24px;
-	min-height: 24px;
-	color: var(--be-text-muted);
-	border-radius: 50%;
-	cursor: help;
-}
-
-.hint:hover,
-.hint:focus-visible {
-	color: var(--be-text-primary);
-}
-
-.hintTip {
-	position: absolute;
-	top: calc(100% + 6px);
-	right: 0;
-	z-index: 3;
-	width: max-content;
-	max-width: 220px;
-	padding: 6px 9px;
-	border-radius: var(--be-radius-control);
-	background: var(--be-tooltip);
-	color: var(--be-text-inverse);
-	font-size: 12px;
-	line-height: 1.4;
-	text-align: left;
-	box-shadow: var(--be-shadow-raised);
-	visibility: hidden;
-	opacity: 0;
-	transition: opacity 0.12s ease, visibility 0s linear 0.12s;
-}
-
-.hint:hover .hintTip,
-.hint:focus-visible .hintTip {
-	visibility: visible;
-	opacity: 1;
-	transition: opacity 0.12s ease;
-}
-
 .cardMeta {
 	color: var(--be-text-muted);
 	font-size: 12px;
@@ -208,14 +128,6 @@
 	text-underline-offset: 3px;
 }
 
-
-.statFigure {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 6px 8px;
-	margin-top: 6px;
-}
 
 .figure {
 	margin: 0;
@@ -249,39 +161,6 @@
 	color: var(--be-text-muted);
 	font-size: 12px;
 }
-
-.pill {
-	display: inline-flex;
-	align-items: center;
-	height: 18px;
-	padding: 0 6px;
-	border-radius: 5px;
-	font-size: 10.5px;
-	font-weight: 600;
-	font-variant-numeric: tabular-nums;
-	white-space: nowrap;
-}
-
-.pillNeutral {
-	background: var(--be-surface-muted);
-	color: var(--be-text-primary);
-}
-
-.pillSuccess {
-	background: var(--be-success-surface);
-	color: var(--be-success-text);
-}
-
-.pillWarning {
-	background: var(--be-warning-surface);
-	color: var(--be-warning-text);
-}
-
-.pillDanger {
-	background: var(--be-danger-surface);
-	color: var(--be-danger-text);
-}
-
 
 .statGrid {
 	display: grid;
@@ -776,19 +655,6 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.badge {
-	display: inline-flex;
-	align-items: center;
-	padding: 4px 8px;
-	border-radius: var(--be-radius-pill);
-	font-size: 10.5px;
-	font-weight: 700;
-	line-height: 1;
-	letter-spacing: 0.03em;
-	text-transform: uppercase;
-}
-
-
 .empty {
 	display: grid;
 	place-items: center;
@@ -830,6 +696,12 @@
 	}
 }
 
+@media (max-width: 900px) {
+	.textLink {
+		min-height: 40px;
+	}
+}
+
 @media (max-width: 560px) {
 	.page {
 		padding: 20px 16px 24px;
@@ -840,18 +712,6 @@
 		gap: 8px;
 	}
 
-	.statGrid .card {
-		padding: 12px;
-	}
-
-	.statGrid .figure {
-		font-size: 19px;
-	}
-
-	.statGrid .cardTitle h2 {
-		font-size: 13px;
-	}
-
 	.legend {
 		display: none;
 	}
@@ -859,8 +719,7 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.tooltip,
-	.payBar,
-	.primaryButton {
+	.payBar {
 		transition: none;
 	}
 }

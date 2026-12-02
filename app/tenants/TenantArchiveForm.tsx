@@ -2,10 +2,9 @@
 
 import { archiveTenantAction, restoreTenantAction } from "@/app/tenants/actions";
 import ConfirmSubmit from "@/app/components/ConfirmSubmit";
+import Button from "@/app/components/ui/Button";
+import { buttonClass } from "@/app/components/ui/button-class";
 import { Archive, RotateCcw } from "lucide-react";
-
-const button =
-  "inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 rounded-lg border px-[11px] py-1.5 text-xs leading-tight font-semibold transition";
 
 export default function TenantArchiveForm({
   tenantId,
@@ -24,13 +23,14 @@ export default function TenantArchiveForm({
           Restore {tenantName} to show them in active lists again.
         </p>
         <form action={restoreTenantAction.bind(null, tenantId)} className="mt-2">
-          <button
+          <Button
             type="submit"
+            variant="secondary"
             aria-label={`Restore tenant ${tenantName}`}
-            className="inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 rounded-lg border border-(--be-border-subtle) bg-(--be-surface) px-[11px] py-1.5 text-xs leading-tight font-semibold text-(--be-success-text) transition hover:border-(--be-border-strong) hover:bg-(--be-success-surface)"
+            className="w-full text-(--be-success-text)"
           >
-            <RotateCcw size={16} /> Restore tenant
-          </button>
+            <RotateCcw size={16} aria-hidden="true" /> Restore tenant
+          </Button>
         </form>
       </section>
     );
@@ -50,9 +50,9 @@ export default function TenantArchiveForm({
         prompt={<>Archive {tenantName}?</>}
         promptClassName="mt-1.5 mb-2 text-[11.5px] leading-[1.35] text-(--be-text-secondary)"
         actionsClassName="grid gap-2"
-        triggerClassName={`${button} border-(--be-border-subtle) bg-(--be-surface) text-(--be-text-secondary) hover:border-(--be-border-strong) hover:bg-(--be-surface-hover)`}
-        confirmClassName={`${button} border-(--be-action-primary) bg-(--be-action-primary) text-(--be-text-inverse) hover:bg-(--be-action-primary-hover)`}
-        cancelClassName={`${button} border-(--be-border-subtle) bg-(--be-surface) text-(--be-text-secondary) hover:border-(--be-border-strong) hover:bg-(--be-surface-hover)`}
+        triggerClassName={buttonClass({ variant: "secondary", className: "w-full" })}
+        confirmClassName={buttonClass({ className: "w-full" })}
+        cancelClassName={buttonClass({ variant: "secondary", className: "w-full" })}
       />
     </section>
   );

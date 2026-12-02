@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import DashboardShell from "@/app/components/dashboard/DashboardShell";
 import { restoreTenantAction } from "@/app/tenants/actions";
+import Button from "@/app/components/ui/Button";
+import PageFrame from "@/app/components/ui/PageFrame";
 import { verifyAdmin } from "@/lib/dal";
 import { getArchivedTenants } from "@/lib/tenants";
 import type { Metadata } from "next";
@@ -30,7 +32,7 @@ export default async function ArchivedTenantsPage({
 
   return (
     <DashboardShell section="TENANTS">
-      <div className="dashboard-content">
+      <PageFrame>
         <Link href="/tenants" className="tenant-back-link">
           <ArrowLeft size={15} aria-hidden="true" /> Tenants
         </Link>
@@ -51,8 +53,8 @@ export default async function ArchivedTenantsPage({
           </p>
         )}
 
-        <section className="tenant-directory" aria-labelledby="archived-list-title">
-          <div className="tenant-list-heading">
+        <section className="room-list-panel panel" aria-labelledby="archived-list-title">
+          <div className="room-list-header">
             <h2 id="archived-list-title">All archived</h2>
             <span className="tenants-count">
               {archived.length} {archived.length === 1 ? "tenant" : "tenants"}
@@ -60,7 +62,7 @@ export default async function ArchivedTenantsPage({
           </div>
 
           <div className="tenants-table-wrap">
-            <table className="tenants-table">
+            <table className="tenants-table" aria-labelledby="archived-list-title">
               <thead>
                 <tr>
                   <th>Tenant / contact</th>
@@ -76,22 +78,23 @@ export default async function ArchivedTenantsPage({
                   <tr key={tenant.id}>
                     <td>
                       <span className="tenant-select">
-                        <strong>{tenant.name || "Unnamed tenant"}</strong>
+                        <span className="tenant-table-name">{tenant.name || "Unnamed tenant"}</span>
                         <span>{tenant.contactNumber || "Contact not provided"}</span>
                       </span>
                     </td>
-                    <td>{tenant.lastRoomNumber ?? "—"}</td>
-                    <td>{displayDate(tenant.archivedAt)}</td>
+                    <td data-label="Last room">{tenant.lastRoomNumber ?? "—"}</td>
+                    <td data-label="Archived">{displayDate(tenant.archivedAt)}</td>
                     <td className="tenant-row-action">
                       <form action={restoreTenantAction.bind(null, tenant.id)}>
                         <input type="hidden" name="from" value="archived" />
-                        <button
+                        <Button
                           type="submit"
-                          className="tenant-restore-button"
+                          variant="secondary"
+                          className="text-(--be-success-text)"
                           aria-label={`Restore ${tenant.name || "tenant"}`}
                         >
                           <RotateCcw size={14} aria-hidden="true" /> Restore
-                        </button>
+                        </Button>
                       </form>
                     </td>
                   </tr>
@@ -107,7 +110,7 @@ export default async function ArchivedTenantsPage({
             </table>
           </div>
         </section>
-      </div>
+      </PageFrame>
     </DashboardShell>
   );
 }

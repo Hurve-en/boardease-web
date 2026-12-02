@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
+  Building2,
+  DoorClosed,
   DoorOpen,
   Plus,
   RefreshCw,
@@ -12,6 +14,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import TableSkeletonRows from "@/app/components/dashboard/TableSkeletonRows";
 import StatSkeletonCards from "@/app/components/dashboard/StatSkeletonCards";
+import Badge from "@/app/components/ui/Badge";
+import Button from "@/app/components/ui/Button";
+import StatCard from "@/app/components/ui/StatCard";
 
 type Room = {
   roomId: string;
@@ -85,16 +90,16 @@ export default function RoomsClient() {
         <div>
           <h1>Rooms</h1>
         </div>
-        <button className="create-action" onClick={openCreate}>
-          <Plus size={16} /> Add room
-        </button>
+        <Button onClick={openCreate}>
+          <Plus size={16} aria-hidden="true" /> Add room
+        </Button>
          
       </section>
       {loading ? <StatSkeletonCards count={3} /> : (
         <section className="room-stat-grid" aria-label="Room summary">
-          <RoomStat label="Total rooms" value={summary.total} tone="brown" />
-          <RoomStat label="Occupied" value={summary.occupied} tone="green" />
-          <RoomStat label="Available" value={summary.unoccupied} tone="sand" />
+          <StatCard icon={Building2} label="Total rooms" value={summary.total} />
+          <StatCard icon={DoorClosed} label="Occupied" value={summary.occupied} />
+          <StatCard icon={DoorOpen} label="Available" value={summary.unoccupied} />
         </section>
       )}
       <section className="room-list-panel panel">
@@ -150,12 +155,9 @@ export default function RoomsClient() {
                 : "Add your first room to start tracking occupancy."}
             </span>
             {!query && (
-              <button
-                className="primary-action room-empty-action"
-                onClick={openCreate}
-              >
-                <Plus size={15} /> Add a room
-              </button>
+              <Button className="room-empty-action" onClick={openCreate}>
+                <Plus size={15} aria-hidden="true" /> Add a room
+              </Button>
             )}
           </div>
         ) : (
@@ -198,9 +200,9 @@ export default function RoomsClient() {
                     </td>
                     <td data-label="Monthly rent" className="room-money">{money(room.monthlyRent)}</td>
                     <td data-label="Status">
-                      <span className={`room-status ${room.status}`}>
+                      <Badge tone={room.status === "occupied" ? "neutral" : "success"}>
                         {room.status === "occupied" ? "Occupied" : "Available"}
-                      </span>
+                      </Badge>
                     </td>
                     <td>
                       <Link
@@ -229,27 +231,5 @@ export default function RoomsClient() {
               : `${rooms.length} ${rooms.length === 1 ? "room" : "rooms"}`}
       </p>
     </div>
-  );
-}
-
-function RoomStat({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: number | string;
-  tone: string;
-}) {
-  return (
-    <article className="room-stat-card">
-      <div className={`room-stat-icon ${tone}`}>
-        <DoorOpen size={16} />
-      </div>
-      <div>
-        <span>{label}</span>
-        <strong>{value}</strong>
-      </div>
-    </article>
   );
 }

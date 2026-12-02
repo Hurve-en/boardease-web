@@ -10,11 +10,12 @@ import {
 	RefreshCw,
 	Search,
 	Wallet,
-	type LucideIcon,
 } from "lucide-react";
 import {billNumber} from "@/lib/bill-math";
 import TableSkeletonRows from "@/app/components/dashboard/TableSkeletonRows";
 import StatSkeletonCards from "@/app/components/dashboard/StatSkeletonCards";
+import {buttonClass} from "@/app/components/ui/button-class";
+import StatCard from "@/app/components/ui/StatCard";
 
 type BillStatus = "paid" | "partial" | "unpaid";
 type Bill = {
@@ -156,7 +157,7 @@ export default function BillsClient() {
 							aria-label="Billing month"
 						/>
 					</label>
-					<Link className="create-action" href="/monthly-bills/new">
+					<Link className={buttonClass()} href="/monthly-bills/new">
 						<Plus size={16} /> Create monthly bill
 					</Link>
 				</div>
@@ -164,9 +165,9 @@ export default function BillsClient() {
 
 			{loading ? <StatSkeletonCards count={3} /> : (
 				<section className="room-stat-grid" aria-label={`${monthLabel(month)} summary`}>
-					<SummaryFigure icon={ReceiptText} tone="brown" label="Total billed" value={money(summary.totalBilled)} />
-					<SummaryFigure icon={Wallet} tone="green" label="Collected" value={money(summary.totalCollected)} />
-					<SummaryFigure icon={Clock3} tone="sand" label="Outstanding" value={money(summary.totalOutstanding)} />
+					<StatCard icon={ReceiptText} label="Total billed" value={money(summary.totalBilled)} />
+					<StatCard icon={Wallet} label="Collected" value={money(summary.totalCollected)} />
+					<StatCard icon={Clock3} label="Outstanding" value={money(summary.totalOutstanding)} />
 				</section>
 			)}
 
@@ -309,28 +310,3 @@ export default function BillsClient() {
 		</div>
 	);
 }
-
-function SummaryFigure({
-	icon: Icon,
-	tone,
-	label,
-	value,
-}: {
-	icon: LucideIcon;
-	tone: string;
-	label: string;
-	value: string;
-}) {
-	return (
-		<article className="room-stat-card">
-			<div className={`room-stat-icon ${tone}`}>
-				<Icon size={16} aria-hidden="true" />
-			</div>
-			<div>
-				<span>{label}</span>
-				<strong>{value}</strong>
-			</div>
-		</article>
-	);
-}
-

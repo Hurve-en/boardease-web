@@ -5,6 +5,10 @@ import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {ArrowLeft, Check} from "lucide-react";
 import {calculateTotal} from "@/lib/bill-math";
+import Button from "@/app/components/ui/Button";
+import {buttonClass} from "@/app/components/ui/button-class";
+import Input from "@/app/components/ui/Field";
+import PageFrame from "@/app/components/ui/PageFrame";
 
 export type EditableBill = {
 	billId: string;
@@ -48,12 +52,6 @@ const monthLabel = (iso: string) =>
 		timeZone: "UTC",
 	}).format(new Date(`${iso}T00:00:00Z`));
 
-const inputBase =
-	"mt-2 h-[42px] w-full rounded-lg bg-white px-3.5 text-sm text-(--be-text-primary) transition";
-const inputOk =
-	"border border-(--be-border-input) focus:border-(--be-action-primary)";
-const inputBad =
-	"border border-(--be-danger-text) ring-1 ring-(--be-danger-text) focus:ring-2 focus:ring-(--be-danger-text)";
 const INVALID = "Enter a valid amount (₱0.00 or more, up to 2 decimals).";
 
 // Field order on screen, mapped to each control's id.
@@ -136,7 +134,7 @@ export default function EditBillForm({
 	}
 
 	return (
-		<div className="w-full flex-1 px-8 pb-12 pt-8">
+		<PageFrame>
 			<div className="flex flex-wrap items-start justify-between gap-4">
 				<div>
 					<h1>
@@ -148,9 +146,7 @@ export default function EditBillForm({
 						{monthLabel(bill.billingMonth)}
 					</p>
 				</div>
-				<Link
-					href={detailPath}
-					className="inline-flex h-[42px] items-center gap-2 rounded-lg border border-(--be-border-strong) bg-white px-4 text-[13px] font-semibold text-(--be-action-primary) hover:bg-(--be-surface-subtle)">
+				<Link href={detailPath} className={buttonClass({variant: "secondary"})}>
 					<ArrowLeft size={15} /> Back to bill
 				</Link>
 			</div>
@@ -173,66 +169,55 @@ export default function EditBillForm({
 						You can edit the due date and charges.
 					</p>
 
-					<Field id="due" label="Due date" error={errors.dueDate}>
-						<input
-							id="due"
-							type="date"
-							value={dueDate}
-							min={bill.billingMonth}
-							max="9999-12-31"
-							onChange={(e) => setDueDate(e.target.value)}
+					<Input
+						id="due"
+						label="Due date"
+						error={errors.dueDate}
+						requiredMark
+						required
+						type="date"
+						value={dueDate}
+						min={bill.billingMonth}
+						max="9999-12-31"
+						onChange={(e) => setDueDate(e.target.value)}
+					/>
+					<Input
+						id="rent"
+						label="Rent amount"
+						error={errors.rent}
+						requiredMark
+						required
+						type="text"
+						inputMode="decimal"
+						maxLength={11}
+						value={rent}
+						onChange={amountInput(setRent)}
+					/>
+					<div className="grid gap-4 sm:grid-cols-2">
+						<Input
+							id="electric"
+							label="Electricity charge"
+							error={errors.electric}
+							requiredMark
 							required
-							aria-invalid={Boolean(errors.dueDate)}
-							aria-describedby={errors.dueDate ? "due-error" : undefined}
-							className={`${inputBase} ${errors.dueDate ? inputBad : inputOk}`}
-						/>
-					</Field>
-					<Field id="rent" label="Rent amount" error={errors.rent}>
-						<input
-							id="rent"
 							type="text"
 							inputMode="decimal"
 							maxLength={11}
-							value={rent}
-							onChange={amountInput(setRent)}
-							required
-							aria-invalid={Boolean(errors.rent)}
-							aria-describedby={errors.rent ? "rent-error" : undefined}
-							className={`${inputBase} ${errors.rent ? inputBad : inputOk}`}
+							value={electric}
+							onChange={amountInput(setElectric)}
 						/>
-					</Field>
-					<div className="grid gap-4 sm:grid-cols-2">
-						<Field
-							id="electric"
-							label="Electricity charge"
-							error={errors.electric}>
-							<input
-								id="electric"
-								type="text"
-								inputMode="decimal"
-								maxLength={11}
-								value={electric}
-								onChange={amountInput(setElectric)}
-								required
-								aria-invalid={Boolean(errors.electric)}
-								aria-describedby={errors.electric ? "electric-error" : undefined}
-								className={`${inputBase} ${errors.electric ? inputBad : inputOk}`}
-							/>
-						</Field>
-						<Field id="water" label="Water charge" error={errors.water}>
-							<input
-								id="water"
-								type="text"
-								inputMode="decimal"
-								maxLength={11}
-								value={water}
-								onChange={amountInput(setWater)}
-								required
-								aria-invalid={Boolean(errors.water)}
-								aria-describedby={errors.water ? "water-error" : undefined}
-								className={`${inputBase} ${errors.water ? inputBad : inputOk}`}
-							/>
-						</Field>
+						<Input
+							id="water"
+							label="Water charge"
+							error={errors.water}
+							requiredMark
+							required
+							type="text"
+							inputMode="decimal"
+							maxLength={11}
+							value={water}
+							onChange={amountInput(setWater)}
+						/>
 					</div>
 				</section>
 
@@ -250,49 +235,19 @@ export default function EditBillForm({
 							The total can’t be less than what’s already been paid.
 						</p>
 					)}
-					<button
-						type="submit"
-						disabled={saving}
-						className="mt-5 inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-(--be-action-primary) text-[13px] font-semibold text-white hover:bg-(--be-action-primary-hover) disabled:opacity-70">
-						<Check size={15} /> {saving ? "Saving…" : "Save changes"}
-					</button>
-					<button
-						type="button"
+					<Button type="submit" size="lg" disabled={saving} className="mt-5 w-full">
+						<Check size={15} aria-hidden="true" /> {saving ? "Saving…" : "Save changes"}
+					</Button>
+					<Button
+						variant="secondary"
+						size="lg"
 						onClick={() => router.push(detailPath)}
-						className="mt-3 h-[42px] w-full rounded-lg border border-(--be-border-strong) text-[13px] font-semibold text-(--be-text-secondary) hover:bg-(--be-surface-subtle)">
+						className="mt-3 w-full">
 						Cancel
-					</button>
+					</Button>
 				</aside>
 			</form>
-		</div>
-	);
-}
-
-function Field({
-	id,
-	label,
-	error,
-	children,
-}: {
-	id: string;
-	label: string;
-	error?: string;
-	children: React.ReactNode;
-}) {
-	return (
-		<div>
-			<label
-				htmlFor={id}
-				className="block text-[13px] font-semibold text-(--be-text-primary)">
-				{label} <span aria-hidden="true">*</span>
-			</label>
-			{children}
-			{error && (
-				<p id={`${id}-error`} className="mt-2 text-xs text-(--be-danger-text)">
-					{error}
-				</p>
-			)}
-		</div>
+		</PageFrame>
 	);
 }
 

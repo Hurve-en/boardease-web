@@ -5,6 +5,9 @@ import { notFound } from "next/navigation";
 import { saveProfile } from "./action";
 import Link from "next/link";
 import { signOut } from "@/app/login/actions";
+import Button from "@/app/components/ui/Button";
+import { buttonClass } from "@/app/components/ui/button-class";
+import Input from "@/app/components/ui/Field";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Admin profile" };
@@ -46,36 +49,28 @@ export default async function ProfilePage({ searchParams}: Props){
 
             <section className="rounded-xl border border-(--be-border-subtle) bg-white p-6">
             <form action={saveProfile} className="grid max-w-lg gap-5">
-                <label className="grid gap-2 text-sm font-medium">
-                Display name
-                <input
+                <Input
+                    id="name"
+                    label="Display name"
                     name="name"
                     defaultValue={profile.name}
                     autoComplete="name"
                     required
                     maxLength={120}
-                    className="rounded-lg border border-(--be-border-input) px-3 py-2"
                 />
-                </label>
 
-                <label className="grid gap-2 text-sm font-medium">
-                Email
-                <input
+                <Input
+                    id="email"
+                    label="Email"
+                    type="email"
                     value={profile.email}
                     readOnly
-                    className="rounded-lg border border-(--be-border-input) bg-(--be-surface-subtle) px-3 py-2"
+                    hint="Email changes require confirmation and aren’t included in this form."
                 />
-                <span className="text-xs font-normal text-(--be-text-muted)">
-                    Email changes require confirmation and aren’t included in this form.
-                </span>
-                </label>
 
-                <button
-                type="submit"
-                className="w-fit rounded-lg bg-(--be-action-primary) px-5 py-2.5 text-sm font-semibold text-white hover:bg-(--be-action-primary-hover)"
-                >
-                Save changes
-                </button>
+                <Button type="submit" size="lg" className="w-fit">
+                    Save changes
+                </Button>
             </form>
             </section>
 
@@ -86,7 +81,7 @@ export default async function ProfilePage({ searchParams}: Props){
                 </p>
                 <Link
                     href={`/forgot-password?email=${encodeURIComponent(profile.email)}`}
-                    className="mt-5 inline-flex rounded-lg border border-(--be-border-subtle) px-5 py-2.5 text-sm font-semibold text-(--be-text-secondary) transition hover:bg-(--be-surface-subtle)"
+                    className={buttonClass({ variant: "secondary", size: "lg", className: "mt-5" })}
                 >
                     Reset password
                 </Link>
@@ -98,12 +93,9 @@ export default async function ProfilePage({ searchParams}: Props){
                     Sign out of your admin account on this device.
                 </p>
                 <form action={signOut} className="mt-5">
-                    <button
-                        type="submit"
-                        className="inline-flex rounded-lg border border-(--be-border-subtle) px-5 py-2.5 text-sm font-semibold text-(--be-text-secondary) transition hover:bg-(--be-surface-subtle)"
-                    >
+                    <Button type="submit" variant="secondary" size="lg">
                         Sign out
-                    </button>
+                    </Button>
                 </form>
             </section>
         </div>

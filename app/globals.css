@@ -172,11 +172,6 @@
       height: calc(100vh / 1.2);
     }
   }
-  .app-zoom-toggle[aria-pressed="true"] {
-    border-color: var(--be-brand-light);
-    background: var(--be-surface-selected);
-    color: var(--be-action-primary);
-  }
   .app-sidebar {
     position: sticky;
     top: 0;
@@ -385,7 +380,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .app-signout {
+  .app-signout,
+  .app-zoom-toggle {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -402,10 +398,16 @@
     transition: background-color 140ms ease, color 140ms ease;
   }
   @media (hover: hover) and (pointer: fine) {
-    .app-signout:hover {
+    .app-signout:hover,
+    .app-zoom-toggle:hover {
       background: var(--be-surface-subtle);
       color: var(--be-text-primary);
     }
+  }
+  .app-zoom-toggle[aria-pressed="true"] {
+    border-color: var(--be-brand-light);
+    background: var(--be-surface-selected);
+    color: var(--be-action-primary);
   }
   .app-content {
     position: relative;
@@ -669,7 +671,8 @@
   }
 
   @media (max-width: 480px) {
-    .app-signout span {
+    .app-signout span,
+    .app-zoom-toggle span {
       display: none;
     }
   }
@@ -749,34 +752,6 @@
   .app-content .panel {
     padding: 12px 14px;
   }
-  .primary-action,
-  .create-action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    border-radius: 8px;
-    background: var(--be-action-primary);
-    color: var(--be-text-inverse);
-    font-weight: 600;
-    font-size: var(--be-type-body);
-    transition: background 0.15s ease;
-  }
-  .primary-action {
-    width: 100%;
-    min-height: 39px;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .primary-action:hover,
-    .create-action:hover {
-      background: var(--be-action-primary-hover);
-    }
-  }
-  .app-content .create-action {
-    min-height: 32px;
-    padding: 0 12px;
-    font-size: 12.5px;
-  }
   .empty-icon {
     width: 36px;
     height: 36px;
@@ -830,60 +805,205 @@
     gap: 10px;
     margin-bottom: 10px;
   }
-  .room-stat-card {
+  .stat-card {
     display: flex;
-    align-items: flex-start;
-    gap: 12px;
+    flex-direction: column;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--be-border-subtle);
+    border-radius: var(--be-radius-table);
     background: var(--be-surface);
-    border: 1px solid var(--line);
-    border-radius: 13px;
   }
-  .app-content .room-stat-card {
-    padding: 10px 12px;
+  .stat-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 24px;
   }
-  .room-stat-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    display: grid;
-    place-items: center;
+  .stat-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--be-text-muted);
+  }
+  .stat-card-title svg {
     flex: none;
   }
-  .room-stat-icon.brown {
-    background: var(--be-border-subtle);
-    color: var(--be-action-primary);
-  }
-  .room-stat-icon.green {
-    background: var(--be-success-surface);
-    color: var(--be-success-text);
-  }
-  .room-stat-icon.sand {
-    background: var(--be-warning-surface);
-    color: var(--be-warning-text);
-  }
-  .room-stat-card span {
-    display: block;
-    color: var(--be-text-muted);
-    font-size: 12.5px;
-  }
-  .room-stat-card strong {
-    display: block;
-    margin-top: 5px;
+  .stat-card-title h2 {
+    margin: 0;
     color: var(--be-text-primary);
-    line-height: 1;
+    font-size: var(--be-type-body);
+    font-weight: 500;
+    letter-spacing: -0.005em;
   }
-  .app-content .room-stat-card strong {
+  .stat-card-hint {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    min-width: 24px;
+    min-height: 24px;
+    border-radius: 50%;
+    color: var(--be-text-muted);
+    cursor: help;
+  }
+  .stat-card-tip {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 3;
+    width: max-content;
+    max-width: 220px;
+    padding: 6px 9px;
+    border-radius: var(--be-radius-control);
+    background: var(--be-tooltip);
+    color: var(--be-text-inverse);
+    font-size: var(--be-type-caption);
+    line-height: 1.4;
+    text-align: left;
+    box-shadow: var(--be-shadow-raised);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.12s ease, visibility 0s linear 0.12s;
+  }
+  .stat-card-hint:hover,
+  .stat-card-hint:focus-visible {
+    color: var(--be-text-primary);
+  }
+  .stat-card-hint:hover .stat-card-tip,
+  .stat-card-hint:focus-visible .stat-card-tip {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.12s ease;
+  }
+  .stat-card-figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin-top: 6px;
+  }
+  .stat-value {
+    min-width: 0;
+    color: var(--be-text-primary);
     font-size: var(--be-type-figure);
     font-weight: 500;
-    letter-spacing: -0.02em;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
     font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
   }
-  .room-stat-card small {
+  .stat-value small {
+    margin-right: 4px;
+    color: var(--be-text-muted);
+    font-size: 0.7em;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  /* Buttons (app/components/ui/Button) */
+  .be-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: var(--be-radius-control);
+    font-size: var(--be-type-body);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .be-button.is-lg {
+    min-height: 40px;
+    padding: 0 16px;
+  }
+  .be-button.is-primary {
+    background: var(--be-action-primary);
+    color: var(--be-text-inverse);
+  }
+  .be-button.is-secondary {
+    border-color: var(--be-border-strong);
+    background: var(--be-surface);
+    color: var(--be-action-primary);
+  }
+  .be-button.is-ghost {
+    background: transparent;
+    color: var(--be-text-secondary);
+  }
+  .be-button.is-danger {
+    background: var(--be-danger-surface);
+    color: var(--be-danger-text);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .be-button.is-primary:hover:not(:disabled) {
+      background: var(--be-action-primary-hover);
+    }
+    .be-button.is-secondary:hover:not(:disabled),
+    .be-button.is-ghost:hover:not(:disabled) {
+      background: var(--be-surface-subtle);
+    }
+    .be-button.is-danger:hover:not(:disabled) {
+      border-color: var(--be-danger-text);
+    }
+  }
+  .be-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+  .be-button[aria-busy="true"] {
+    cursor: progress;
+  }
+
+  /* Fields (app/components/ui/Field) */
+  .be-label {
     display: block;
-    margin-top: 7px;
+    color: var(--be-text-primary);
+    font-size: var(--be-type-body);
+    font-weight: 600;
+  }
+  .be-input {
+    display: block;
+    width: 100%;
+    height: 40px;
+    margin-top: 6px;
+    padding: 0 12px;
+    border: 1px solid var(--be-border-input);
+    border-radius: var(--be-radius-control);
+    background: var(--be-surface);
+    color: var(--be-text-primary);
+    font-size: 14px;
+    font-weight: 400;
+  }
+  .be-input:focus {
+    border-color: var(--be-action-primary);
+  }
+  .be-input:disabled,
+  .be-input:read-only:not(select) {
+    background: var(--be-surface-subtle);
+  }
+  .be-input[aria-invalid="true"] {
+    border-color: var(--be-danger-text);
+    box-shadow: 0 0 0 1px var(--be-danger-text);
+  }
+  .be-field-hint,
+  .be-field-error {
+    margin: 6px 0 0;
     color: var(--be-text-muted);
     font-size: var(--be-type-caption);
+    font-weight: 400;
   }
+  .be-field-error {
+    color: var(--be-danger-text);
+  }
+
   .room-list-panel {
     overflow: hidden;
   }
@@ -993,21 +1113,6 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .room-status {
-    display: inline-flex;
-    padding: 5px 9px;
-    border-radius: 999px;
-    font-size: var(--be-type-caption);
-    font-weight: 650;
-  }
-  .room-status.occupied {
-    background: var(--be-surface-selected);
-    color: var(--be-action-primary);
-  }
-  .room-status.unoccupied {
-    background: var(--be-success-surface);
-    color: var(--be-success-text);
-  }
   .detail-button {
     display: inline-flex;
     align-items: center;
@@ -1047,7 +1152,6 @@
   }
   .room-empty-action {
     margin-top: 8px;
-    padding: 9px 13px;
   }
   .text-button {
     display: inline-flex;
@@ -1110,14 +1214,8 @@
       gap: 14px;
       flex-direction: column;
     }
-    .rooms-heading .create-action {
+    .rooms-heading > .be-button {
       align-self: stretch;
-    }
-    .room-stat-card {
-      gap: 9px;
-    }
-    .room-stat-card small {
-      font-size: 11px;
     }
   }
 
@@ -1248,27 +1346,6 @@
     color: var(--be-text-muted);
     font-size: var(--be-type-body);
   }
-  .tenant-status {
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
-    padding: 4px 11px;
-    border-radius: var(--be-radius-pill);
-    font-size: var(--be-type-body);
-    font-weight: 650;
-  }
-  .tenant-status.is-active {
-    background: var(--be-success-surface);
-    color: var(--be-success-text);
-  }
-  .tenant-status.is-unassigned {
-    background: var(--be-warning-surface);
-    color: var(--be-warning-text);
-  }
-  .tenant-status.is-archived {
-    background: var(--be-surface-muted);
-    color: var(--be-text-muted);
-  }
   .tenant-action-feedback {
     margin: 0 0 16px;
     border-radius: var(--be-radius-card);
@@ -1281,8 +1358,7 @@
     background: var(--be-danger-surface);
     color: var(--be-danger-text);
   }
-  .tenant-archive-link,
-  .tenant-restore-button {
+  .tenant-archive-link {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -1300,8 +1376,7 @@
     padding: 0 14px;
   }
   @media (hover: hover) and (pointer: fine) {
-    .tenant-archive-link:hover,
-    .tenant-restore-button:hover {
+    .tenant-archive-link:hover {
       border-color: var(--be-border-strong);
       background: var(--be-surface-hover);
     }
@@ -1332,16 +1407,6 @@
   }
   .tenant-row-action {
     text-align: right;
-  }
-  .tenant-restore-button {
-    min-height: 36px;
-    padding: 0 12px;
-    color: var(--be-success-text);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .tenant-restore-button:hover {
-      background: var(--be-success-surface);
-    }
   }
   .tenant-feedback-link {
     color: inherit;
@@ -1397,7 +1462,7 @@
     color: var(--be-text-muted);
     font-size: var(--be-type-caption);
   }
-  .tenant-profile-heading .tenant-status {
+  .tenant-profile-heading .be-badge {
     margin-left: auto;
   }
   .tenant-profile-details {
@@ -1534,8 +1599,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, .7fr);
     gap: 7px;
   }
-  .assignment-form-actions .assignment-submit,
-  .assignment-form-actions .assignment-cancel {
+  .assignment-form-actions .be-button {
     min-width: 0;
     margin: 0;
   }
@@ -1565,44 +1629,6 @@
     border-radius: var(--be-radius-inset);
     background: var(--be-danger-surface);
     color: var(--be-danger-text);
-  }
-  .assignment-submit,
-  .assignment-cancel {
-    width: 100%;
-    min-height: 36px;
-    border-radius: 9px;
-    font-size: var(--be-type-caption);
-    font-weight: 650;
-    cursor: pointer;
-  }
-  .assignment-submit {
-    margin-top: 1px;
-    border: 0;
-    background: var(--be-action-primary);
-    color: var(--be-text-inverse);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .assignment-submit:hover:not(:disabled) {
-      background: var(--be-action-primary-hover);
-    }
-  }
-  .assignment-submit:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-  }
-  .assignment-submit[aria-busy="true"] {
-    cursor: progress;
-  }
-  .assignment-cancel {
-    margin-top: -1px;
-    border: 1px solid var(--be-border-strong);
-    background: var(--be-surface);
-    color: var(--be-action-primary);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .assignment-cancel:hover {
-      background: var(--be-surface-hover);
-    }
   }
   .assignment-blocked {
     margin: -4px 0 0;
@@ -1673,7 +1699,7 @@
   }
   .tenant-skeleton-title {
     width: 145px;
-    height: 30px;
+    height: 24px;
   }
   .tenant-skeleton-description {
     width: 300px;
@@ -1682,8 +1708,8 @@
   }
   .tenant-skeleton-button {
     width: 110px;
-    height: 40px;
-    border-radius: 9px;
+    height: 32px;
+    border-radius: var(--be-radius-control);
   }
   .tenant-skeleton-count {
     width: 75px;
@@ -1840,12 +1866,13 @@
   }
   .tenant-skeleton-submit,
   .tenant-skeleton-cancel {
-    height: 36px;
+    height: 32px;
     border-radius: 8px;
   }
   .page-skeleton {
     display: grid;
-    gap: 18px;
+    align-content: start;
+    gap: 10px;
   }
   .page-skeleton-heading,
   .page-skeleton-heading-actions {
@@ -1863,7 +1890,7 @@
   .page-skeleton-stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+    gap: 10px;
   }
   .page-skeleton-stats.is-four {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1871,28 +1898,6 @@
   .page-skeleton-stats.is-two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .page-skeleton-stat-icon {
-    display: block;
-    width: 38px;
-    height: 38px;
-    flex: none;
-    border-radius: 11px;
-  }
-  .page-skeleton-stat-copy {
-    min-width: 0;
-    display: grid;
-    flex: 1;
-    gap: 9px;
-  }
-  .page-skeleton-stat-copy .tenant-skeleton-block:first-child {
-    width: 78%;
-    height: 11px;
-  }
-  .page-skeleton-stat-copy .tenant-skeleton-block:last-child {
-    width: 58%;
-    height: 20px;
-  }
-  .page-skeleton-stat,
   .page-skeleton-panel,
   .page-skeleton-form {
     min-width: 0;
@@ -1901,16 +1906,31 @@
     border-radius: 14px;
     background: var(--be-surface);
   }
-  .page-skeleton-stat {
-    min-height: 88px;
-    display: flex;
-    align-items: center;
-    gap: 13px;
+  /* Placeholder lines inside a real .stat-card, sized like its header and figure. */
+  .stat-card .page-skeleton-stat-label {
+    width: 60%;
+    height: 14px;
+    margin: 5px 0;
   }
-  .page-skeleton-dashboard-grid {
+  .stat-card .page-skeleton-stat-figure {
+    width: 50%;
+    height: 24px;
+    margin-top: 6px;
+  }
+  .page-skeleton-row-wide,
+  .page-skeleton-row-wide-right {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 16px;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 10px;
+  }
+  .page-skeleton-row-wide-right {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+  @media (max-width: 1100px) {
+    .page-skeleton-row-wide,
+    .page-skeleton-row-wide-right {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
   .page-skeleton-panel {
     overflow: hidden;
@@ -2183,9 +2203,6 @@
     .page-skeleton-stats.is-four {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .page-skeleton-dashboard-grid {
-      grid-template-columns: 1fr;
-    }
     .design-loading-grid {
       grid-template-columns: 1fr;
     }
@@ -2336,9 +2353,7 @@
   }
 
   /* Badges */
-  .be-badge,
-  .app-content .room-status,
-  .app-content .tenant-status {
+  .be-badge {
     display: inline-flex;
     align-items: center;
     height: 22px;
@@ -2399,7 +2414,7 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    height: 30px;
+    height: 32px;
     padding: 0 10px;
     border: 1px solid var(--be-border-subtle);
     border-radius: var(--be-radius-control);
@@ -2531,13 +2546,13 @@
     .app-content .bill-history-stat-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .app-content .room-stat-card {
+    .room-stat-grid .stat-card {
       padding: 10px;
     }
-    .app-content .room-stat-icon {
+    .room-stat-grid .stat-card-title svg {
       display: none;
     }
-    .app-content .room-stat-card strong {
+    .room-stat-grid .stat-value {
       font-size: 17px;
     }
   }
@@ -2554,6 +2569,37 @@
       position: sticky;
       top: 0;
       z-index: 1;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .stat-card {
+      padding: 12px;
+    }
+    .stat-value {
+      font-size: 19px;
+    }
+  }
+
+  /* Touch layouts: 40px targets */
+  @media (max-width: 900px) {
+    .app-nav-link,
+    .app-signout,
+    .app-zoom-toggle,
+    .filter-chip,
+    .month-picker,
+    .text-button,
+    .be-button {
+      min-height: 40px;
+    }
+    .app-signout,
+    .app-zoom-toggle,
+    .app-sidebar-toggle {
+      min-width: 40px;
+      justify-content: center;
+    }
+    .app-sidebar-toggle {
+      height: 40px;
     }
   }
 }

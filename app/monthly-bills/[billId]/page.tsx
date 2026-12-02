@@ -7,6 +7,8 @@ import DashboardShell from "@/app/components/dashboard/DashboardShell";
 import {verifyAdmin} from "@/lib/dal";
 import {getBillDetails} from "@/lib/billing";
 import {billNumber} from "@/lib/bill-math";
+import {buttonClass} from "@/app/components/ui/button-class";
+import PageFrame from "@/app/components/ui/PageFrame";
 import {PAYMENTS_PATH, manilaToday} from "@/lib/payment-ui";
 
 export const metadata: Metadata = {title: "Bill details"};
@@ -71,7 +73,7 @@ export default async function BillDetailPage(
 
 	return (
 		<DashboardShell section="MONTHLY BILLS">
-			<div className="w-full flex-1 px-8 pb-12 pt-8">
+			<PageFrame>
 				<div className="flex flex-wrap items-start justify-between gap-4">
 					<div>
 						<h1>
@@ -86,12 +88,12 @@ export default async function BillDetailPage(
 					<div className="flex flex-wrap gap-2">
 						<Link
 							href={`/monthly-bills/${bill.billId}/edit`}
-							className="inline-flex h-[42px] items-center gap-2 rounded-lg bg-(--be-action-primary) px-4 text-[13px] font-semibold text-white hover:bg-(--be-action-primary-hover)">
+							className={buttonClass()}>
 							<Pencil size={15} /> Edit bill
 						</Link>
 						<Link
 							href="/monthly-bills"
-							className="inline-flex h-[42px] items-center gap-2 rounded-lg border border-(--be-border-strong) bg-white px-4 text-[13px] font-semibold text-(--be-action-primary) hover:bg-(--be-surface-subtle)">
+							className={buttonClass({variant: "secondary"})}>
 							<ArrowLeft size={15} /> Back to monthly bills
 						</Link>
 					</div>
@@ -205,13 +207,13 @@ export default async function BillDetailPage(
 					<aside>
 						<Link
 							href={`${PAYMENTS_PATH}/${bill.billId}?month=${bill.billingMonth.slice(0, 7)}`}
-							className="inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-lg border border-(--be-border-strong) bg-white px-4 text-[13px] font-semibold text-(--be-action-primary) hover:bg-(--be-surface-subtle)">
+							className={buttonClass({variant: "secondary", size: "lg", className: "w-full"})}>
 							<Banknote size={15} aria-hidden="true" />
 							{hasBalance ? "Record payment" : "View payments"}
 						</Link>
 					</aside>
 				</div>
-			</div>
+			</PageFrame>
 		</DashboardShell>
 	);
 }

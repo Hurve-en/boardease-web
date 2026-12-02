@@ -4,6 +4,11 @@ import HouseField from "./HouseField";
 
 import { editRoomDetails } from "./actions";
 import DeleteRoomForm from "./DeleteRoomForm";
+import Badge from "@/app/components/ui/Badge";
+import Button from "@/app/components/ui/Button";
+import { buttonClass } from "@/app/components/ui/button-class";
+import Input, { Field, controlProps } from "@/app/components/ui/Field";
+import PageFrame from "@/app/components/ui/PageFrame";
 import type { UpdateActionState } from "@/lib/room_management";
 import Link from "next/link";
 import { useActionState, useState } from "react";
@@ -15,10 +20,6 @@ type FormValues = {
 };
 
 const initialState: UpdateActionState = { success: false };
-
-const labelClass = "block text-[13px] font-semibold text-(--be-text-primary)";
-const inputClass =
-  "mt-2 h-[42px] w-full rounded-lg border border-(--be-border-input) bg-white px-3.5 text-sm text-(--be-text-primary) transition focus:border-(--be-action-primary)";
 
 export default function EditRoomForm({
   room, houses,
@@ -44,7 +45,7 @@ export default function EditRoomForm({
   });
 
   return (
-    <div className="w-full flex-1 px-8 pb-12 pt-8">
+    <PageFrame>
       <h1>
         Edit room
       </h1>
@@ -70,48 +71,40 @@ export default function EditRoomForm({
           </div>
 
           <div className="space-y-5 border-t border-(--be-border-subtle) px-6 py-6">
-            <HouseField houses={houses} value={room.boardingHouseName} className={inputClass} />
-            <div>
-              <label htmlFor="roomName" className={labelClass}>Room identifier</label>
-              <input
-                id="roomName"
-                type="text"
-                name="roomName"
-                value={form.roomName}
-                onChange={(e) => setForm({ ...form, roomName: e.target.value })}
-                className={inputClass}
-              />
-            </div>
+            <HouseField houses={houses} value={room.boardingHouseName} />
+            <Input
+              id="roomName"
+              label="Room identifier"
+              type="text"
+              name="roomName"
+              value={form.roomName}
+              onChange={(e) => setForm({ ...form, roomName: e.target.value })}
+            />
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="monthlyRent" className={labelClass}>Monthly rent (PHP)</label>
+              <Field id="monthlyRent" label="Monthly rent (PHP)">
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-(--be-text-muted)">₱</span>
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 mt-1.5 flex items-center text-sm text-(--be-text-muted)">₱</span>
                   <input
-                    id="monthlyRent"
+                    {...controlProps({ id: "monthlyRent", className: "pl-7" })}
                     type="text"
                     inputMode="decimal"
                     name="monthlyRent"
                     value={form.monthlyRent}
                     onChange={(e) => setForm({ ...form, monthlyRent: e.target.value })}
-                    className={`${inputClass} pl-7`}
                   />
                 </div>
-              </div>
+              </Field>
 
-              <div>
-                <label htmlFor="maxOccupancy" className={labelClass}>Max occupancy</label>
-                <input
-                  id="maxOccupancy"
-                  type="text"
-                  inputMode="numeric"
-                  name="maxOccupancy"
-                  value={form.maxOccupancy}
-                  onChange={(e) => setForm({ ...form, maxOccupancy: e.target.value.replace(/\D/g, "") })}
-                  className={inputClass}
-                />
-              </div>
+              <Input
+                id="maxOccupancy"
+                label="Max occupancy"
+                type="text"
+                inputMode="numeric"
+                name="maxOccupancy"
+                value={form.maxOccupancy}
+                onChange={(e) => setForm({ ...form, maxOccupancy: e.target.value.replace(/\D/g, "") })}
+              />
             </div>
 
             {state.error && (
@@ -129,17 +122,13 @@ export default function EditRoomForm({
           <div className="flex items-center justify-end gap-3 border-t border-(--be-border-subtle) bg-(--be-surface-subtle) px-6 py-4">
             <Link
               href={`/room_management/${room.id}`}
-              className="inline-flex items-center rounded-lg border border-(--be-border-subtle) bg-white px-6 py-2.5 text-[13px] font-semibold text-(--be-action-primary) transition hover:border-(--be-border-subtle) hover:bg-(--be-surface-subtle)"
+              className={buttonClass({ variant: "secondary", size: "lg" })}
             >
               Back to room details
             </Link>
-            <button
-              type="submit"
-              disabled={pending}
-              className="rounded-lg bg-(--be-action-primary) px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-(--be-action-primary-hover) disabled:cursor-not-allowed disabled:opacity-50"
-            >
+            <Button type="submit" size="lg" disabled={pending}>
               {pending ? "Saving..." : "Save changes"}
-            </button>
+            </Button>
           </div>
         </form>
 
@@ -147,9 +136,7 @@ export default function EditRoomForm({
           <div className="rounded-2xl border border-(--be-border-subtle) bg-(--be-surface-muted) p-5 shadow-sm">
             <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-(--be-action-primary)">Room summary</h2>
-            <span className="rounded-full bg-(--be-success-surface) px-2.5 py-1 text-[12px] font-semibold text-(--be-success-text)">
-              Current
-            </span>
+            <Badge tone="success">Current</Badge>
             </div>
             <dl className="space-y-3 text-xs">
               <div className="flex justify-between gap-4">
@@ -174,6 +161,6 @@ export default function EditRoomForm({
           </div>
         </aside>
       </div>
-    </div>
+    </PageFrame>
   );
 }
