@@ -302,6 +302,7 @@ export default function PaymentDetail({
 
     const paid = Number(bill.totalAmount) - Number(bill.outstandingBalance);
     const fullyPaid = Number(bill.outstandingBalance) <= 0;
+    const overdue = !fullyPaid && bill.dueDate < manilaToday();
 
     return (
         <div className="dashboard-content">
@@ -366,26 +367,16 @@ export default function PaymentDetail({
                             </div>
                             <div>
                                 <p className="m-0 text-xs text-(--be-text-muted)">Outstanding balance</p>
-                                <strong className="mt-1 block text-2xl font-semibold text-(--be-action-primary)">
+                                <strong className={`mt-1 block text-2xl font-semibold ${overdue ? "text-(--be-danger-text)" : "text-(--be-text-primary)"}`}>
                                     {money(bill.outstandingBalance)}
                                 </strong>
                             </div>
                         </div>
                     </section>
 
-                    <section className="mt-5">
-                        <h2 className="mb-3 text-base font-semibold text-(--be-text-primary)">Recorded payments</h2>
-                        <div className="panel flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <p className="m-0 text-[12.5px] font-medium text-(--be-text-muted)">Total received so far</p>
-                                <p className="mb-0 mt-1 text-xs text-(--be-text-muted)">Payments already applied to this bill</p>
-                            </div>
-                            <strong className="text-lg text-(--be-text-primary)">{money(paid)}</strong>
-                        </div>
-                        <p className="mt-3 text-[12.5px] text-(--be-text-muted)">
-                            Linked to bill {billNumber(bill.billingMonth, bill.roomNumber)}. Saving a payment updates the outstanding balance.
-                        </p>
-                    </section>
+                    <p className="mt-3 text-[12.5px] text-(--be-text-muted)">
+                        Linked to bill {billNumber(bill.billingMonth, bill.roomNumber)}. Saving a payment updates the outstanding balance.
+                    </p>
 
                     <section className="mt-5">
                         <h2 className="mb-3 text-base font-semibold text-(--be-text-primary)">

@@ -34,6 +34,11 @@ function todayInManila() {
   }).format(new Date());
 }
 
+function dayAfter(value: string) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
+}
+
 function displayDate(value: string) {
   if (!value) return "Not assigned";
   // Parse and format in UTC so the calendar day never shifts with the viewer's timezone.
@@ -134,8 +139,9 @@ export function TenantTable({
       setMessage("Choose a start date and an end date.");
       return;
     }
-    if (endDate < startDate) {
-      setMessage("The end date can't be before the start date.");
+    // The database requires the end date to be strictly after the start date.
+    if (endDate <= startDate) {
+      setMessage("The end date must be after the start date.");
       return;
     }
 
@@ -143,14 +149,17 @@ export function TenantTable({
     setMessage(null);
 
     try {
-      await assignRoomAction({
+      const result = await assignRoomAction({
         tenant_Id: activeSelectedId,
         roomId: activeRoomId,
-        hasRecord: true,
         start_date: startDate,
         end_date: endDate,
         status: "active",
       });
+      if (!result.ok) {
+        setMessage(result.error);
+        return;
+      }
       setMessage("Room assigned successfully.", "success");
       setRoomId("");
       setEndDate("");
@@ -357,7 +366,7 @@ export function TenantTable({
             <input
               type="date"
               value={endDate}
-              min={startDate || undefined}
+              min={startDate ? dayAfter(startDate) : undefined}
               onChange={(event) => setEndDate(event.target.value)}
             />
           </label>

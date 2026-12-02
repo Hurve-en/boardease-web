@@ -13,12 +13,12 @@ const dayLabel = (value: string) =>
 type PaymentsOverviewProps = {
   month: string;
   received: ReceivedPayment[];
+  receivedTotal: { amount: string; count: number };
   pending: PendingProof[];
   children: React.ReactNode;
 };
 
-export default function PaymentsOverview({ month, received, pending, children }: PaymentsOverviewProps) {
-  const receivedTotal = received.reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
+export default function PaymentsOverview({ month, received, receivedTotal, pending, children }: PaymentsOverviewProps) {
   const pendingTotal = pending.reduce((sum, proof) => sum + (Number(proof.amount) || 0), 0);
   const label = monthLabel(month);
 
@@ -43,7 +43,7 @@ export default function PaymentsOverview({ month, received, pending, children }:
           </div>
           <div>
             <span>Received for {label}</span>
-            <strong>{money(receivedTotal)}</strong>
+            <strong>{money(receivedTotal.amount)}</strong>
           </div>
         </article>
         <article className="room-stat-card">
@@ -52,7 +52,7 @@ export default function PaymentsOverview({ month, received, pending, children }:
           </div>
           <div>
             <span>Payments recorded</span>
-            <strong>{received.length}</strong>
+            <strong>{receivedTotal.count}</strong>
           </div>
         </article>
         <article className="room-stat-card">

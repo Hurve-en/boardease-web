@@ -12,6 +12,7 @@ import {
 	rooms,
 } from "@/db/schema";
 import { UpdateActionState } from "./room_management";
+import { isUniqueViolation } from "./db-errors";
 
 export type TenantData = {
 
@@ -212,7 +213,8 @@ export async function getArchivedTenants(): Promise<ArchivedTenant[]> {
         .from(tenantRoomAssignment)
         .innerJoin(rooms, eq(tenantRoomAssignment.roomId, rooms.roomId))
         .where(inArray(tenantRoomAssignment.tenantId, archived.map((t) => t.id)))
-        .orderBy(desc(tenantRoomAssignment.endDate), desc(tenantRoomAssignment.startDate));
+        // End dates are planned dates and can be later than a newer stay's, so order by start date.
+        .orderBy(desc(tenantRoomAssignment.startDate));
 
     const lastRoom = new Map<string, string>();
     for (const stay of stays) {
@@ -228,14 +230,27 @@ export async function getArchivedTenants(): Promise<ArchivedTenant[]> {
     }));
 }
 
+// Thrown inside the assignment transaction for problems the admin can fix; its message is shown as-is.
+class AssignRoomError extends Error {}
+
+export type AssignRoomResult =
+    | {ok: true; assignment: typeof tenantRoomAssignment.$inferSelect}
+    | {ok: false; error: string};
+
 export async function AssignRoom(input: {
     tenant_Id: string;
     roomId: string;
-    hasRecord: boolean;
     start_date: string;
     end_date: string;
     status: "active" | "inactive";
-}) {
+}): Promise<AssignRoomResult> {
+        // The DB requires start_date < end_date.
+        if (!input.start_date || !input.end_date || input.end_date <= input.start_date) {
+            return {ok: false, error: "The end date must be after the start date."};
+        }
+
+        // Assignments being replaced end on the new start date, but never on or before their own start.
+        const replacedEndDate = sql`greatest(${tenantRoomAssignment.startDate} + 1, ${input.start_date}::date)`;
 
         try{
             const assignment = await db.transaction(async(tx) => {
@@ -257,7 +272,7 @@ export async function AssignRoom(input: {
                         .limit(1);
 
                     if (!profile) {
-                        throw new Error("Tenant not found");
+                        throw new AssignRoomError("Tenant not found.");
                     }
 
                     const nameParts = profile.name.trim().split(/\s+/);
@@ -275,7 +290,7 @@ export async function AssignRoom(input: {
 
                     tenantId = createdTenant.tenantId;
                 } else if (existingTenant.archivedAt) {
-                    throw new Error("Archived tenants must be restored before assigning a room");
+                    throw new AssignRoomError("Archived tenants must be restored before assigning a room.");
                 }
 
                 const previousTenantAssignments = await tx
@@ -288,7 +303,7 @@ export async function AssignRoom(input: {
 
                 await tx
                     .update(tenantRoomAssignment)
-                    .set({status: "inactive"})
+                    .set({status: "inactive", endDate: replacedEndDate})
                     .where(and(
                         eq(tenantRoomAssignment.tenantId, tenantId),
                         eq(tenantRoomAssignment.status, "active"),
@@ -296,7 +311,7 @@ export async function AssignRoom(input: {
 
                 await tx
                     .update(tenantRoomAssignment)
-                    .set({status: "inactive"})
+                    .set({status: "inactive", endDate: replacedEndDate})
                     .where(and(
                         eq(tenantRoomAssignment.roomId, input.roomId),
                         eq(tenantRoomAssignment.status, "active"),
@@ -337,8 +352,12 @@ export async function AssignRoom(input: {
                 return{ok: true, assignment}
 
             }catch (error) {
+                if (error instanceof AssignRoomError) return {ok: false, error: error.message};
+                if (isUniqueViolation(error)) {
+                    return {ok: false, error: "This tenant already has an assignment to this room starting on that date."};
+                }
                 console.error("Error assigning room:", error);
-                throw new Error("Failed to assign room. Please try again.");
+                return {ok: false, error: "Failed to assign room. Please try again."};
             }
 
 

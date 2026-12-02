@@ -1,6 +1,6 @@
 "use client";
 
-import {useCallback, useEffect, useMemo, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import Link from "next/link";
 import {
 	ArrowRight,
@@ -74,38 +74,45 @@ export default function BillsClient() {
 	const [filter, setFilter] = useState<Filter>("all");
 	const [query, setQuery] = useState("");
 
-	const loadBills = useCallback(async () => {
-		setLoading(true);
-		setError("");
-		try {
-			const response = await fetch(`/api/bills?month=${month}`, {
-				cache: "no-store",
-			});
-			const data = await response.json();
-			if (!response.ok) throw new Error(data.error || "Unable to load bills.");
-			setBills(data.bills ?? []);
-			setSummary(
-				data.summary ?? {
-					totalBilled: "0",
-					totalCollected: "0",
-					totalOutstanding: "0",
-				},
-			);
-		} catch (cause) {
-			setError(
-				cause instanceof Error ? cause.message : "Unable to load bills.",
-			);
-		} finally {
-			setLoading(false);
-		}
-	}, [month]);
+	const [reloadKey, setReloadKey] = useState(0);
+	const loadBills = () => setReloadKey((key) => key + 1);
 
 	useEffect(() => {
-		const timer = window.setTimeout(() => {
-			void loadBills();
-		}, 0);
-		return () => window.clearTimeout(timer);
-	}, [loadBills]);
+		// Abort the previous month's request so a slow response can't overwrite a newer month.
+		const controller = new AbortController();
+
+		async function load() {
+			setLoading(true);
+			setError("");
+			try {
+				const response = await fetch(`/api/bills?month=${month}`, {
+					cache: "no-store",
+					signal: controller.signal,
+				});
+				const data = await response.json();
+				if (!response.ok) throw new Error(data.error || "Unable to load bills.");
+				if (controller.signal.aborted) return;
+				setBills(data.bills ?? []);
+				setSummary(
+					data.summary ?? {
+						totalBilled: "0",
+						totalCollected: "0",
+						totalOutstanding: "0",
+					},
+				);
+			} catch (cause) {
+				if (controller.signal.aborted) return;
+				setError(
+					cause instanceof Error ? cause.message : "Unable to load bills.",
+				);
+			} finally {
+				if (!controller.signal.aborted) setLoading(false);
+			}
+		}
+
+		void load();
+		return () => controller.abort();
+	}, [month, reloadKey]);
 
 	const counts = useMemo(
 		() => ({

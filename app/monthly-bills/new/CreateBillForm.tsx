@@ -10,6 +10,7 @@ export type BillableTenant = {
 	tenantId: string;
 	name: string;
 	roomNumber: string;
+	houseName: string | null;
 	monthlyRent: string;
 };
 
@@ -373,7 +374,7 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 						</p>
 						<p className="mt-1 text-xs text-(--be-text-muted)">
 							{tenant
-								? `Room ${tenant.roomNumber}, Maple House`
+								? [`Room ${tenant.roomNumber}`, tenant.houseName].filter(Boolean).join(", ")
 								: "Choose a tenant to see their room"}
 						</p>
 

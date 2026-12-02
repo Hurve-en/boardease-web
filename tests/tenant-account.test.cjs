@@ -79,12 +79,13 @@ test('saves a trimmed display name on the authenticated profile', async () => {
   assert.deepEqual(queries[0].params, ['New name', USER]);
 });
 test('saves a validated phone number only on the authenticated tenant record', async () => {
-  rows = [['+639171234567']];
-  const response = await edit({phone: ' +639171234567 '});
+  rows = [['09171234567']];
+  const response = await edit({phone: ' +63 917 123 4567 '});
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), {phone: '+639171234567'});
+  assert.deepEqual(await response.json(), {phone: '09171234567'});
   assert.match(queries[0].sql, /update "tenants" set "contact_number" = \$1 where "tenants"\."user_id" = \$2/);
-  assert.deepEqual(queries[0].params, ['+639171234567', USER]);
+  // Stored in the same 09XXXXXXXXX format admins use.
+  assert.deepEqual(queries[0].params, ['09171234567', USER]);
 });
 test('rejects invalid names, other fields and unauthorized edits before writing', async () => {
   for (const body of [

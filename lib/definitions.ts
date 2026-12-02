@@ -54,7 +54,15 @@ export const CreateTenantSchema = z.object({
 		.optional()
 });
 
-export const UpdateTenantSchema = CreateTenantSchema.omit({userId: true})
+// Philippine mobile numbers are stored as 09XXXXXXXXX (the format admins enter), whether they
+// arrive as "+63 917 123 4567", "639171234567" or "0917-123-4567". Other numbers are kept as typed.
+export function normalizePhone(value: string): string {
+	const trimmed = value.trim();
+	const mobile = /^(?:\+?63|0)(9\d{9})$/.exec(trimmed.replace(/[\s()-]/g, ""));
+	return mobile ? `0${mobile[1]}` : trimmed;
+}
+
+export const UpdateTenantSchema =CreateTenantSchema.omit({userId: true})
 	.partial()
 	.refine((data) => Object.keys(data).length > 0, {
 		error: "Send at least one field to update.",

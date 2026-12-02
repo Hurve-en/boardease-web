@@ -8,7 +8,6 @@ import { redirect } from "next/navigation";
 export async function assignRoomAction(input: {
   tenant_Id: string;
   roomId: string;
-  hasRecord: boolean;
   start_date: string;
   end_date: string;
   status: "active" | "inactive";

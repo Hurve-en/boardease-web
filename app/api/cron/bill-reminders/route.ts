@@ -1,12 +1,21 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
+import { sendPushForNotice } from "@/lib/push";
+
+type InsertedReminder = {
+  id: string | number; // bigint comes back from postgres-js as a string
+  recipient_id: string;
+  bill_id: string;
+  title: string;
+  body: string;
+};
 
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return new Response(null, { status: 401 });
   }
-  const rows = await db.execute(sql`
+  const rows = await db.execute<InsertedReminder>(sql`
     with eligible as (
       select b.*, t.user_id, b.due_date - (now() at time zone 'Asia/Manila')::date as days
       from bills b join tenants t on b.tenant_id = t.tenant_id
@@ -21,7 +30,23 @@ export async function GET(request: Request) {
     select user_id, 'tenant', bill_id, stage, concat(bill_id, '/', due_date, '/', stage),
       case stage when 'overdue' then 'Bill overdue' when 'due_today' then 'Bill due today' else 'Bill due soon' end,
       concat('₱', outstanding_balance, ' outstanding. Due date: ', due_date, '.')
-    from reminders on conflict (recipient_id, event_key) do nothing returning id
+    from reminders on conflict (recipient_id, event_key) do nothing
+    returning id, recipient_id, bill_id, title, body
   `);
+
+  // The insert is a single autocommitted statement, so these rows are already saved.
+  // Only newly inserted reminders are returned (conflicts are skipped), so each is pushed once.
+  await Promise.all(
+    rows.map((row) =>
+      sendPushForNotice({
+        id: Number(row.id),
+        recipientId: row.recipient_id,
+        billId: row.bill_id,
+        title: row.title,
+        body: row.body,
+      }),
+    ),
+  );
+
   return Response.json({ created: rows.length });
 }

@@ -169,8 +169,8 @@ export default function EditBillForm({
 						</p>
 					)}
 					<p className="text-[13px] text-(--be-text-muted)">
-						Tenant and billing month can’t be changed. To change them, delete
-						this bill and create a new one.
+						Tenant and billing month can’t be changed after a bill is created.
+						You can edit the due date and charges.
 					</p>
 
 					<Field id="due" label="Due date" error={errors.dueDate}>

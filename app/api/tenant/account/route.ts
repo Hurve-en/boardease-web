@@ -2,6 +2,7 @@ import {NextResponse} from "next/server";
 import {authorize} from "@/lib/api-auth";
 import {z} from "zod";
 import {getTenantAccount, updateProfileName, updateTenantPhone} from "@/lib/tenant-account";
+import {normalizePhone} from "@/lib/definitions";
 
 const headers = {"Cache-Control": "private, no-store"};
 
@@ -37,7 +38,9 @@ const editProfile = z.union([
       .refine(value => {
         const digits = value.replace(/\D/g, "").length;
         return digits >= 7 && digits <= 15;
-      }),
+      })
+      // Accept "+63 9XX…" and "09XX…" alike, but store one format.
+      .transform(normalizePhone),
   }),
 ]);
 
