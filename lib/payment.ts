@@ -205,6 +205,8 @@ export type PaidBillHistoryItem = {
 };
 
 const tenantName = sql<string>`${tenants.firstName} || ' ' || ${tenants.lastName}`;
+// Room the bill was issued for; bills created before bills.room_number existed fall back to the current room.
+const billRoomNumber = sql<string | null>`coalesce(${bills.roomNumber}, ${rooms.roomNumber})`;
 
 export async function getPaymentsOverview(month: string): Promise<{
     received: ReceivedPayment[];
@@ -224,7 +226,7 @@ export async function getPaymentsOverview(month: string): Promise<{
                 billId: bills.billId,
                 billingMonth: bills.billingMonth,
                 tenantName,
-                roomNumber: rooms.roomNumber,
+                roomNumber: billRoomNumber,
                 amount: payments.amount,
                 paymentDate: payments.paymentDate,
             })
@@ -244,7 +246,7 @@ export async function getPaymentsOverview(month: string): Promise<{
                 billId: bills.billId,
                 billingMonth: bills.billingMonth,
                 tenantName,
-                roomNumber: rooms.roomNumber,
+                roomNumber: billRoomNumber,
                 amount: paymentSubmissions.amount,
                 referenceNumber: paymentSubmissions.referenceNumber,
                 submittedAt: sql<string>`${paymentSubmissions.submittedAt}::text`,
@@ -289,7 +291,7 @@ export async function getPaidBillHistory(month: string): Promise<PaidBillHistory
             billId: bills.billId,
             billingMonth: bills.billingMonth,
             tenantName,
-            roomNumber: rooms.roomNumber,
+            roomNumber: billRoomNumber,
             totalAmount: bills.totalAmount,
             settledAt,
         })
