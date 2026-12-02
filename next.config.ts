@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["10.0.8.19", "10.0.8.240", "192.168.254.130"],
+  // The room pages used to live under /room_management; keep old links and bookmarks working.
+  async redirects() {
+    return [
+      {source: "/room_management/add", destination: "/rooms/new", permanent: true},
+      {source: "/room_management/:path*", destination: "/rooms/:path*", permanent: true},
+    ];
+  },
   async headers() {
     return [
       {

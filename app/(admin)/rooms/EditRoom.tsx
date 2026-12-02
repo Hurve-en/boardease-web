@@ -9,7 +9,7 @@ import Button from "@/app/components/ui/Button";
 import { buttonClass } from "@/app/components/ui/button-class";
 import Input, { Field, controlProps } from "@/app/components/ui/Field";
 import PageFrame from "@/app/components/ui/PageFrame";
-import type { UpdateActionState } from "@/lib/room_management";
+import type { UpdateActionState } from "@/lib/definitions";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { money } from "@/lib/format";
@@ -122,7 +122,7 @@ export default function EditRoomForm({
 
           <div className="flex items-center justify-end gap-3 border-t border-(--be-border-subtle) bg-(--be-surface-subtle) px-6 py-4">
             <Link
-              href={`/room_management/${room.id}`}
+              href={`/rooms/${room.id}`}
               className={buttonClass({ variant: "secondary", size: "lg" })}
             >
               Back to room details

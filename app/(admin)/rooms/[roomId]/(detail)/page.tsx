@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import RoomDetails from "../RoomDetails";
+import RoomDetails from "../../RoomDetails";
 import { verifyAdmin } from "@/lib/dal";
-import { getRoomDetails } from "@/lib/room_management";
+import { getRoomDetails } from "@/lib/rooms";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Room details" };

@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteRoomAction } from "@/app/(admin)/room_management/actions";
+import { deleteRoomAction } from "@/app/(admin)/rooms/actions";
 import ConfirmSubmit from "@/app/components/ConfirmSubmit";
 import { buttonClass } from "@/app/components/ui/button-class";
 import { Trash2 } from "lucide-react";

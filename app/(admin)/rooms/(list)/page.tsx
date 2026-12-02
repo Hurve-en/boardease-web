@@ -1,5 +1,5 @@
 import { verifyAdmin } from "@/lib/dal";
-import { getRoomSummary, getRooms } from "@/lib/room";
+import { getRoomSummary, getRooms } from "@/lib/rooms";
 import RoomsClient, { type Room, type Summary } from "./rooms-client";
 import type { Metadata } from "next";
 

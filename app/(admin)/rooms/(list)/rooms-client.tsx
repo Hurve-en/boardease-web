@@ -57,7 +57,7 @@ export default function RoomsClient({
   );
 
   function openCreate() {
-    router.push("/room_management/add");
+    router.push("/rooms/new");
   }
 
  
@@ -185,7 +185,7 @@ export default function RoomsClient({
                     <td>
                       <Link
                         className="detail-button"
-                        href={`/room_management/${encodeURIComponent(room.roomId)}`}
+                        href={`/rooms/${encodeURIComponent(room.roomId)}`}
                       >
                         View
                         <span className="sr-only"> room {room.roomNumber}</span>

@@ -7,10 +7,7 @@ import { sectionLabel } from "./DashboardSidebar";
 // The shared layout keeps this mounted. Remember the previous route for directional motion.
 let lastPath = "";
 
-function pageOffset(previous: string, next: string) {
-  // Room detail and list pages use different route roots.
-  const from = previous.replace(/^\/room_management\b/, "/rooms");
-  const to = next.replace(/^\/room_management\b/, "/rooms");
+function pageOffset(from: string, to: string) {
   if (from && to.startsWith(from + "/")) return "translateX(8px)";
   if (to && from.startsWith(to + "/")) return "translateX(-8px)";
   return "translateY(6px)";

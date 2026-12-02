@@ -1,7 +1,6 @@
 import "server-only";
 
 import {and, desc, eq, isNotNull, isNull, notExists, sql} from "drizzle-orm";
-import {revalidatePath} from "next/cache";
 import {db} from "@/db";
 import {
 	userRoles,
@@ -11,7 +10,7 @@ import {
 	boardingHouses,
 	rooms,
 } from "@/db/schema";
-import { UpdateActionState } from "./room_management";
+import type { UpdateActionState } from "./definitions";
 import { isUniqueViolation, violatedConstraint } from "./db-errors";
 import { dayAfter, manilaToday } from "./dates";
 
@@ -233,7 +232,7 @@ export type AssignRoomResult =
     | {ok: true; assignment: typeof tenantRoomAssignment.$inferSelect}
     | {ok: false; error: string};
 
-export async function AssignRoom(input: {
+export async function assignRoom(input: {
     tenant_Id: string;
     roomId: string;
     start_date: string;
@@ -350,10 +349,6 @@ export async function AssignRoom(input: {
                 return created
 
                 })
-
-                revalidatePath("/tenants");
-                revalidatePath("/rooms");
-                revalidatePath(`/room_management/${input.roomId}`);
                 return{ok: true, assignment}
 
             }catch (error) {
@@ -440,10 +435,5 @@ export async function setTenantArchived(
         return {success: false, error: archived ? "Could not archive this tenant." : "Could not restore this tenant."};
     }
 
-    revalidatePath("/tenants");
-    revalidatePath("/tenants/archived");
-    revalidatePath("/rooms");
-    revalidatePath("/dashboard");
-    revalidatePath("/monthly-bills/new");
     return {success: true, message: archived ? "Tenant archived. Payment and bill history was kept." : "Tenant restored."};
 }

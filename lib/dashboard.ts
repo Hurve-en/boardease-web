@@ -1,6 +1,6 @@
 import "server-only";
 
-import {getRoomSummary} from "@/lib/room";
+import {getRoomSummary} from "@/lib/rooms";
 
 import {and, eq, gt, isNull, lt, sql} from "drizzle-orm";
 import {db} from "@/db";
