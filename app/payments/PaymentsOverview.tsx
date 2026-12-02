@@ -99,7 +99,7 @@ export default function PaymentsOverview({ month, received, pending, children }:
                     <td>
                       <Link
                         className="text-button"
-                        href={`${PAYMENTS_PATH}/${proof.billId}?month=${proof.billingMonth.slice(0, 7)}`}
+                        href={`${PAYMENTS_PATH}/${proof.billId}?month=${proof.billingMonth.slice(0, 7)}&proof=${proof.submissionId}`}
                       >
                         Review <ArrowRight size={14} aria-hidden="true" />
                       </Link>
