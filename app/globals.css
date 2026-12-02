@@ -218,10 +218,24 @@ a {
   background: var(--be-surface-subtle);
   color: var(--be-text-primary);
 }
+.app-nav-link:has(.app-nav-highlight) {
+  position: relative;
+  isolation: isolate;
+}
+.app-nav:has(.app-nav-highlight[data-pending]) .app-nav-highlight:not([data-pending]) {
+  visibility: hidden;
+}
 .app-nav-link.is-active {
-  background: var(--be-surface-muted);
   color: var(--be-text-primary);
   font-weight: 600;
+}
+.app-nav-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--be-surface-muted);
+  pointer-events: none;
 }
 .app-nav-link.is-active svg {
   color: var(--be-action-primary);
@@ -3783,4 +3797,13 @@ body {
     pointer-events: none;
     transition: none;
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .payment-confirmation, .assignment-message {
+    animation: owner-feedback-in 280ms ease-out;
+  }
+}
+@keyframes owner-feedback-in {
+  from { opacity: 0; transform: translateY(4px); }
 }

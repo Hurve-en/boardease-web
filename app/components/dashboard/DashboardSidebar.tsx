@@ -14,6 +14,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import NavHighlight from "./NavHighlight";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -101,6 +102,7 @@ export default function DashboardSidebar({ initialCollapsed = false }: { initial
                   aria-current={active ? "page" : undefined}
                   className={`app-nav-link${active ? " is-active" : ""}`}
                 >
+                  <NavHighlight href={item.href} active={active} />
                   <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
                   <span className="app-nav-link-label">{item.label}</span>
                 </Link>
