@@ -169,14 +169,13 @@ export type ArchivedTenant = {
 export async function getArchivedTenants(): Promise<ArchivedTenant[]> {
     // The tenant's last room: their most recent stay. End dates are planned dates and
     // can be later than a newer stay's, so order by start date.
-    const lastRoomNumber = sql<string | null>`(
-        select ${rooms.roomNumber}
-        from ${tenantRoomAssignment}
-        join ${rooms} on ${rooms.roomId} = ${tenantRoomAssignment.roomId}
-        where ${tenantRoomAssignment.tenantId} = ${tenants.tenantId}
-        order by ${tenantRoomAssignment.startDate} desc
-        limit 1
-    )`;
+    const lastRoom = db
+        .select({ roomNumber: rooms.roomNumber })
+        .from(tenantRoomAssignment)
+        .innerJoin(rooms, eq(rooms.roomId, tenantRoomAssignment.roomId))
+        .where(eq(tenantRoomAssignment.tenantId, tenants.tenantId))
+        .orderBy(desc(tenantRoomAssignment.startDate))
+        .limit(1);
     const archived = await db
         .select({
             id: tenants.tenantId,
@@ -184,7 +183,7 @@ export async function getArchivedTenants(): Promise<ArchivedTenant[]> {
             lastName: tenants.lastName,
             contactNumber: tenants.contactNumber,
             archivedAt: tenants.archivedAt,
-            lastRoomNumber,
+            lastRoomNumber: sql<string | null>`(${lastRoom})`,
         })
         .from(tenants)
         .where(isNotNull(tenants.archivedAt))
