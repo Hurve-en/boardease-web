@@ -7,6 +7,7 @@ const USER = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
 let rows, claims, queries, fail;
 const db = drizzle(async(sql, params) => {
+  if (sql.includes('from "user_roles"')) return {rows: claims?.user_role ? [[claims.user_role]] : []};
   queries.push({sql,params});
   if (fail) throw new Error('Sensitive database error');
   return {rows};
@@ -14,12 +15,10 @@ const db = drizzle(async(sql, params) => {
 const originalLoad = Module._load;
 const dbPath = require.resolve('../db');
 const authPath = require.resolve('../lib/supabase/server');
-const rolePath = require.resolve('../lib/tenant-info');
 Module._load = function(id,parent,isMain) {
   if (id === 'server-only') return {};
   const resolved = Module._resolveFilename(id,parent);
   if (resolved === dbPath) return {db};
-  if (resolved === rolePath) return {getUserRole:async()=>claims?.user_role};
   if (resolved === authPath) return {createClient:async()=>({auth:{getUser:async()=>({data:{user:claims ? {id:claims.sub,email:claims.email} : null},error:null})}})};
   return originalLoad.call(this,id,parent,isMain);
 };

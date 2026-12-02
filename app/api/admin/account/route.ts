@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authorize } from "@/lib/api-auth";
-import { getAdminAccount, updateAdminName } from "@/lib/admin-account";
+import { getAdminAccount, updateProfileName } from "@/lib/profile";
 
 const headers = { "Cache-Control": "private, no-store"};
 
@@ -45,7 +45,7 @@ export async function PATCH(request: Request){
     }
 
     try{
-        const profile = await updateAdminName(auth.user.id, input.data.name);
+        const profile = await updateProfileName(auth.user.id, input.data.name);
         if(!profile){
             return NextResponse.json(
                 { error: "Your account profile is unavailable."},

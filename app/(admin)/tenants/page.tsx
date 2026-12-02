@@ -13,8 +13,6 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
   const params = await searchParams;
   const notice = params.archive_error === "1" ? "archive_error" : params.tenant_notice;
   const data = await getTenantData();
-  const currentTenants = data.tenants.filter((tenant) => tenant.status !== "archived");
-  const archivedCount = data.tenants.length - currentTenants.length;
 
   return (
     <>
@@ -27,7 +25,7 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
           <Link href="/tenants/archived" className="tenant-archive-link">
             <Archive size={15} aria-hidden="true" />
             Archived
-            <span className="tenant-archive-count">{archivedCount}</span>
+            <span className="tenant-archive-count">{data.archivedCount}</span>
           </Link>
         </section>
         {notice && (
@@ -40,7 +38,7 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
             ) : notice === "restored" ? "Tenant restored." : notice === "archive_error" ? "The tenant could not be updated. Refresh and try again." : null}
           </p>
         )}
-        <TenantTable tenants={currentTenants} rooms={data.AvailableRooms} />
+        <TenantTable tenants={data.tenants} rooms={data.AvailableRooms} />
       </div>
     </>
   );

@@ -6,7 +6,7 @@ import { verifyAdmin } from "@/lib/dal";
 import DashboardSidebar from "./DashboardSidebar";
 import ZoomToggle from "./ZoomToggle";
 import { ZOOM_COOKIE } from "./zoom";
-import { getAdminDisplayName } from "@/lib/admin-account";
+import { getAdminDisplayName } from "@/lib/profile";
 import { initials } from "@/lib/format";
 
 const SIDEBAR_COOKIE = "be-sidebar-collapsed";

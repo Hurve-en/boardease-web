@@ -1,6 +1,6 @@
 import "server-only";
 
-import {and, desc, eq, sql} from "drizzle-orm";
+import {and, desc, eq, sql, type SQL} from "drizzle-orm";
 import {db} from "@/db";
 import {
 	bills,
@@ -12,6 +12,7 @@ import {
 } from "@/db/schema";
 import type {CreateRoomInput, UpdateActionState} from "./definitions";
 import {isForeignKeyViolation, isUniqueViolation} from "./db-errors";
+import {activeAssignment, tenantFullName} from "./db/fragments";
 import {billingMonthStart, dayAfter, manilaToday} from "./dates";
 
 export type RoomSummary = {
@@ -59,9 +60,7 @@ export async function getRooms(): Promise<RoomListItem[]> {
 				maxOccupancy: rooms.maxOccupancy,
 				status: rooms.status,
 				createdAt: rooms.createdAt,
-				currentTenant: sql<
-					string | null
-				>`${tenants.firstName} || ' ' || ${tenants.lastName}`,
+				currentTenant: tenantFullName as SQL<string | null>,
 				assignmentStart: tenantRoomAssignment.startDate,
 			})
 			.from(rooms)
@@ -69,10 +68,7 @@ export async function getRooms(): Promise<RoomListItem[]> {
 			// first join is for the frontend to determine if it has an active tenant or not
 			.leftJoin(
 				tenantRoomAssignment,
-				and(
-					eq(tenantRoomAssignment.roomId, rooms.roomId),
-					eq(tenantRoomAssignment.status, "active"),
-				),
+				activeAssignment.ofRoom(rooms.roomId),
 			)
 			// second join is for the tenant's name
 			.leftJoin(tenants, eq(tenants.tenantId, tenantRoomAssignment.tenantId))
@@ -168,10 +164,7 @@ export async function getRoomDetails(roomId: string): Promise<RoomDetails | null
 		.leftJoin(boardingHouses, eq(rooms.boardingHouseId, boardingHouses.id))
 		.leftJoin(
 			tenantRoomAssignment,
-			and(
-				eq(tenantRoomAssignment.roomId, rooms.roomId),
-				eq(tenantRoomAssignment.status, "active"),
-			),
+			activeAssignment.ofRoom(rooms.roomId),
 		)
 		.leftJoin(tenants, eq(tenants.tenantId, tenantRoomAssignment.tenantId))
 		.leftJoin(profiles, eq(profiles.id, tenants.userId))
@@ -189,10 +182,7 @@ export async function getRoomDetails(roomId: string): Promise<RoomDetails | null
 	const occupancyQuery = db
 		.select({count: sql<number>`count(*)`})
 		.from(tenantRoomAssignment)
-		.where(and(
-			eq(tenantRoomAssignment.roomId, roomId),
-			eq(tenantRoomAssignment.status, "active"),
-		));
+		.where(activeAssignment.ofRoom(roomId));
 
 	const [[row], [occupancyRow]] = await Promise.all([roomQuery, occupancyQuery]);
 	if (!row) return null;
@@ -257,10 +247,7 @@ export async function endRoomAssignment(roomId: string) {
 			startDate: tenantRoomAssignment.startDate,
 		})
 		.from(tenantRoomAssignment)
-		.where(and(
-			eq(tenantRoomAssignment.roomId, roomId),
-			eq(tenantRoomAssignment.status, "active"),
-		))
+		.where(activeAssignment.ofRoom(roomId))
 		// Same assignment the room page shows.
 		.orderBy(desc(tenantRoomAssignment.startDate))
 		.limit(1);
@@ -295,10 +282,7 @@ export async function editRoomDetails(
 			const [occupants] = await tx
 				.select({count: sql<number>`count(*)`})
 				.from(tenantRoomAssignment)
-				.where(and(
-					eq(tenantRoomAssignment.roomId, roomId),
-					eq(tenantRoomAssignment.status, "active"),
-				));
+				.where(activeAssignment.ofRoom(roomId));
 			const current = Number(occupants?.count ?? 0);
 			if (input.maxOccupancy < current) {
 				return {success: false, error: `Max occupancy can't be lower than the ${current} current ${current === 1 ? "tenant" : "tenants"}.`};

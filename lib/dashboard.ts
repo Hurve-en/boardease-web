@@ -4,6 +4,7 @@ import {getRoomSummary} from "@/lib/rooms";
 
 import {and, eq, gt, isNull, lt, sql} from "drizzle-orm";
 import {db} from "@/db";
+import {activeAssignment, tenantFullName} from "@/lib/db/fragments";
 import {billingMonthStart, manilaToday} from "@/lib/dates";
 import {
 	rooms,
@@ -84,7 +85,7 @@ export async function getDashboardData(month = billingMonthStart()): Promise<Das
 			db
 				.select({
 					paymentId: payments.paymentId,
-					tenantName: sql<string>`${tenants.firstName} || ' ' || ${tenants.lastName}`,
+					tenantName: tenantFullName,
 					amount: payments.amount,
 					paymentDate: payments.paymentDate,
 					billingMonth: bills.billingMonth,
@@ -102,17 +103,14 @@ export async function getDashboardData(month = billingMonthStart()): Promise<Das
 				.from(tenants)
 				.leftJoin(
 					tenantRoomAssignment,
-					and(
-						eq(tenants.tenantId, tenantRoomAssignment.tenantId),
-						eq(tenantRoomAssignment.status, "active"),
-					),
+					activeAssignment.ofTenant(tenants.tenantId),
 				)
 				.where(isNull(tenants.archivedAt)),
 
 			db
 				.select({
 					billId: bills.billId,
-					tenantName: sql<string>`${tenants.firstName} || ' ' || ${tenants.lastName}`,
+					tenantName: tenantFullName,
 					roomNumber: sql<string | null>`coalesce(${bills.roomNumber}, ${rooms.roomNumber})`,
 					totalAmount: bills.totalAmount,
 					rentAmount: bills.rentAmount,
@@ -125,10 +123,7 @@ export async function getDashboardData(month = billingMonthStart()): Promise<Das
 				.innerJoin(tenants, eq(bills.tenantId, tenants.tenantId))
 				.leftJoin(
 					tenantRoomAssignment,
-					and(
-						eq(tenants.tenantId, tenantRoomAssignment.tenantId),
-						eq(tenantRoomAssignment.status, "active"),
-					),
+					activeAssignment.ofTenant(tenants.tenantId),
 				)
 				.leftJoin(rooms, eq(tenantRoomAssignment.roomId, rooms.roomId))
 				.where(eq(bills.billingMonth, month))

@@ -1,7 +1,7 @@
 import { verifyAdmin } from "@/lib/dal";
 import { getDashboardData } from "@/lib/dashboard";
 import { resolveMonth } from "@/lib/dates";
-import { getAdminDisplayName } from "@/lib/admin-account";
+import { getAdminDisplayName } from "@/lib/profile";
 import DashboardView from "./DashboardView";
 import type { Metadata } from "next";
 

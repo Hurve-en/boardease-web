@@ -1,6 +1,6 @@
 import "server-only";
 
-import {and, desc, eq, isNotNull, isNull, notExists, sql} from "drizzle-orm";
+import {and, count, desc, eq, isNotNull, isNull, notExists, sql} from "drizzle-orm";
 import {db} from "@/db";
 import {
 	userRoles,
@@ -13,6 +13,7 @@ import {
 import type { UpdateActionState } from "./definitions";
 import { isUniqueViolation, violatedConstraint } from "./db-errors";
 import { dayAfter, manilaToday } from "./dates";
+import { activeAssignment, tenantFullName } from "./db/fragments";
 
 export type TenantData = {
 
@@ -21,7 +22,7 @@ export type TenantData = {
         name: string;
         email: string;
         contactNumber: string;
-        status: "active" | "inactive" | "archived";
+        status: "active" | "inactive";
         roomId: string | null;
         startDate: string;
         createdAt: string;
@@ -33,12 +34,7 @@ export type TenantData = {
     }[];
 
 
-    rooms: {
-        roomNumber: string;
-        status: "occupied" | "unoccupied";
-        monthlyRent: number;
-        totalOccupants: number;
-    }[];
+    archivedCount: number;
 
     AvailableRooms: {
         boardingHouseName: string | null;
@@ -51,18 +47,17 @@ export type TenantData = {
 
 export async function getTenantData(): Promise<TenantData> {
 
-    const [tenantSummary, roomSummary, availableRooms, profileOnlyTenants] =
+    const [tenantSummary, [archived], availableRooms, profileOnlyTenants] =
     await Promise.all([
 
-        // 1. every row in tenants, with their active room (if any)
+        // 1. current (not archived) tenants, with their active room (if any)
         db.select({
             id: tenants.tenantId,
-            name: sql<string>`CONCAT(${tenants.firstName}, ' ', ${tenants.lastName})`,
+            name: tenantFullName,
             email: profiles.email,
             contactNumber: tenants.contactNumber,
             createdAt: tenants.createdAt,
-            archivedAt: tenants.archivedAt,
-            status: sql<string>`case when ${tenants.archivedAt} is not null then 'archived' when ${tenantRoomAssignment.assignmentId} is not null then 'active' else 'inactive' end`,
+            status: sql<string>`case when ${tenantRoomAssignment.assignmentId} is not null then 'active' else 'inactive' end`,
             roomId: tenantRoomAssignment.roomId,
             assignedRoom: rooms.roomNumber,
             boardingHouseName: boardingHouses.name,
@@ -72,26 +67,13 @@ export async function getTenantData(): Promise<TenantData> {
         })
         .from(tenants)
         .leftJoin(profiles, eq(tenants.userId, profiles.id))
-        .leftJoin(tenantRoomAssignment, and(
-            eq(tenants.tenantId, tenantRoomAssignment.tenantId),
-            eq(tenantRoomAssignment.status, "active"),
-        ))
+        .leftJoin(tenantRoomAssignment, activeAssignment.ofTenant(tenants.tenantId))
         .leftJoin(rooms, eq(tenantRoomAssignment.roomId, rooms.roomId))
-        .leftJoin(boardingHouses, eq(rooms.boardingHouseId, boardingHouses.id)),
+        .leftJoin(boardingHouses, eq(rooms.boardingHouseId, boardingHouses.id))
+        .where(isNull(tenants.archivedAt)),
 
-        // 2. room summary
-        db.select({
-            roomNumber: rooms.roomNumber,
-            status: rooms.status,
-            totalOccupants: sql<number>`count(${tenantRoomAssignment.tenantId})`,
-            monthlyRent: rooms.monthlyRent,
-        })
-        .from(rooms)
-        .leftJoin(tenantRoomAssignment, and(
-            eq(rooms.roomId, tenantRoomAssignment.roomId),
-            eq(tenantRoomAssignment.status, "active"),
-        ))
-        .groupBy(rooms.roomId),
+        // 2. archived tenants are only counted; their own page lists them
+        db.select({value: count()}).from(tenants).where(isNotNull(tenants.archivedAt)),
 
         // 3. available rooms
         db.select({
@@ -105,10 +87,7 @@ export async function getTenantData(): Promise<TenantData> {
         .where(notExists(
             db.select({assignmentId: tenantRoomAssignment.assignmentId})
                 .from(tenantRoomAssignment)
-                .where(and(
-                    eq(tenantRoomAssignment.roomId, rooms.roomId),
-                    eq(tenantRoomAssignment.status, "active"),
-                )),
+                .where(activeAssignment.ofRoom(rooms.roomId)),
         )),
 
         // 4. profiles with the tenant role that have no tenants row yet
@@ -138,7 +117,7 @@ export async function getTenantData(): Promise<TenantData> {
             roomNumber: String(t.assignedRoom ?? ""),
             boardingHouseName: String(t.boardingHouseName ?? ""),
             monthlyRent: t.monthlyRent === null ? null : Number(t.monthlyRent),
-            status: String(t.status ?? "inactive") as "active" | "inactive" | "archived",
+            status: String(t.status ?? "inactive") as "active" | "inactive",
             hasRecord: true,
             roomId: t.roomId,
             startDate: String(t.startDate ?? ""),
@@ -166,12 +145,7 @@ export async function getTenantData(): Promise<TenantData> {
 
         tenants: allTenants,
 
-        rooms: roomSummary.map((r) => ({
-            roomNumber: String(r.roomNumber ?? ""),
-            status: String(r.status ?? "unoccupied") as "occupied" | "unoccupied",
-            monthlyRent: Number(r.monthlyRent ?? 0),
-            totalOccupants: Number(r.totalOccupants ?? 0),
-        })),
+        archivedCount: archived?.value ?? 0,
 
         AvailableRooms: availableRooms.map((a) => ({
             boardingHouseName: a.boardingHouseName,
@@ -300,26 +274,17 @@ export async function assignRoom(input: {
                 const previousTenantAssignments = await tx
                     .select({ roomId: tenantRoomAssignment.roomId })
                     .from(tenantRoomAssignment)
-                    .where(and(
-                        eq(tenantRoomAssignment.tenantId, tenantId),
-                        eq(tenantRoomAssignment.status, "active"),
-                    ));
+                    .where(activeAssignment.ofTenant(tenantId));
 
                 await tx
                     .update(tenantRoomAssignment)
                     .set({status: "inactive", endDate: replacedEndDate})
-                    .where(and(
-                        eq(tenantRoomAssignment.tenantId, tenantId),
-                        eq(tenantRoomAssignment.status, "active"),
-                    ));
+                    .where(activeAssignment.ofTenant(tenantId));
 
                 await tx
                     .update(tenantRoomAssignment)
                     .set({status: "inactive", endDate: replacedEndDate})
-                    .where(and(
-                        eq(tenantRoomAssignment.roomId, input.roomId),
-                        eq(tenantRoomAssignment.status, "active"),
-                    ));
+                    .where(activeAssignment.ofRoom(input.roomId));
 
                 for (const previousAssignment of previousTenantAssignments) {
                     if (previousAssignment.roomId !== input.roomId) {
@@ -392,10 +357,7 @@ export async function setTenantArchived(
                 const assignments = await tx
                     .select({assignmentId: tenantRoomAssignment.assignmentId, roomId: tenantRoomAssignment.roomId, startDate: tenantRoomAssignment.startDate})
                     .from(tenantRoomAssignment)
-                    .where(and(
-                        eq(tenantRoomAssignment.tenantId, tenantId),
-                        eq(tenantRoomAssignment.status, "active"),
-                    ));
+                    .where(activeAssignment.ofTenant(tenantId));
 
                 for (const assignment of assignments) {
                     const endDate = assignment.startDate < today ? today : dayAfter(assignment.startDate);
@@ -407,10 +369,7 @@ export async function setTenantArchived(
                     const [remainingAssignment] = await tx
                         .select({assignmentId: tenantRoomAssignment.assignmentId})
                         .from(tenantRoomAssignment)
-                        .where(and(
-                            eq(tenantRoomAssignment.roomId, assignment.roomId),
-                            eq(tenantRoomAssignment.status, "active"),
-                        ))
+                        .where(activeAssignment.ofRoom(assignment.roomId))
                         .limit(1);
                     if (!remainingAssignment) {
                         await tx.update(rooms)

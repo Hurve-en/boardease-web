@@ -2,7 +2,8 @@ import {NextResponse} from "next/server";
 import {authorize} from "@/lib/api-auth";
 import {CreateTenantSchema} from "@/lib/definitions";
 import {isForeignKeyViolation, isUniqueViolation} from "@/lib/db-errors";
-import {createTenant, getUserRole} from "@/lib/tenant-info";
+import {getUserRole} from "@/lib/auth";
+import {createTenant} from "@/lib/tenant-info";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export async function POST(request: Request) {

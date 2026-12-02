@@ -1,7 +1,7 @@
 import {NextResponse} from "next/server";
 import {authorize} from "@/lib/api-auth";
 import {z} from "zod";
-import {getTenantAccount, updateProfileName, updateTenantPhone} from "@/lib/tenant-account";
+import {getTenantAccount, updateTenantName, updateTenantPhone} from "@/lib/tenant-account";
 import {normalizePhone} from "@/lib/definitions";
 
 const headers = {"Cache-Control": "private, no-store"};
@@ -62,7 +62,7 @@ export async function PATCH(request: Request) {
       return NextResponse.json(tenant, { headers });
     }
 
-    const profile = await updateProfileName(auth.user.id, input.data.name);
+    const profile = await updateTenantName(auth.user.id, input.data.name);
     if (!profile) return NextResponse.json({error: "Your account profile is unavailable."}, {status: 404, headers});
     return NextResponse.json(profile, {headers});
   } catch {
