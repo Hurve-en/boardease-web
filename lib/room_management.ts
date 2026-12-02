@@ -12,6 +12,7 @@ import {
 	tenantRoomAssignment,
 } from "@/db/schema";
 import { resolveHouseId, isDuplicateRoomNumber } from "./room";
+import { isForeignKeyViolation } from "./db-errors";
 import { CreateRoomSchema } from "./definitions";
 import { revalidatePath } from "next/cache";
 
@@ -271,16 +272,28 @@ export async function EditRoomDetails(
 }
 
 
-export async function DeleteRoom(roomId: string): Promise<UpdateActionState> {
+export const DELETE_ROOM_ERRORS = {
+	occupied: "End the current tenant's assignment before deleting this room.",
+	history: "This room has past tenants, so it can't be deleted. Its tenancy history is kept.",
+} as const;
+
+export async function DeleteRoom(
+	roomId: string,
+): Promise<UpdateActionState & {reason?: keyof typeof DELETE_ROOM_ERRORS}> {
 	if (!roomId.trim()) return {success: false, error: "A valid room is required."};
 
-	// Deleting cascades to assignments, so never delete a room someone is living in.
-	const [occupied] = await db
-		.select({id: tenantRoomAssignment.assignmentId})
+	// Never delete a room someone is living in, and keep rooms with tenancy history
+	// (the DB also restricts deleting a room that has assignments).
+	const [assignment] = await db
+		.select({status: tenantRoomAssignment.status})
 		.from(tenantRoomAssignment)
-		.where(and(eq(tenantRoomAssignment.roomId, roomId), eq(tenantRoomAssignment.status, "active")))
+		.where(eq(tenantRoomAssignment.roomId, roomId))
+		.orderBy(sql`${tenantRoomAssignment.status} = 'active' desc`)
 		.limit(1);
-	if (occupied) return {success: false, error: "End the current tenant's assignment before deleting this room."};
+	if (assignment) {
+		const reason = assignment.status === "active" ? "occupied" : "history";
+		return {success: false, reason, error: DELETE_ROOM_ERRORS[reason]};
+	}
 
 	try {
 		const [deleted] = await db
@@ -289,6 +302,8 @@ export async function DeleteRoom(roomId: string): Promise<UpdateActionState> {
 			.returning({roomId: rooms.roomId});
 		if (!deleted) return {success: false, error: "Room not found."};
 	} catch (error) {
+		// An assignment added after the check above.
+		if (isForeignKeyViolation(error)) return {success: false, reason: "history", error: DELETE_ROOM_ERRORS.history};
 		console.error("Error deleting room:", error);
 		return {success: false, error: "This room could not be deleted while it has linked records."};
 	}
