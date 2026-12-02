@@ -70,6 +70,16 @@
   transition: background .15s, color .15s;
 }
 .endAssignment:hover { background: var(--be-danger-surface); color: var(--be-danger-text); }
+.endForm { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.endPrompt { margin: 0; color: var(--text); font-size: 11.5px; }
+.endActions { display: flex; gap: 8px; }
+.endConfirm,
+.endConfirm:hover { background: var(--be-danger-text); color: var(--be-text-inverse); }
+.endCancel {
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--be-text-secondary);
+  padding: 8px 14px; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+}
+.endCancel:hover { background: var(--be-surface-hover); }
 
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; font-size: 10.5px; color: var(--muted); }
 .footText { margin: 0; padding-top: 16px; font-size: 11.5px; color: var(--muted); }

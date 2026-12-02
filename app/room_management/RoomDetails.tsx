@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ConfirmSubmit from "@/app/components/ConfirmSubmit";
 import styles from "./RoomDetails.module.css";
 import { endRoomAssignment } from "./actions";
 
@@ -50,7 +51,7 @@ export default function RoomDetails({
 
   return (
     <div className={styles.root}>
-      <main className={styles.main}>
+      <div className={styles.main}>
         <div className={styles.head}>
           <div>
             <h1 className={styles.title}>{room.identifier}</h1>
@@ -94,12 +95,20 @@ export default function RoomDetails({
               <div className={styles.foot}>
                 <span>Capacity: {maxOccupancy} {maxOccupancy === 1 ? "person" : "people"}.</span>
                 {occupied && (
-                  <form action={endRoomAssignment}>
+                  <ConfirmSubmit
+                    action={endRoomAssignment}
+                    className={styles.endForm}
+                    trigger="End assignment"
+                    confirm="Confirm end"
+                    prompt={<>End {tenant!.full_name}&rsquo;s assignment?</>}
+                    promptClassName={styles.endPrompt}
+                    actionsClassName={styles.endActions}
+                    triggerClassName={styles.endAssignment}
+                    confirmClassName={`${styles.endAssignment} ${styles.endConfirm}`}
+                    cancelClassName={styles.endCancel}
+                  >
                     <input type="hidden" name="roomId" value={room.id} />
-                    <button className={styles.endAssignment} type="submit">
-                      End assignment
-                    </button>
-                  </form>
+                  </ConfirmSubmit>
                 )}
               </div>
             </section>
@@ -165,7 +174,7 @@ export default function RoomDetails({
             </div>
           </aside>
         </div>
-      </main>
+      </div>
 
     </div>
   );
