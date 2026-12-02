@@ -97,7 +97,7 @@ export const CreateBillSchema = z
 		billId: z.uuid(),
 		amount: z.number().positive().multipleOf(0.01),
 		referenceNumber: z.string().trim().min(1).max(100),
-		receiptPath: z.string().trim().min(1, { error: "Upload your receipt screenshot."}),
+		receiptPath: z.string().trim().min(1, { error: "Upload your receipt screenshot."}).max(255, { error: "Receipt file path is too long."}),
 		paymentDate: z.iso.date(),
 	});
 

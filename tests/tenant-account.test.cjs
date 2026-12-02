@@ -75,17 +75,26 @@ test('saves a trimmed display name on the authenticated profile', async () => {
   const response = await edit({name: ' New name '});
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {name: 'New name'});
-  assert.match(queries[0].sql, /update "profiles" set "name" = \$1 where "profiles"\."id" = \$2/);
-  assert.deepEqual(queries[0].params, ['New name', USER]);
+  assert.match(queries[0].sql, /update "profiles" set "name" = \$1 where \("profiles"\."id" = \$2 and not exists \(select 1 from "tenants" where \("tenants"\."user_id" = \$3 and "tenants"\."archived_at" is not null\)\)\)/);
+  assert.deepEqual(queries[0].params, ['New name', USER, USER]);
 });
 test('saves a validated phone number only on the authenticated tenant record', async () => {
   rows = [['09171234567']];
   const response = await edit({phone: ' +63 917 123 4567 '});
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {phone: '09171234567'});
-  assert.match(queries[0].sql, /update "tenants" set "contact_number" = \$1 where "tenants"\."user_id" = \$2/);
+  assert.match(queries[0].sql, /update "tenants" set "contact_number" = \$1 where \("tenants"\."user_id" = \$2 and "tenants"\."archived_at" is null\)/);
   // Stored in the same 09XXXXXXXXX format admins use.
   assert.deepEqual(queries[0].params, ['09171234567', USER]);
+});
+test('archived tenants cannot edit their name or phone', async () => {
+  // The archived guard in each update matches no row, so nothing comes back.
+  rows = [];
+  for (const body of [{name: 'New name'}, {phone: '09171234567'}]) {
+    const response = await edit(body);
+    assert.equal(response.status, 404);
+    assert.ok((await response.json()).error);
+  }
 });
 test('rejects invalid names, other fields and unauthorized edits before writing', async () => {
   for (const body of [
