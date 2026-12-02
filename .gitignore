@@ -43,3 +43,5 @@ next-env.d.ts
 
 .postman
 postman
+# supabase cli cache
+supabase/.temp/

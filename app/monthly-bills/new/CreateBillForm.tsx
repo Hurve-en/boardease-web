@@ -54,7 +54,7 @@ const isDate = (value: string) =>
 const toAmount = (value: string) =>
 	value.trim() === "" ? Number.NaN : Number(value.replace(/,/g, ""));
 const isMoney = (n: number) =>
-	Number.isFinite(n) && n >= 0 && Math.round(n * 100) === n * 100;
+	Number.isFinite(n) && n >= 0 && Math.abs(Math.round(n * 100) - n * 100) < 1e-6;
 
 const AMOUNT_PATTERN = /^\d{0,8}(\.\d{0,2})?$/;
 const amountInput =

@@ -34,7 +34,7 @@ const amountInput =
 const toAmount = (value: string) =>
 	value.trim() === "" ? Number.NaN : Number(value);
 const isMoney = (n: number) =>
-	Number.isFinite(n) && n >= 0 && Math.round(n * 100) === n * 100;
+	Number.isFinite(n) && n >= 0 && Math.abs(Math.round(n * 100) - n * 100) < 1e-6;
 const isDate = (value: string) =>
 	/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
 const money = (value: string | number) =>

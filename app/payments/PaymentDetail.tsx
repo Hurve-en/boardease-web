@@ -187,6 +187,10 @@ export default function PaymentDetail({
         }
 
         setSaving(true);
+        // Recording a payment while reviewing a pending proof approves that proof.
+        const submissionId = receipts.find(
+            (receipt) => receipt.submissionId === proof && receipt.status === "pending",
+        )?.submissionId;
 
         try {
             const response = await fetch("/api/payments", {
@@ -196,6 +200,7 @@ export default function PaymentDetail({
                     billId: bill.billId,
                     amount: amountInCents / 100,
                     paymentDate,
+                    submissionId,
                 }),
             });
             const data = await response.json();

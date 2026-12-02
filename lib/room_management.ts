@@ -187,7 +187,8 @@ export async function EndRoomAssignment(roomId: string) {
 			.update(tenantRoomAssignment)
 			.set({
 				status: "inactive",
-				endDate: assignment.startDate < today ? today : assignment.startDate,
+				// The DB requires start_date < end_date, so a same-day or future assignment ends the day after it starts.
+				endDate: assignment.startDate < today ? today : dayAfter(assignment.startDate),
 			})
 			.where(eq(tenantRoomAssignment.assignmentId, assignment.assignmentId));
 
@@ -202,6 +203,11 @@ export async function EndRoomAssignment(roomId: string) {
 	revalidatePath(`/room_management/${roomId}`);
 }
 
+
+function dayAfter(value: string) {
+	const [year, month, day] = value.split("-").map(Number);
+	return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
+}
 
 export type UpdateActionState = {
   success: boolean;
@@ -242,6 +248,14 @@ export async function EditRoomDetails(
 
 export async function DeleteRoom(roomId: string): Promise<UpdateActionState> {
 	if (!roomId.trim()) return {success: false, error: "A valid room is required."};
+
+	// Deleting cascades to assignments, so never delete a room someone is living in.
+	const [occupied] = await db
+		.select({id: tenantRoomAssignment.assignmentId})
+		.from(tenantRoomAssignment)
+		.where(and(eq(tenantRoomAssignment.roomId, roomId), eq(tenantRoomAssignment.status, "active")))
+		.limit(1);
+	if (occupied) return {success: false, error: "End the current tenant's assignment before deleting this room."};
 
 	try {
 		const [deleted] = await db
