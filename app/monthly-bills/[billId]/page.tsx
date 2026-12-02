@@ -71,13 +71,13 @@ export default async function BillDetailPage(
 
 	return (
 		<DashboardShell section="MONTHLY BILLS">
-			<div className="mx-auto w-full max-w-[1200px] flex-1 px-8 pb-12 pt-8">
+			<div className="w-full flex-1 px-8 pb-12 pt-8">
 				<div className="flex flex-wrap items-start justify-between gap-4">
 					<div>
-						<h1 className="text-[32px] font-semibold tracking-tight text-(--be-text-primary)">
+						<h1>
 							Bill {number}
 						</h1>
-						<p className="mt-1 text-sm text-(--be-text-muted)">
+						<p>
 							{bill.tenantName},{" "}
 							{bill.roomNumber ? `Room ${bill.roomNumber}` : "No room"},{" "}
 							{monthLabel(bill.billingMonth)}
@@ -86,7 +86,7 @@ export default async function BillDetailPage(
 					<div className="flex flex-wrap gap-2">
 						<Link
 							href={`/monthly-bills/${bill.billId}/edit`}
-							className="inline-flex h-[42px] items-center gap-2 rounded-lg bg-(--be-action-primary) px-4 text-[13px] font-semibold text-white! hover:bg-(--be-action-primary-hover)">
+							className="inline-flex h-[42px] items-center gap-2 rounded-lg bg-(--be-action-primary) px-4 text-[13px] font-semibold text-white hover:bg-(--be-action-primary-hover)">
 							<Pencil size={15} /> Edit bill
 						</Link>
 						<Link
@@ -157,9 +157,9 @@ export default async function BillDetailPage(
 							<table className="w-full text-left text-[13px]" aria-labelledby="recorded-payments-title">
 								<thead className="bg-(--be-surface-muted) text-[12.5px] font-semibold uppercase tracking-wide text-(--be-text-muted)">
 									<tr>
-										<th className="px-5 py-3">Payment / date</th>
-										<th className="px-5 py-3">Amount</th>
-										<th className="px-5 py-3">Recorded by</th>
+										<th className="px-5">Payment / date</th>
+										<th className="px-5">Amount</th>
+										<th className="px-5">Recorded by</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -167,7 +167,7 @@ export default async function BillDetailPage(
 										<tr>
 											<td
 												colSpan={3}
-												className="px-5 py-6 text-center text-(--be-text-muted)">
+												className="px-5 text-center text-(--be-text-muted)">
 												No payments recorded yet.
 											</td>
 										</tr>
@@ -176,7 +176,7 @@ export default async function BillDetailPage(
 											<tr
 												key={p.paymentId}
 												className="border-t border-(--be-border-subtle)">
-												<td className="px-5 py-3">
+												<td className="px-5">
 													<strong className="block text-(--be-text-primary)">
 														{p.code}
 													</strong>
@@ -184,10 +184,10 @@ export default async function BillDetailPage(
 														{dateLabel(p.paymentDate)}
 													</span>
 												</td>
-												<td className="px-5 py-3 text-(--be-text-primary)">
+												<td className="px-5 text-(--be-text-primary)">
 													{money(p.amount)}
 												</td>
-												<td className="px-5 py-3 text-(--be-text-primary)">
+												<td className="px-5 text-(--be-text-primary)">
 													{p.recordedBy}
 												</td>
 											</tr>

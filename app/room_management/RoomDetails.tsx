@@ -54,7 +54,7 @@ export default function RoomDetails({
       <div className={styles.main}>
         <div className={styles.head}>
           <div>
-            <h1 className={styles.title}>{room.identifier}</h1>
+            <h1>{room.identifier}</h1>
             <div className={styles.sub}>{property.name}</div>
           </div>
           <Link className={styles.btn} href={`/rooms/${room.id}/edit`}>

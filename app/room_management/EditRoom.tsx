@@ -44,11 +44,11 @@ export default function EditRoomForm({
   });
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] flex-1 px-8 pb-12 pt-8">
-      <h1 className="text-[32px] font-semibold tracking-tight text-(--be-text-primary)">
+    <div className="w-full flex-1 px-8 pb-12 pt-8">
+      <h1>
         Edit room
       </h1>
-      <p className="mt-1 text-sm text-(--be-text-muted)">
+      <p>
         Update the details for {room.identifier}. Tenant assignment stays unchanged.
       </p>
 
@@ -129,14 +129,14 @@ export default function EditRoomForm({
           <div className="flex items-center justify-end gap-3 border-t border-(--be-border-subtle) bg-(--be-surface-subtle) px-6 py-4">
             <Link
               href={`/room_management/${room.id}`}
-              className="inline-flex items-center rounded-lg border border-(--be-border-subtle) bg-white px-6 py-2.5 text-xs font-medium text-(--be-action-primary) transition hover:border-(--be-border-subtle) hover:bg-(--be-surface-subtle)"
+              className="inline-flex items-center rounded-lg border border-(--be-border-subtle) bg-white px-6 py-2.5 text-[13px] font-semibold text-(--be-action-primary) transition hover:border-(--be-border-subtle) hover:bg-(--be-surface-subtle)"
             >
               Back to room details
             </Link>
             <button
               type="submit"
               disabled={pending}
-              className="rounded-lg bg-(--be-action-primary) px-4 py-2 text-sm font-semibold text-white transition hover:bg-(--be-action-primary-hover) disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-(--be-action-primary) px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-(--be-action-primary-hover) disabled:cursor-not-allowed disabled:opacity-50"
             >
               {pending ? "Saving..." : "Save changes"}
             </button>

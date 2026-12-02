@@ -30,7 +30,7 @@ export default async function EditRoomPage({
   return (
     <DashboardShell section="ROOMS">
       {deleteError ? (
-        <p role="alert" className="mx-auto mt-6 w-full max-w-[1200px] px-8 text-sm text-(--be-danger-text)">
+        <p role="alert" className="mt-6 w-full px-8 text-sm text-(--be-danger-text)">
           {deleteError}
         </p>
       ) : null}
