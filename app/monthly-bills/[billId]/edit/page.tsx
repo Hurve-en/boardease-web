@@ -4,6 +4,9 @@ import DashboardShell from "@/app/components/dashboard/DashboardShell";
 import {verifyAdmin} from "@/lib/dal";
 import {getBillDetails} from "@/lib/billing";
 import EditBillForm from "./EditBillForm";
+import type {Metadata} from "next";
+
+export const metadata: Metadata = {title: "Edit bill"};
 
 export default async function EditBillPage(
 	props: PageProps<"/monthly-bills/[billId]/edit">,

@@ -1,5 +1,8 @@
 import BrandPanel from "@/app/components/BrandPanel";
 import ForgotPasswordForm from "@/app/components/ForgotPasswordForm";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Forgot password" };
 
 export default async function ForgotPasswordPage({
   searchParams,

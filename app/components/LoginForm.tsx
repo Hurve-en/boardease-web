@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import AuthMessage from "./auth/AuthMessage";
 import PasswordField from "./auth/PasswordField";
-import { authInputClass, authPrimaryButtonClass } from "./auth/authStyles";
+import { authInputClass, authLabelClass, authPrimaryButtonClass } from "./auth/authStyles";
 import { signIn, type LoginState } from "@/app/login/actions";
 
 const initialState: LoginState = {
@@ -62,14 +62,13 @@ export default function LoginForm({
 
         <form action={action} className="space-y-4">
           <div>
-            <label htmlFor="email" className="sr-only">
+            <label htmlFor="email" className={authLabelClass}>
               Email
             </label>
             <input
               id="email"
               name="email"
               type="email"
-              placeholder="Email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="email"

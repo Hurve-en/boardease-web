@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, MailCheck } from "lucide-react";
 import AuthMessage from "./auth/AuthMessage";
-import { authInputClass, authPrimaryButtonClass, authSecondaryButtonClass } from "./auth/authStyles";
+import { authInputClass, authLabelClass, authPrimaryButtonClass, authSecondaryButtonClass } from "./auth/authStyles";
 import ResetLinkErrorNotice from "./ResetLinkErrorNotice";
 
 export default function ForgotPasswordForm({
@@ -20,6 +20,22 @@ export default function ForgotPasswordForm({
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const sentHeadingRef = useRef<HTMLHeadingElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const viewChanged = useRef(false);
+
+  // The form and the confirmation replace each other, so move focus to the new view
+  // (but not on first render).
+  useEffect(() => {
+    if (!viewChanged.current) return;
+    if (sent) sentHeadingRef.current?.focus();
+    else emailRef.current?.focus();
+  }, [sent]);
+
+  function showView(next: boolean) {
+    viewChanged.current = true;
+    setSent(next);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -42,7 +58,7 @@ export default function ForgotPasswordForm({
         );
         return;
       }
-      setSent(true);
+      showView(true);
     } catch (cause) {
       console.error("PASSWORD RESET ACTION CALL FAILED:", cause);
       const reason = cause instanceof Error ? cause.message : String(cause);
@@ -63,14 +79,14 @@ export default function ForgotPasswordForm({
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-(--be-surface-selected) text-(--be-action-primary)">
             <MailCheck size={24} aria-hidden="true" />
           </span>
-          <h1 className="mt-5 text-[26px] font-semibold tracking-[-0.02em] text-(--be-text-primary)">
+          <h1 ref={sentHeadingRef} tabIndex={-1} className="mt-5 text-[26px] font-semibold tracking-[-0.02em] text-(--be-text-primary)">
             Check your email
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-(--be-text-muted)">
             If an account exists for <span className="font-medium text-(--be-text-primary)">{email}</span>, we sent a
             link to reset your password.
           </p>
-          <button type="button" onClick={() => setSent(false)} className={`${authSecondaryButtonClass} mt-8`}>
+          <button type="button" onClick={() => showView(false)} className={`${authSecondaryButtonClass} mt-8`}>
             Use a different email
           </button>
         </div>
@@ -88,14 +104,14 @@ export default function ForgotPasswordForm({
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="email" className="sr-only">
+                <label htmlFor="email" className={authLabelClass}>
                   Email
                 </label>
                 <input
+                  ref={emailRef}
                   id="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="Email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}

@@ -142,8 +142,11 @@
 }
 
 .hint {
+	position: relative;
 	display: inline-grid;
 	place-items: center;
+	min-width: 24px;
+	min-height: 24px;
 	color: var(--be-text-muted);
 	border-radius: 50%;
 	cursor: help;
@@ -152,6 +155,33 @@
 .hint:hover,
 .hint:focus-visible {
 	color: var(--be-text-primary);
+}
+
+.hintTip {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: 0;
+	z-index: 3;
+	width: max-content;
+	max-width: 220px;
+	padding: 6px 9px;
+	border-radius: var(--be-radius-control);
+	background: var(--be-tooltip);
+	color: var(--be-text-inverse);
+	font-size: 12px;
+	line-height: 1.4;
+	text-align: left;
+	box-shadow: var(--be-shadow-raised);
+	visibility: hidden;
+	opacity: 0;
+	transition: opacity 0.12s ease, visibility 0s linear 0.12s;
+}
+
+.hint:hover .hintTip,
+.hint:focus-visible .hintTip {
+	visibility: visible;
+	opacity: 1;
+	transition: opacity 0.12s ease;
 }
 
 .cardMeta {
@@ -335,8 +365,9 @@
 	background: var(--be-brand-mid);
 }
 
+/* Water: 4.1:1 against white, with a hatch so it doesn't rely on colour alone next to electricity. */
 .layerWater {
-	background: color-mix(in srgb, var(--be-brand-mid) 62%, var(--be-surface));
+	background: repeating-linear-gradient(135deg, #8c7a6c 0 3px, #6f6055 3px 5px);
 }
 
 .chartLegend {
@@ -389,7 +420,7 @@
 }
 
 .bandWater {
-	fill: var(--be-brand-mid);
+	fill: #8c7a6c;
 	fill-opacity: 0.1;
 }
 

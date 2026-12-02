@@ -4,6 +4,9 @@ import DashboardShell from "@/app/components/dashboard/DashboardShell";
 import { restoreTenantAction } from "@/app/tenants/actions";
 import { verifyAdmin } from "@/lib/dal";
 import { getArchivedTenants } from "@/lib/tenants";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Archived tenants" };
 
 function displayDate(iso: string) {
   if (!iso) return "—";

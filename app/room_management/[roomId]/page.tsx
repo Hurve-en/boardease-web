@@ -3,6 +3,9 @@ import DashboardShell from "@/app/components/dashboard/DashboardShell";
 import RoomDetails from "../RoomDetails";
 import { verifyAdmin } from "@/lib/dal";
 import { getRoomDetails } from "@/lib/room_management";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Room details" };
 
 export default async function RoomPage({
   params,

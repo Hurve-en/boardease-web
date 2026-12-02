@@ -7,6 +7,9 @@ import { verifyAdmin } from "@/lib/dal";
 import { billNumber } from "@/lib/bill-math";
 import { getPaidBillHistory } from "@/lib/payment";
 import { money, monthLabel, resolveMonth } from "@/lib/payment-ui";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Bill history" };
 
 const paidDate = (value: string | null) => value
   ? new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Manila" }).format(new Date(`${value.slice(0, 10)}T00:00:00+08:00`))
@@ -68,7 +71,7 @@ export default async function BillHistoryPage({
             <span className="be-badge is-paid">{bills.length} {bills.length === 1 ? "bill" : "bills"}</span>
           </div>
           <div className="rooms-table-wrap">
-            <table className="rooms-table">
+            <table className="rooms-table" aria-labelledby="paid-bills-title">
               <thead>
                 <tr>
                   <th>Tenant</th>
@@ -91,15 +94,17 @@ export default async function BillHistoryPage({
                 ) : bills.map((bill) => (
                   <tr key={bill.billId}>
                     <td className="tenant-name">{bill.tenantName}</td>
-                    <td className="muted-cell">{bill.roomNumber ?? "None"}</td>
-                    <td className="muted-cell">{billNumber(bill.billingMonth, bill.roomNumber)}</td>
-                    <td className="muted-cell">{label}</td>
-                    <td className="muted-cell">{paidDate(bill.settledAt)}</td>
-                    <td className="room-money">{money(bill.totalAmount)}</td>
-                    <td><span className="be-badge is-paid">Paid</span></td>
+                    <td data-label="Room" className="muted-cell">{bill.roomNumber ?? "None"}</td>
+                    <td data-label="Bill no." className="muted-cell">{billNumber(bill.billingMonth, bill.roomNumber)}</td>
+                    <td data-label="Billing month" className="muted-cell">{label}</td>
+                    <td data-label="Paid on" className="muted-cell">{paidDate(bill.settledAt)}</td>
+                    <td data-label="Amount" className="room-money">{money(bill.totalAmount)}</td>
+                    <td data-label="Status"><span className="be-badge is-paid">Paid</span></td>
                     <td>
                       <Link className="text-button" href={`/payments/${bill.billId}?month=${month}`}>
-                        View <ArrowRight size={14} aria-hidden="true" />
+                        View
+                        <span className="sr-only"> bill {billNumber(bill.billingMonth, bill.roomNumber)}, {bill.tenantName}</span>
+                        <ArrowRight size={14} aria-hidden="true" />
                       </Link>
                     </td>
                   </tr>

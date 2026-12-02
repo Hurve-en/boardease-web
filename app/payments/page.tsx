@@ -4,6 +4,9 @@ import { getPaymentsOverview } from "@/lib/payment";
 import { resolveMonth } from "@/lib/payment-ui";
 import PaymentsOverview from "./PaymentsOverview";
 import PaymentRoomList from "./record-payment-form";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Payments" };
 
 export default async function PaymentPage({
     searchParams,

@@ -66,7 +66,7 @@ export default function DashboardSidebar({ initialCollapsed = false }: { initial
   }
 
   return (
-    <aside className="app-sidebar" aria-label="Main navigation" data-collapsed={collapsed}>
+    <div className="app-sidebar" data-collapsed={collapsed}>
       <div className="app-sidebar-header">
         <Link href="/dashboard" className="app-brand" title={collapsed ? "BoardEase" : undefined}>
           <Image src="/boardease-mark.png" alt="" width={493} height={469} className="app-brand-mark" style={{ width: 26, height: "auto" }} priority />
@@ -88,7 +88,7 @@ export default function DashboardSidebar({ initialCollapsed = false }: { initial
         </button>
       </div>
 
-      <nav id="workspace-navigation" className="app-nav" aria-label="Workspace">
+      <nav id="workspace-navigation" className="app-nav" aria-label="Main">
         {groups.map((group) => (
           <div key={group.label} className="app-nav-group">
             <p className="app-nav-label">{group.label}</p>
@@ -100,7 +100,6 @@ export default function DashboardSidebar({ initialCollapsed = false }: { initial
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  title={collapsed ? item.label : undefined}
                   className={`app-nav-link${active ? " is-active" : ""}`}
                 >
                   <NavHighlight href={item.href} active={active} />
@@ -125,6 +124,6 @@ export default function DashboardSidebar({ initialCollapsed = false }: { initial
       </div>
       <p className="app-copyright">© {new Date().getFullYear()} BoardEase</p>
       </div>
-    </aside>
+    </div>
   );
 }

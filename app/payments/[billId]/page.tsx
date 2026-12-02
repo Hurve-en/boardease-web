@@ -1,6 +1,9 @@
 import DashboardShell from "../../components/dashboard/DashboardShell";
 import { verifyAdmin } from "@/lib/dal";
 import PaymentDetail from "../PaymentDetail";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Bill payments" };
 
 export default async function PaymentDetailPage({
     params,

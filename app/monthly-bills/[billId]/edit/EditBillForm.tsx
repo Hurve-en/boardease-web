@@ -49,12 +49,24 @@ const monthLabel = (iso: string) =>
 	}).format(new Date(`${iso}T00:00:00Z`));
 
 const inputBase =
-	"mt-2 h-[42px] w-full rounded-lg bg-white px-3.5 text-sm text-(--be-text-primary) outline-none transition";
+	"mt-2 h-[42px] w-full rounded-lg bg-white px-3.5 text-sm text-(--be-text-primary) transition";
 const inputOk =
-	"border border-(--be-border-strong) focus:border-(--be-action-primary) focus:ring-2 focus:ring-(--be-action-primary)/20";
+	"border border-(--be-border-input) focus:border-(--be-action-primary)";
 const inputBad =
 	"border border-(--be-danger-text) ring-1 ring-(--be-danger-text) focus:ring-2 focus:ring-(--be-danger-text)";
 const INVALID = "Enter a valid amount (₱0.00 or more, up to 2 decimals).";
+
+// Field order on screen, mapped to each control's id.
+const FIELD_IDS: [keyof Errors, string][] = [
+	["dueDate", "due"],
+	["rent", "rent"],
+	["electric", "electric"],
+	["water", "water"],
+];
+const focusFirstInvalid = (errors: Errors) => {
+	const id = FIELD_IDS.find(([key]) => errors[key])?.[1];
+	if (id) requestAnimationFrame(() => document.getElementById(id)?.focus());
+};
 
 export default function EditBillForm({
 	bill,
@@ -90,7 +102,10 @@ export default function EditBillForm({
 		if (!isMoney(toAmount(electric))) next.electric = INVALID;
 		if (!isMoney(toAmount(water))) next.water = INVALID;
 		setErrors(next);
-		if (Object.keys(next).length > 0) return;
+		if (Object.keys(next).length > 0) {
+			focusFirstInvalid(next);
+			return;
+		}
 
 		setSaving(true);
 		try {
@@ -121,7 +136,7 @@ export default function EditBillForm({
 	}
 
 	return (
-		<main className="mx-auto w-full max-w-[1200px] flex-1 px-8 pb-12 pt-8">
+		<div className="mx-auto w-full max-w-[1200px] flex-1 px-8 pb-12 pt-8">
 			<div className="flex flex-wrap items-start justify-between gap-4">
 				<div>
 					<h1 className="text-[32px] font-semibold tracking-tight text-(--be-text-primary)">
@@ -145,6 +160,7 @@ export default function EditBillForm({
 				noValidate
 				className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
 				<section className="space-y-5 rounded-2xl border border-(--be-border-subtle) bg-white p-5">
+					<p className="text-xs text-(--be-text-muted)">Fields marked * are required.</p>
 					{errors.form && (
 						<p
 							role="alert"
@@ -165,7 +181,9 @@ export default function EditBillForm({
 							min={bill.billingMonth}
 							max="9999-12-31"
 							onChange={(e) => setDueDate(e.target.value)}
+							required
 							aria-invalid={Boolean(errors.dueDate)}
+							aria-describedby={errors.dueDate ? "due-error" : undefined}
 							className={`${inputBase} ${errors.dueDate ? inputBad : inputOk}`}
 						/>
 					</Field>
@@ -177,7 +195,9 @@ export default function EditBillForm({
 							maxLength={11}
 							value={rent}
 							onChange={amountInput(setRent)}
+							required
 							aria-invalid={Boolean(errors.rent)}
+							aria-describedby={errors.rent ? "rent-error" : undefined}
 							className={`${inputBase} ${errors.rent ? inputBad : inputOk}`}
 						/>
 					</Field>
@@ -193,7 +213,9 @@ export default function EditBillForm({
 								maxLength={11}
 								value={electric}
 								onChange={amountInput(setElectric)}
+								required
 								aria-invalid={Boolean(errors.electric)}
+								aria-describedby={errors.electric ? "electric-error" : undefined}
 								className={`${inputBase} ${errors.electric ? inputBad : inputOk}`}
 							/>
 						</Field>
@@ -205,7 +227,9 @@ export default function EditBillForm({
 								maxLength={11}
 								value={water}
 								onChange={amountInput(setWater)}
+								required
 								aria-invalid={Boolean(errors.water)}
+								aria-describedby={errors.water ? "water-error" : undefined}
 								className={`${inputBase} ${errors.water ? inputBad : inputOk}`}
 							/>
 						</Field>
@@ -240,7 +264,7 @@ export default function EditBillForm({
 					</button>
 				</aside>
 			</form>
-		</main>
+		</div>
 	);
 }
 
@@ -260,10 +284,14 @@ function Field({
 			<label
 				htmlFor={id}
 				className="block text-[13px] font-semibold text-(--be-text-primary)">
-				{label}
+				{label} <span aria-hidden="true">*</span>
 			</label>
 			{children}
-			{error && <p className="mt-2 text-xs text-(--be-danger-text)">{error}</p>}
+			{error && (
+				<p id={`${id}-error`} className="mt-2 text-xs text-(--be-danger-text)">
+					{error}
+				</p>
+			)}
 		</div>
 	);
 }

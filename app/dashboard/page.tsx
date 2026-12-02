@@ -3,6 +3,9 @@ import { getDashboardData } from "@/lib/dashboard";
 import { resolveMonth } from "@/lib/payment-ui";
 import DashboardShell from "@/app/components/dashboard/DashboardShell";
 import DashboardView from "./DashboardView";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
 	const admin = await verifyAdmin();

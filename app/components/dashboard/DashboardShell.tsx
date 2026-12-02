@@ -19,7 +19,7 @@ const SECTION_LABEL: Record<string, string> = {
   DASHBOARD: "Dashboard",
   ROOMS: "Rooms",
   TENANTS: "Tenants",
-  MONTHLY: "Monthly bills",
+  "MONTHLY BILLS": "Monthly bills",
   PAYMENTS: "Payments",
   BILL_HISTORY: "Bill history",
   PROFILE: "Account",
@@ -59,6 +59,9 @@ export default async function DashboardShell({ section, children, loading = fals
 
   return (
     <div className={zoomed ? "app-shell is-zoomed" : "app-shell"}>
+      <a href="#content" className="skip-link">
+        Skip to content
+      </a>
       <DashboardSidebar initialCollapsed={sidebarCollapsed} />
       <div className="app-main">
         <header className="app-topbar">
@@ -77,7 +80,7 @@ export default async function DashboardShell({ section, children, loading = fals
           </div>
         </header>
         {loading ? (
-          <main className="app-content" aria-label={SECTION_LABEL[section]}>{children}</main>
+          <main id="content" tabIndex={-1} className="app-content" aria-label={SECTION_LABEL[section]}>{children}</main>
         ) : (
           <WorkspaceContent label={SECTION_LABEL[section] ?? "Owner workspace"}>{children}</WorkspaceContent>
         )}

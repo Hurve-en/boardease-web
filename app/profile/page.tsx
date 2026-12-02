@@ -5,6 +5,9 @@ import { notFound } from "next/navigation";
 import { saveProfile } from "./action";
 import Link from "next/link";
 import { signOut } from "@/app/login/actions";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Admin profile" };
 
 type Props = {
     searchParams: Promise<{ saved?: string; error?: string }>;
@@ -48,9 +51,10 @@ export default async function ProfilePage({ searchParams}: Props){
                 <input
                     name="name"
                     defaultValue={profile.name}
+                    autoComplete="name"
                     required
                     maxLength={120}
-                    className="rounded-lg border border-(--be-border-subtle) px-3 py-2"
+                    className="rounded-lg border border-(--be-border-input) px-3 py-2"
                 />
                 </label>
 
@@ -59,7 +63,7 @@ export default async function ProfilePage({ searchParams}: Props){
                 <input
                     value={profile.email}
                     readOnly
-                    className="rounded-lg border border-(--be-border-subtle) bg-(--be-surface-subtle) px-3 py-2"
+                    className="rounded-lg border border-(--be-border-input) bg-(--be-surface-subtle) px-3 py-2"
                 />
                 <span className="text-xs font-normal text-(--be-text-muted)">
                     Email changes require confirmation and aren’t included in this form.

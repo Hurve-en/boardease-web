@@ -27,6 +27,8 @@
   /* Borders */
   --be-border-subtle: #e7e5e1;
   --be-border-strong: #d6d2cc;
+  /* Text inputs, selects and date fields: at least 3:1 on white and on --be-surface-muted. */
+  --be-border-input: #8a837c;
 
   /* Status pairs (text / surface) */
   --be-success-text: #2e6b4e;
@@ -917,9 +919,13 @@ a {
   gap: 7px;
   width: 180px;
   padding: 8px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--be-border-input);
   border-radius: 8px;
   color: var(--be-text-muted);
+}
+.search-field:focus-within {
+  outline: var(--be-focus-width) solid var(--be-action-primary);
+  outline-offset: var(--be-focus-gap);
 }
 .search-field input {
   width: 100%;
@@ -1008,6 +1014,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 24px;
   text-decoration: none;
   border: 0;
   background: none;
@@ -1043,6 +1050,9 @@ a {
   padding: 9px 13px;
 }
 .text-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   border: 0;
   background: none;
   color: var(--be-action-primary);
@@ -1145,20 +1155,6 @@ a {
   font-size: 12.5px;
   font-weight: 600;
 }
-.room-form input {
-  width: 100%;
-  padding: 11px 12px;
-  border: 1px solid var(--be-border-strong);
-  border-radius: 8px;
-  outline: 0;
-  background: #fff;
-  color: var(--be-text-primary);
-  font-size: 13.5px;
-}
-.room-form input:focus {
-  border-color: var(--be-brand-mid);
-  box-shadow: 0 0 0 3px var(--be-surface-muted);
-}
 .form-error {
   margin: 0;
   color: var(--be-danger-text);
@@ -1179,6 +1175,11 @@ a {
 @keyframes room-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
   }
 }
 .sr-only {
@@ -1442,9 +1443,11 @@ a {
 }
 
 .tenant-profile-management summary {
+  min-height: 24px;
   color: var(--be-text-muted);
   font-size: 12px;
   font-weight: 600;
+  line-height: 24px;
   cursor: pointer;
 }
 
@@ -1540,7 +1543,7 @@ a {
   background: var(--be-surface-hover);
 }
 
-.tenant-row[aria-selected="true"] {
+.tenant-row.is-selected {
   background: var(--be-surface-subtle);
 }
 
@@ -1938,7 +1941,7 @@ a {
   width: 100%;
   min-height: 38px;
   padding: 0 8px;
-  border: 1px solid var(--be-border-strong);
+  border: 1px solid var(--be-border-input);
   border-radius: 9px;
   background: #fff;
   color: var(--be-text-primary);
@@ -1946,10 +1949,10 @@ a {
   font-weight: 400;
 }
 
-.assignment-field input:focus,
-.assignment-field select:focus {
-  border-color: var(--be-brand-mid);
-  outline: 2px solid rgb(96 62 43 / 15%);
+.assignment-field input:focus-visible,
+.assignment-field select:focus-visible {
+  outline: var(--be-focus-width) solid var(--be-action-primary);
+  outline-offset: var(--be-focus-gap);
 }
 
 .assignment-field small {
@@ -2002,6 +2005,14 @@ a {
   margin: -3px 0 0;
   color: var(--be-success-text);
   font-size: 13.5px;
+}
+
+.assignment-message.is-error {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--be-radius-inset);
+  background: var(--be-danger-surface);
+  color: var(--be-danger-text);
 }
 
 .assignment-submit,
@@ -3456,6 +3467,14 @@ body {
     flex-basis: 100%;
     font-weight: 600;
   }
+  /* The header row is hidden here, so each cell carries its own column name. */
+  .app-content .rooms-table tbody td[data-label]::before,
+  .app-content .tenants-table tbody td[data-label]::before {
+    content: attr(data-label) ": ";
+    content: attr(data-label) ": " / "";
+    color: var(--be-text-muted);
+    font-weight: 500;
+  }
 }
 
 
@@ -3735,6 +3754,48 @@ body {
   .app-house-details,
   .app-nav {
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Skip link: first focusable element, visible only when focused. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 12px;
+  border-radius: var(--be-radius-control);
+  background: var(--be-action-primary);
+  color: var(--be-text-inverse);
+  font-size: 13px;
+  font-weight: 600;
+  transform: translateY(calc(-100% - 16px));
+}
+.skip-link:focus {
+  transform: none;
+}
+/* The skip link target is not interactive; don't ring the whole content area. */
+.app-content:focus {
+  outline: none;
+}
+
+/* Collapsed sidebar: show the link name next to the icon on hover and keyboard focus.
+   position: fixed lets the label escape the sidebar's overflow clipping. */
+@media (min-width: 901px) {
+  .app-shell:has(.app-sidebar[data-collapsed="true"]) .app-nav-link:is(:hover, :focus-visible) .app-nav-link-label {
+    position: fixed;
+    left: 70px;
+    z-index: 40;
+    max-width: none;
+    padding: 4px 8px;
+    border-radius: var(--be-radius-control);
+    background: var(--be-tooltip);
+    color: var(--be-text-inverse);
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 1;
+    pointer-events: none;
+    transition: none;
   }
 }
 

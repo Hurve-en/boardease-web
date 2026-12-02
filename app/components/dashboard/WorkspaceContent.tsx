@@ -34,5 +34,5 @@ export default function WorkspaceContent({ label, children }: { label: string; c
     return () => animation.cancel();
   }, [path]);
 
-  return <main ref={main} className="app-content" aria-label={label}>{children}</main>;
+  return <main id="content" tabIndex={-1} ref={main} className="app-content" aria-label={label}>{children}</main>;
 }
