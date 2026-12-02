@@ -71,7 +71,7 @@ export async function getRoomDetails(roomId: string): Promise<RoomDetails | null
 
 	// Like the rest of the app, an assignment with status 'active' means the tenant occupies the room,
 	// so this page and its End assignment button agree with the rooms and tenants lists.
-	const [row] = await db
+	const roomQuery = db
 		.select({
 			roomId: rooms.roomId,
 			roomNumber: rooms.roomNumber,
@@ -115,15 +115,16 @@ export async function getRoomDetails(roomId: string): Promise<RoomDetails | null
 		.orderBy(desc(tenantRoomAssignment.startDate))
 		.limit(1);
 
-	if (!row) return null;
-
-	const [occupancyRow] = await db
+	const occupancyQuery = db
 		.select({count: sql<number>`count(*)`})
 		.from(tenantRoomAssignment)
 		.where(and(
 			eq(tenantRoomAssignment.roomId, roomId),
 			eq(tenantRoomAssignment.status, "active"),
 		));
+
+	const [[row], [occupancyRow]] = await Promise.all([roomQuery, occupancyQuery]);
+	if (!row) return null;
 
 	return {
 		room: {
@@ -157,6 +158,23 @@ export async function getRoomDetails(roomId: string): Promise<RoomDetails | null
 				}
 			: null,
 	};
+}
+
+// The five fields the edit form needs, without the tenant and bill joins of getRoomDetails.
+export async function getRoomForEdit(roomId: string) {
+	const [room] = await db
+		.select({
+			roomId: rooms.roomId,
+			roomNumber: rooms.roomNumber,
+			boardingHouseName: boardingHouses.name,
+			monthlyRent: rooms.monthlyRent,
+			maxOccupancy: rooms.maxOccupancy,
+		})
+		.from(rooms)
+		.leftJoin(boardingHouses, eq(rooms.boardingHouseId, boardingHouses.id))
+		.where(eq(rooms.roomId, roomId))
+		.limit(1);
+	return room ?? null;
 }
 
 export async function EndRoomAssignment(roomId: string) {

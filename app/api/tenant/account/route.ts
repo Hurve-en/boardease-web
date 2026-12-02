@@ -7,11 +7,8 @@ import {normalizePhone} from "@/lib/definitions";
 const headers = {"Cache-Control": "private, no-store"};
 
 export async function GET(request: Request) {
-  const auth = await authorize(request, ["tenant"]);
-  if (auth.response) {
-    auth.response.headers.set("Cache-Control", headers["Cache-Control"]);
-    return auth.response;
-  }
+  const auth = await authorize(request, ["tenant"], {headers});
+  if (auth.response) return auth.response;
   try {
     const account = await getTenantAccount(auth.user.id);
     if (!account) return NextResponse.json({error: "Your account profile is unavailable."}, {status: 404, headers});
@@ -45,7 +42,7 @@ const editProfile = z.union([
 ]);
 
 export async function PATCH(request: Request) {
-  const auth = await authorize(request, ["tenant"]);
+  const auth = await authorize(request, ["tenant"], {headers});
   if (auth.response) return auth.response;
 
   const input = editProfile.safeParse(await request.json().catch(() => null));

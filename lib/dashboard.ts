@@ -75,7 +75,7 @@ function currentDate(now = new Date()): string {
 
 export async function getDashboardData(month = currentBillingMonth()): Promise<DashboardData> {
 	const today = currentDate();
-	const [roomSummary, billing, overdue, recentPayments, tenantSummary, ledger] =
+	const [roomSummary, billing, overdue, recentPayments, tenantSummary, ledger, totalCollected] =
 		await Promise.all([
 			getRoomSummary(),
 
@@ -150,18 +150,19 @@ export async function getDashboardData(month = currentBillingMonth()): Promise<D
 				.leftJoin(rooms, eq(tenantRoomAssignment.roomId, rooms.roomId))
 				.where(eq(bills.billingMonth, month))
 				.orderBy(bills.dueDate),
+
+			db
+				.select({
+					value: sql<string>`coalesce(sum(${payments.amount}), 0)`,
+				})
+				.from(payments)
+				.innerJoin(bills, eq(payments.billId, bills.billId))
+				.where(eq(bills.billingMonth, month)),
 		]);
 
 	const [summary] = billing;
 	const [overdueSummary] = overdue;
 	const [tenantCounts] = tenantSummary;
-	const totalCollected = await db
-		.select({
-			value: sql<string>`coalesce(sum(${payments.amount}), 0)`,
-		})
-		.from(payments)
-		.innerJoin(bills, eq(payments.billId, bills.billId))
-		.where(eq(bills.billingMonth, month));
 
 	return {
 		rooms: roomSummary,

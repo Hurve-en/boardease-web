@@ -197,7 +197,8 @@ export async function getBillsForTenant(userId: string, billingMonth: string) {
 }
 
 export async function getBillDetails(billId: string) {
-	const [bill] = await db
+	// Both queries only need the id, so run them together.
+	const billQuery = db
 		.select({
 			billId: bills.billId,
 			billingMonth: bills.billingMonth,
@@ -217,9 +218,7 @@ export async function getBillDetails(billId: string) {
 		.where(eq(bills.billId, billId))
 		.limit(1);
 
-	if (!bill) return undefined;
-
-	const billPayments = await db
+	const paymentsQuery = db
 		.select({
 			paymentId: payments.paymentId,
 			amount: payments.amount,
@@ -231,6 +230,9 @@ export async function getBillDetails(billId: string) {
 		.innerJoin(profiles, eq(profiles.id, payments.recordedBy))
 		.where(eq(payments.billId, billId))
 		.orderBy(payments.paymentDate, payments.createdAt);
+
+	const [[bill], billPayments] = await Promise.all([billQuery, paymentsQuery]);
+	if (!bill) return undefined;
 
 	return {bill, payments: billPayments};
 }

@@ -29,8 +29,8 @@ export function OPTIONS() {
 }
 
 export async function GET(request: Request) {
-	const auth = await authorize(request, ["admin", "tenant"]);
-	if (auth.response) return withCors(auth.response);
+	const auth = await authorize(request, ["admin", "tenant"], {headers: corsHeaders});
+	if (auth.response) return auth.response;
 
 	const month =
 		new URL(request.url).searchParams.get("month") ??
@@ -60,8 +60,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-	const auth = await authorize(request, ["admin"]);
-	if (auth.response) return withCors(auth.response);
+	const auth = await authorize(request, ["admin"], {headers: corsHeaders});
+	if (auth.response) return auth.response;
 
 	const body = await request.json().catch(() => null);
 

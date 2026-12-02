@@ -15,12 +15,8 @@ export function OPTIONS() {
 }
 
 export async function GET(request: Request) {
-  const auth = await authorize(request, ["tenant"]);
-  if (auth.response) {
-    const response = auth.response;
-    Object.entries(headers).forEach(([name, value]) => response.headers.set(name, value));
-    return response;
-  }
+  const auth = await authorize(request, ["tenant"], {headers});
+  if (auth.response) return auth.response;
 
   try {
     // No tenant/user ID from a URL or request body can override this identity.

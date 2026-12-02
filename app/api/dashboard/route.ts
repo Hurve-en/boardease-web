@@ -20,8 +20,8 @@ export function OPTIONS() {
 }
 
 export async function GET(request: Request) {
-	const auth = await authorize(request, ["admin"]);
-	if (auth.response) return withCors(auth.response);
+	const auth = await authorize(request, ["admin"], { headers: corsHeaders });
+	if (auth.response) return auth.response;
 
 	try {
 		return withCors(NextResponse.json(await getDashboardData()));

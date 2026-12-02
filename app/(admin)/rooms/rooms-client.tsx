@@ -1,0 +1,216 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
+import {
+  ArrowRight,
+  Building2,
+  DoorClosed,
+  DoorOpen,
+  Plus,
+  RefreshCw,
+  Search,
+} from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import TableSkeletonRows from "@/app/components/dashboard/TableSkeletonRows";
+import StatSkeletonCards from "@/app/components/dashboard/StatSkeletonCards";
+import Badge from "@/app/components/ui/Badge";
+import Button from "@/app/components/ui/Button";
+import StatCard from "@/app/components/ui/StatCard";
+
+export type Room = {
+  roomId: string;
+  roomNumber: string;
+  boardingHouseName: string | null;
+  monthlyRent: string;
+  maxOccupancy: number;
+  status: "occupied" | "unoccupied";
+  currentTenant: string | null;
+};
+export type Summary = { total: number; occupied: number; unoccupied: number };
+const money = (value: string | number) =>
+  new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(
+    Number(value) || 0,
+  );
+
+// Rooms are loaded on the server page; search stays on the client and
+// Refresh re-renders the server page.
+export default function RoomsClient({
+  rooms,
+  summary,
+  error,
+}: {
+  rooms: Room[];
+  summary: Summary;
+  error: string;
+}) {
+  const router = useRouter();
+  const [loading, startRefresh] = useTransition();
+  const [query, setQuery] = useState("");
+  const loadRooms = () => startRefresh(() => router.refresh());
+
+  const filteredRooms = useMemo(
+    () =>
+      rooms.filter((room) =>
+        `${room.roomNumber} ${room.boardingHouseName ?? ""} ${room.currentTenant ?? ""}`
+          .toLowerCase()
+          .includes(query.toLowerCase()),
+      ),
+    [rooms, query],
+  );
+
+  function openCreate() {
+    router.push("/room_management/add");
+  }
+
+ 
+  return (
+    <div className="dashboard-content rooms-content">
+      <section className="rooms-heading">
+        <div>
+          <h1>Rooms</h1>
+        </div>
+        <Button onClick={openCreate}>
+          <Plus size={16} aria-hidden="true" /> Add room
+        </Button>
+         
+      </section>
+      {loading ? <StatSkeletonCards count={3} /> : (
+        <section className="room-stat-grid" aria-label="Room summary">
+          <StatCard icon={Building2} label="Total rooms" value={summary.total} />
+          <StatCard icon={DoorClosed} label="Occupied" value={summary.occupied} />
+          <StatCard icon={DoorOpen} label="Available" value={summary.unoccupied} />
+        </section>
+      )}
+      <section className="room-list-panel panel">
+        <div className="room-list-header">
+          <div>
+            <h2 id="room-list-title">Room list</h2>
+          </div>
+          <div className="room-tools">
+            <label className="search-field">
+              <Search size={15} />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search rooms"
+                aria-label="Search rooms"
+              />
+            </label>
+            <button
+              className="refresh-button"
+              onClick={loadRooms}
+              disabled={loading}
+              aria-label="Refresh rooms"
+            >
+              <RefreshCw size={15} />
+            </button>
+          </div>
+        </div>
+        {loading ? (
+          <div className="rooms-table-wrap" aria-busy="true">
+            <table className="rooms-table" aria-label="Rooms loading">
+              <thead><tr><th>Room</th><th>Type</th><th>Capacity</th><th>Occupied tenants</th><th>Monthly rent</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
+              <tbody><TableSkeletonRows columns={7} /></tbody>
+            </table>
+          </div>
+        ) : error ? (
+          <div className="room-state">
+            <strong>Couldn’t load rooms</strong>
+            <span>{error}</span>
+            <button className="text-button" onClick={loadRooms}>
+              Try again
+            </button>
+          </div>
+        ) : filteredRooms.length === 0 ? (
+          <div className="room-state">
+            <span className="empty-icon">
+              <DoorOpen size={19} />
+            </span>
+            <strong>
+              {query ? "No rooms match your search" : "No rooms added yet"}
+            </strong>
+            <span>
+              {query
+                ? "Try another room number or tenant name."
+                : "Add your first room to start tracking occupancy."}
+            </span>
+            {!query && (
+              <Button className="room-empty-action" onClick={openCreate}>
+                <Plus size={15} aria-hidden="true" /> Add a room
+              </Button>
+            )}
+          </div>
+        ) : (
+          <div className="rooms-table-wrap">
+            <table className="rooms-table" aria-labelledby="room-list-title">
+              <thead>
+                <tr>
+                  <th>Room</th>
+                  <th>Type</th>
+                  <th>Capacity</th>
+                  <th>Occupied tenants</th>
+                  <th>Monthly rent</th>
+                  <th>Status</th>
+                  <th>
+                    <span className="sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredRooms.map((room) => (
+                  <tr key={room.roomId}>
+                    <td>
+                      <strong className="room-number">{room.roomNumber}</strong>
+                    </td>
+                    <td data-label="Type">
+                      <span className="room-type">Standard</span>
+                    </td>
+                    <td data-label="Capacity">
+                      {room.maxOccupancy}{" "}
+                      {room.maxOccupancy === 1 ? "person" : "people"}
+                    </td>
+                    <td data-label="Occupied tenants">
+                      {room.currentTenant ? (
+                        <span className="tenant-name">
+                          {room.currentTenant}
+                        </span>
+                      ) : (
+                        <span className="muted-cell">No tenant</span>
+                      )}
+                    </td>
+                    <td data-label="Monthly rent" className="room-money">{money(room.monthlyRent)}</td>
+                    <td data-label="Status">
+                      <Badge tone={room.status === "occupied" ? "neutral" : "success"}>
+                        {room.status === "occupied" ? "Occupied" : "Available"}
+                      </Badge>
+                    </td>
+                    <td>
+                      <Link
+                        className="detail-button"
+                        href={`/room_management/${encodeURIComponent(room.roomId)}`}
+                      >
+                        View
+                        <span className="sr-only"> room {room.roomNumber}</span>
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+      <p role="status" className="sr-only">
+        {loading
+          ? "Loading rooms…"
+          : error
+            ? ""
+            : query
+              ? `${filteredRooms.length} of ${rooms.length} rooms match your search`
+              : `${rooms.length} ${rooms.length === 1 ? "room" : "rooms"}`}
+      </p>
+    </div>
+  );
+}
