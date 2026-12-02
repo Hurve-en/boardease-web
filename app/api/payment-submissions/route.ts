@@ -93,7 +93,16 @@ export async function POST(request: Request){
             ));
         }
 
-        const { submission, notices } = await db.transaction(async tx => {
+        const result = await db.transaction(async tx => {
+            // Lock the bill so two submissions sent at once can't both pass the pending check.
+            await tx.select({ id: bills.billId }).from(bills).where(eq(bills.billId, bill.id)).for("update");
+            const [pending] = await tx
+                .select({ id: paymentSubmissions.submissionId })
+                .from(paymentSubmissions)
+                .where(and(eq(paymentSubmissions.billId, bill.id), eq(paymentSubmissions.status, "pending")))
+                .limit(1);
+            if (pending) return null;
+
             const [submission] = await tx
                 .insert(paymentSubmissions)
                 .values({
@@ -118,6 +127,14 @@ export async function POST(request: Request){
                 : [];
             return { submission, notices };
         });
+
+        if (!result) {
+            return withCors(NextResponse.json(
+                { error: "You already sent a payment proof for this bill that is waiting for review. You can send another once it has been reviewed." },
+                { status: 409 },
+            ));
+        }
+        const { submission, notices } = result;
 
         // Send pushes only after the transaction has committed
         await Promise.all(notices.map((n) => sendPushForNotice(n)));

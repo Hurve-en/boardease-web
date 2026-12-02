@@ -1,8 +1,8 @@
 import { siteOrigin } from "@/lib/site-origin";
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
-import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { isEmailOtpType, safeNextPath } from "@/lib/auth-redirect";
 
 let confirmHitCount = 0;
 
@@ -33,12 +33,7 @@ export async function GET(request: NextRequest) {
   const code = params.get("code");
   const authError = params.get("error");
   const errorCode = params.get("error_code");
-  const requestedNext = params.get("next") ?? "/reset-password";
-  const next = requestedNext.startsWith("/") &&
-    !requestedNext.startsWith("//") &&
-    !requestedNext.includes("\\")
-    ? requestedNext
-    : "/reset-password";
+  const next = safeNextPath(params.get("next"));
 
   console.log("CONFIRM PARAMS:", {
     hasTokenHash: !!token_hash,
@@ -54,9 +49,10 @@ export async function GET(request: NextRequest) {
   }
 
   if (token_hash && type) {
+    if (!isEmailOtpType(type)) return failure("verify_failed", "Unsupported verification type.");
     const supabase = await createClient();
     const { error } = await supabase.auth.verifyOtp({
-      type: type as EmailOtpType,
+      type,
       token_hash,
     });
     console.error("VERIFY OTP ERROR:", {

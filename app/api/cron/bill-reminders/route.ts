@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { sendPushForNotice } from "@/lib/push";
@@ -10,11 +11,17 @@ type InsertedReminder = {
   body: string;
 };
 
-export async function GET(request: Request) {
+// Constant-time check of "Authorization: Bearer <CRON_SECRET>". Both sides are hashed
+// first so timingSafeEqual gets equal-length input and the secret's length isn't leaked.
+function hasCronSecret(request: Request) {
   const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
-    return new Response(null, { status: 401 });
-  }
+  if (!secret) return false;
+  const digest = (value: string) => createHash("sha256").update(value).digest();
+  return timingSafeEqual(digest(request.headers.get("authorization") ?? ""), digest(`Bearer ${secret}`));
+}
+
+export async function GET(request: Request) {
+  if (!hasCronSecret(request)) return new Response(null, { status: 401 });
   const rows = await db.execute<InsertedReminder>(sql`
     with eligible as (
       select b.*, t.user_id, b.due_date - (now() at time zone 'Asia/Manila')::date as days

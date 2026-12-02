@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, lt, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { pushTokens } from "@/db/schema";
@@ -12,6 +12,9 @@ const headers = {
 };
 export function OPTIONS() { return new Response(null, { status: 204, headers }); }
 
+// How long a token must go without being re-registered before another account may claim it.
+const STALE_AFTER = "30 days";
+
 const body = z.object({
   token: z.string().regex(/^Expo(nent)?PushToken\[.+\]$/),
   platform: z.enum(["ios", "android"]).optional(),
@@ -24,12 +27,37 @@ export async function POST(request: Request) {
   if (!parsed.success) return Response.json({ error: "Invalid token" }, { status: 400, headers });
 
   const { token, platform } = parsed.data;
-  await db.insert(pushTokens)
-    .values({ token, userId: auth.user.id, platform })
-    .onConflictDoUpdate({
-      target: pushTokens.token,
-      set: { userId: auth.user.id, platform, updatedAt: sql`now()` },
-    });
+  const userId = auth.user.id;
+  // A token already registered to someone else is only handed over once that
+  // registration is stale, so one account can't silently take another's device alerts.
+  const reusable = or(eq(pushTokens.userId, userId), lt(pushTokens.updatedAt, sql`now() - ${STALE_AFTER}::interval`));
+  const result = await db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select({ userId: pushTokens.userId, reusable: sql<boolean>`${reusable}` })
+      .from(pushTokens).where(eq(pushTokens.token, token)).for("update");
+    if (existing && !existing.reusable) return { saved: false, previousUserId: existing.userId };
+    const saved = await tx.insert(pushTokens)
+      .values({ token, userId, platform })
+      .onConflictDoUpdate({
+        target: pushTokens.token,
+        set: { userId, platform, updatedAt: sql`now()` },
+        setWhere: reusable,
+      })
+      .returning({ token: pushTokens.token });
+    return { saved: saved.length > 0, previousUserId: existing?.userId ?? null };
+  });
+
+  const tokenHint = `${token.slice(0, 22)}…`;
+  if (!result.saved) {
+    console.warn("PUSH TOKEN CROSS-USER REASSIGNMENT BLOCKED:", { token: tokenHint, owner: result.previousUserId, requestedBy: userId });
+    return Response.json(
+      { error: "This device's notifications are linked to another account. Sign out of that account on this device, then try again." },
+      { status: 409, headers },
+    );
+  }
+  if (result.previousUserId && result.previousUserId !== userId) {
+    console.warn("PUSH TOKEN REASSIGNED FROM STALE OWNER:", { token: tokenHint, from: result.previousUserId, to: userId });
+  }
   return Response.json({ ok: true }, { headers });
 }
 
