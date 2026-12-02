@@ -1,3 +1,4 @@
+import WorkspaceContent from "./WorkspaceContent";
 import NotificationBell from "./NotificationBell";
 import { verifyAdmin } from "@/lib/dal";
 import { cookies } from "next/headers";
@@ -10,6 +11,7 @@ const SIDEBAR_COOKIE = "be-sidebar-collapsed";
 
 type DashboardShellProps = {
   section: string;
+  loading?: boolean;
   children: React.ReactNode;
 };
 
@@ -39,7 +41,7 @@ const initialsOf = (name: string) =>
     .join("")
     .toUpperCase();
 
-export default async function DashboardShell({ section, children }: DashboardShellProps) {
+export default async function DashboardShell({ section, children, loading = false }: DashboardShellProps) {
   const admin = await verifyAdmin();
   const profile = await getAdminAccount(admin.userId);
   const name = profile?.name.trim() || displayNameFromEmail(admin.email);
@@ -77,9 +79,11 @@ export default async function DashboardShell({ section, children }: DashboardShe
             <ZoomToggle initialZoomed={zoomed} />
           </div>
         </header>
-        <main id="content" tabIndex={-1} className="app-content" aria-label={SECTION_LABEL[section] ?? "Owner workspace"}>
-          {children}
-        </main>
+        {loading ? (
+          <main id="content" tabIndex={-1} className="app-content" aria-label={SECTION_LABEL[section]}>{children}</main>
+        ) : (
+          <WorkspaceContent label={SECTION_LABEL[section] ?? "Owner workspace"}>{children}</WorkspaceContent>
+        )}
       </div>
     </div>
   );

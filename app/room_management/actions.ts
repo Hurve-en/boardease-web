@@ -39,7 +39,7 @@ export async function deleteRoomAction(roomId: string, formData: FormData) {
 
   const result = await DeleteRoom(roomId);
   if (!result.success) {
-    redirect(`/rooms/${encodeURIComponent(roomId)}/edit?delete_error=1`);
+    redirect(`/rooms/${encodeURIComponent(roomId)}/edit?delete_error=${result.reason ?? "1"}`);
   }
 
   redirect("/rooms");

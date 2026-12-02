@@ -130,7 +130,7 @@ export async function getDashboardData(month = currentBillingMonth()): Promise<D
 				.select({
 					billId: bills.billId,
 					tenantName: sql<string>`${tenants.firstName} || ' ' || ${tenants.lastName}`,
-					roomNumber: rooms.roomNumber,
+					roomNumber: sql<string | null>`coalesce(${bills.roomNumber}, ${rooms.roomNumber})`,
 					totalAmount: bills.totalAmount,
 					rentAmount: bills.rentAmount,
 					electricCharge: bills.electricCharge,

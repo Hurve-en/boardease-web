@@ -12,7 +12,7 @@ import {
 	rooms,
 } from "@/db/schema";
 import { UpdateActionState } from "./room_management";
-import { isUniqueViolation } from "./db-errors";
+import { isUniqueViolation, violatedConstraint } from "./db-errors";
 
 export type TenantData = {
 
@@ -255,11 +255,13 @@ export async function AssignRoom(input: {
         try{
             const assignment = await db.transaction(async(tx) => {
                 let tenantId = input.tenant_Id;
+                // Row locks (tenant, then room) make concurrent assignments for the same tenant or room run one at a time.
                 const [existingTenant] = await tx
                     .select({ tenantId: tenants.tenantId, archivedAt: tenants.archivedAt })
                     .from(tenants)
                     .where(eq(tenants.tenantId, input.tenant_Id))
-                    .limit(1);
+                    .limit(1)
+                    .for("update");
 
                 if (!existingTenant) {
                     const [profile] = await tx
@@ -292,6 +294,13 @@ export async function AssignRoom(input: {
                 } else if (existingTenant.archivedAt) {
                     throw new AssignRoomError("Archived tenants must be restored before assigning a room.");
                 }
+
+                const [room] = await tx
+                    .select({ roomId: rooms.roomId })
+                    .from(rooms)
+                    .where(eq(rooms.roomId, input.roomId))
+                    .for("update");
+                if (!room) throw new AssignRoomError("Room not found.");
 
                 const previousTenantAssignments = await tx
                     .select({ roomId: tenantRoomAssignment.roomId })
@@ -354,7 +363,9 @@ export async function AssignRoom(input: {
             }catch (error) {
                 if (error instanceof AssignRoomError) return {ok: false, error: error.message};
                 if (isUniqueViolation(error)) {
-                    return {ok: false, error: "This tenant already has an assignment to this room starting on that date."};
+                    return {ok: false, error: violatedConstraint(error) === "room_assignment_room_start_unique"
+                        ? "This tenant already has an assignment to this room starting on that date."
+                        : "This tenant's room assignment changed at the same time. Refresh and try again."};
                 }
                 console.error("Error assigning room:", error);
                 return {ok: false, error: "Failed to assign room. Please try again."};

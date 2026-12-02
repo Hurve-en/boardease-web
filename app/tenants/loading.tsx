@@ -6,7 +6,7 @@ function SkeletonBlock({ className = "" }: { className?: string }) {
 
 export default function TenantsLoading() {
   return (
-    <DashboardShell section="TENANTS">
+    <DashboardShell loading section="TENANTS">
       <span role="status" className="sr-only">Loading tenants…</span>
       <div className="dashboard-content tenant-skeleton" aria-busy="true">
         <section className="tenant-page-heading" aria-hidden="true">
