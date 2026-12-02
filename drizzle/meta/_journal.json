@@ -148,6 +148,41 @@
       "when": 1796045374298,
       "tag": "0020_profile_signup_default",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796201535320,
+      "tag": "0021_bill_room_snapshot",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796201576255,
+      "tag": "0022_payment_submission_cascade",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796201597511,
+      "tag": "0023_one_active_assignment_per_tenant",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796201606950,
+      "tag": "0024_assignment_room_restrict",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796201617397,
+      "tag": "0025_harden_function_search_path",
+      "breakpoints": true
     }
   ]
 }

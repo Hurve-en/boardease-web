@@ -13,6 +13,7 @@ import {
 	text,
 	timestamp,
 	unique,
+	uniqueIndex,
 	uuid,
 } from "drizzle-orm/pg-core";
 
@@ -127,9 +128,10 @@ export const tenantRoomAssignment = pgTable(
 			.notNull()
 			.references(() => tenants.tenantId, {onDelete: "cascade"}),
 
+		// Restrict, not cascade: deleting a room must not erase its tenancy history.
 		roomId: uuid("room_id")
 			.notNull()
-			.references(() => rooms.roomId, {onDelete: "cascade"}),
+			.references(() => rooms.roomId, {onDelete: "restrict"}),
 
 		startDate: date("start_date").notNull(),
 
@@ -147,6 +149,10 @@ export const tenantRoomAssignment = pgTable(
 			table.roomId,
 			table.startDate,
 		),
+		// A tenant lives in at most one room at a time.
+		uniqueIndex("tenant_room_assignment_one_active_per_tenant")
+			.on(table.tenantId)
+			.where(sql`status = 'active'`),
 	],
 ).enableRLS();
 
@@ -183,6 +189,10 @@ export const bills = pgTable(
 
 		dueDate: date("due_date").notNull(),
 		status: billStatusEnum("status").notNull().default("unpaid"),
+
+		// Room the bill was issued for, so the bill number doesn't change when the tenant moves.
+		// Null on bills created before this column existed; readers fall back to the current room.
+		roomNumber: text("room_number"),
 
 		outstandingBalance: numeric("outstanding_balance", {
 			precision: 10,
@@ -246,8 +256,8 @@ export const payments = pgTable(
 
 export const paymentSubmissions = pgTable("payment_submissions", {
 	submissionId: uuid("submission_id").primaryKey().defaultRandom(),
-	billId: uuid("bill_id").notNull().references(() => bills.billId),
-	submittedBy: uuid("submitted_by").notNull().references(() => tenants.tenantId),
+	billId: uuid("bill_id").notNull().references(() => bills.billId, {onDelete: "cascade"}),
+	submittedBy: uuid("submitted_by").notNull().references(() => tenants.tenantId, {onDelete: "cascade"}),
 	amount: numeric("amount", { precision: 10, scale: 2}).notNull(),
 	referenceNumber: text("reference_number").notNull(),
 	receiptPath: text("receipt_path").notNull(),
