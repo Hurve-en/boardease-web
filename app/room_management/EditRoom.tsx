@@ -18,7 +18,7 @@ const initialState: UpdateActionState = { success: false };
 
 const labelClass = "block text-[13px] font-semibold text-(--be-text-primary)";
 const inputClass =
-  "mt-2 h-[42px] w-full rounded-lg border border-(--be-border-subtle) bg-white px-3.5 text-sm text-(--be-text-primary) outline-none transition focus:border-(--be-action-primary) focus:ring-2 focus:ring-(--be-action-primary)/20";
+  "mt-2 h-[42px] w-full rounded-lg border border-(--be-border-input) bg-white px-3.5 text-sm text-(--be-text-primary) transition focus:border-(--be-action-primary)";
 
 export default function EditRoomForm({
   room, houses,
@@ -44,7 +44,7 @@ export default function EditRoomForm({
   });
 
   return (
-    <main className="mx-auto w-full max-w-[1200px] flex-1 px-8 pb-12 pt-8">
+    <div className="mx-auto w-full max-w-[1200px] flex-1 px-8 pb-12 pt-8">
       <h1 className="text-[32px] font-semibold tracking-tight text-(--be-text-primary)">
         Edit room
       </h1>
@@ -58,6 +58,9 @@ export default function EditRoomForm({
           className="overflow-hidden rounded-2xl border border-(--be-border-subtle) bg-white"
         >
           <input type="hidden" name="roomId" value={room.id} />
+          <p role="status" className="sr-only">
+            {state.success ? state.message : ""}
+          </p>
 
           <div className="px-6 pb-4 pt-5">
             <h2 className="text-base font-semibold text-(--be-text-primary)">Room details</h2>
@@ -117,7 +120,7 @@ export default function EditRoomForm({
               </p>
             )}
             {state.success && (
-              <p className="rounded-lg bg-(--be-success-surface) px-3 py-2 text-sm text-(--be-success-text)">
+              <p aria-hidden="true" className="rounded-lg bg-(--be-success-surface) px-3 py-2 text-sm text-(--be-success-text)">
                 {state.message}
               </p>
             )}
@@ -171,6 +174,6 @@ export default function EditRoomForm({
           </div>
         </aside>
       </div>
-    </main>
+    </div>
   );
 }

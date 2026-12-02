@@ -75,7 +75,7 @@ export default function PaymentsOverview({ month, received, pending, children }:
             <span className="be-badge is-pending">{money(pendingTotal)} waiting</span>
           </div>
           <div className="rooms-table-wrap">
-            <table className="rooms-table">
+            <table className="rooms-table" aria-labelledby="proofs-title">
               <thead>
                 <tr>
                   <th>Tenant</th>
@@ -91,17 +91,19 @@ export default function PaymentsOverview({ month, received, pending, children }:
                 {pending.map((proof) => (
                   <tr key={proof.submissionId}>
                     <td className="tenant-name">{proof.tenantName}</td>
-                    <td className="muted-cell">{proof.roomNumber ?? "None"}</td>
-                    <td className="muted-cell">{billNumber(proof.billingMonth, proof.roomNumber)}</td>
-                    <td className="room-money">{money(proof.amount)}</td>
-                    <td className="muted-cell">{proof.referenceNumber}</td>
-                    <td className="muted-cell">{dateTime(proof.submittedAt)}</td>
+                    <td data-label="Room" className="muted-cell">{proof.roomNumber ?? "None"}</td>
+                    <td data-label="Bill no." className="muted-cell">{billNumber(proof.billingMonth, proof.roomNumber)}</td>
+                    <td data-label="Amount" className="room-money">{money(proof.amount)}</td>
+                    <td data-label="Reference" className="muted-cell">{proof.referenceNumber}</td>
+                    <td data-label="Submitted" className="muted-cell">{dateTime(proof.submittedAt)}</td>
                     <td>
                       <Link
                         className="text-button"
                         href={`${PAYMENTS_PATH}/${proof.billId}?month=${proof.billingMonth.slice(0, 7)}&proof=${proof.submissionId}`}
                       >
-                        Review <ArrowRight size={14} aria-hidden="true" />
+                        Review
+                        <span className="sr-only"> proof from {proof.tenantName}, reference {proof.referenceNumber}</span>
+                        <ArrowRight size={14} aria-hidden="true" />
                       </Link>
                     </td>
                   </tr>
@@ -120,7 +122,7 @@ export default function PaymentsOverview({ month, received, pending, children }:
           <span className="be-badge is-neutral">{label}</span>
         </div>
         <div className="rooms-table-wrap">
-          <table className="rooms-table">
+          <table className="rooms-table" aria-labelledby="received-title">
             <thead>
               <tr>
                 <th>Date</th>
@@ -142,13 +144,15 @@ export default function PaymentsOverview({ month, received, pending, children }:
                 received.map((payment) => (
                   <tr key={payment.paymentId}>
                     <td className="muted-cell">{dayLabel(payment.paymentDate)}</td>
-                    <td className="tenant-name">{payment.tenantName}</td>
-                    <td className="muted-cell">{payment.roomNumber ?? "None"}</td>
-                    <td className="muted-cell">{billNumber(payment.billingMonth, payment.roomNumber)}</td>
-                    <td className="room-money">{money(payment.amount)}</td>
+                    <td data-label="Tenant" className="tenant-name">{payment.tenantName}</td>
+                    <td data-label="Room" className="muted-cell">{payment.roomNumber ?? "None"}</td>
+                    <td data-label="Bill no." className="muted-cell">{billNumber(payment.billingMonth, payment.roomNumber)}</td>
+                    <td data-label="Amount" className="room-money">{money(payment.amount)}</td>
                     <td>
                       <Link className="text-button" href={`${PAYMENTS_PATH}/${payment.billId}?month=${month}`}>
-                        View <ArrowRight size={14} aria-hidden="true" />
+                        View
+                        <span className="sr-only"> payment from {payment.tenantName} on {dayLabel(payment.paymentDate)}</span>
+                        <ArrowRight size={14} aria-hidden="true" />
                       </Link>
                     </td>
                   </tr>

@@ -26,13 +26,23 @@ export default function NotificationBell({ account }: { account: string }) {
   const [attempt, retry] = useState(0);
   const panel = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  // Announce unread-count changes after the first load, not on every page visit.
+  const lastUnread = useRef<number | null>(null);
+  const [announcement, setAnnouncement] = useState("");
   useEffect(() => {
     const controller = new AbortController();
     async function refresh() {
       try {
         if (document.hidden) return;
         const data = await firstPage.load(account);
-        if (!controller.signal.aborted) { setPage(data); setError(""); }
+        if (!controller.signal.aborted) {
+          if (lastUnread.current !== null && data.unread !== lastUnread.current) {
+            setAnnouncement(`${data.unread} unread ${data.unread === 1 ? "notification" : "notifications"}`);
+          }
+          lastUnread.current = data.unread;
+          setPage(data);
+          setError("");
+        }
       } catch {
         if (!controller.signal.aborted) setError("Couldn’t load notifications.");
       }
@@ -80,8 +90,9 @@ export default function NotificationBell({ account }: { account: string }) {
     if (event.key === "Escape") { setOpen(false); toggle.current?.focus(); }
   }}>
     <button type="button" className={styles.toggle} ref={toggle} aria-label={`Notifications, ${page?.unread ?? 0} unread`} aria-expanded={open} onClick={() => setOpen(!open)}>
-      <Bell size={19} />{Boolean(page?.unread) && <span>{page?.unread}</span>}
+      <Bell size={19} aria-hidden="true" />{Boolean(page?.unread) && <span aria-hidden="true">{page?.unread}</span>}
     </button>
+    <p role="status" className="sr-only">{announcement}</p>
     {open && <section aria-label="Notifications" className={styles.panel}>
       <h2>Notifications</h2>
       {error && <p role="alert">{error} <button onClick={() => { firstPage.clear(); retry(attempt + 1); }}>Retry</button></p>}

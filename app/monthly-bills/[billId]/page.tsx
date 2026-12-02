@@ -1,3 +1,4 @@
+import type {Metadata} from "next";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {ArrowLeft, Info, Pencil} from "lucide-react";
@@ -6,6 +7,8 @@ import DashboardShell from "@/app/components/dashboard/DashboardShell";
 import {verifyAdmin} from "@/lib/dal";
 import {getBillDetails} from "@/lib/billing";
 import {billNumber} from "@/lib/bill-math";
+
+export const metadata: Metadata = {title: "Bill details"};
 
 type BillStatus = "paid" | "partial" | "unpaid";
 
@@ -65,7 +68,7 @@ export default async function BillDetailPage(
 
 	return (
 		<DashboardShell section="MONTHLY BILLS">
-			<main className="mx-auto w-full max-w-[1200px] flex-1 px-8 pb-12 pt-8">
+			<div className="mx-auto w-full max-w-[1200px] flex-1 px-8 pb-12 pt-8">
 				<div className="flex flex-wrap items-start justify-between gap-4">
 					<div>
 						<h1 className="text-[32px] font-semibold tracking-tight text-(--be-text-primary)">
@@ -143,11 +146,11 @@ export default async function BillDetailPage(
 						</section>
 
 						{/* Recorded payments */}
-						<h2 className="mt-7 text-base font-semibold text-(--be-text-primary)">
+						<h2 id="recorded-payments-title" className="mt-7 text-base font-semibold text-(--be-text-primary)">
 							Recorded payments
 						</h2>
 						<div className="mt-3 overflow-hidden rounded-2xl border border-(--be-border-subtle) bg-white">
-							<table className="w-full text-left text-[13px]">
+							<table className="w-full text-left text-[13px]" aria-labelledby="recorded-payments-title">
 								<thead className="bg-(--be-surface-muted) text-[12.5px] font-semibold uppercase tracking-wide text-(--be-text-muted)">
 									<tr>
 										<th className="px-5 py-3">Payment / date</th>
@@ -203,7 +206,7 @@ export default async function BillDetailPage(
 						</p>
 					</aside>
 				</div>
-			</main>
+			</div>
 		</DashboardShell>
 	);
 }

@@ -107,8 +107,16 @@ export default function PaymentRoomList({ initialMonth }: { initialMonth?: strin
                 </p>
             )}
 
-            <div className="rooms-table-wrap">
-                <table className="rooms-table">
+            <p role="status" className="sr-only">
+                {loading
+                    ? "Loading bills…"
+                    : error
+                        ? ""
+                        : `${openBills.length} ${openBills.length === 1 ? "bill" : "bills"} with a balance`}
+            </p>
+
+            <div className="rooms-table-wrap" aria-busy={loading}>
+                <table className="rooms-table" aria-labelledby="record-payment-title">
                     <thead>
                         <tr>
                             <th>Tenant</th>
@@ -136,10 +144,10 @@ export default function PaymentRoomList({ initialMonth }: { initialMonth?: strin
                             openBills.map((bill) => (
                                 <tr key={bill.billId}>
                                     <td className="tenant-name">{bill.tenantName}</td>
-                                    <td className="muted-cell">{bill.roomNumber ?? "None"}</td>
-                                    <td className="muted-cell">{billNumber(bill.billingMonth, bill.roomNumber)}</td>
-                                    <td className="room-money">{money(bill.outstandingBalance)}</td>
-                                    <td>
+                                    <td data-label="Room" className="muted-cell">{bill.roomNumber ?? "None"}</td>
+                                    <td data-label="Bill no." className="muted-cell">{billNumber(bill.billingMonth, bill.roomNumber)}</td>
+                                    <td data-label="Balance" className="room-money">{money(bill.outstandingBalance)}</td>
+                                    <td data-label="Status">
                                         <span className={statusClass(bill.status)}>{statusLabel(bill.status)}</span>
                                     </td>
                                     <td>
@@ -147,7 +155,9 @@ export default function PaymentRoomList({ initialMonth }: { initialMonth?: strin
                                             className="text-button"
                                             href={`${PAYMENTS_PATH}/${bill.billId}?month=${month}`}
                                         >
-                                            Record payment <ArrowRight size={14} aria-hidden="true" />
+                                            Record payment
+                                            <span className="sr-only"> for {bill.tenantName}, bill {billNumber(bill.billingMonth, bill.roomNumber)}</span>
+                                            <ArrowRight size={14} aria-hidden="true" />
                                         </Link>
                                     </td>
                                 </tr>

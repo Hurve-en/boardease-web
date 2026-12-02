@@ -2,6 +2,9 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import BrandPanel from "@/app/components/BrandPanel";
 import ResetPasswordForm from "./ResetPasswordForm";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Reset password" };
 
 export default async function ResetPasswordPage() {
   const supabase = await createClient();

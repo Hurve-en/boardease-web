@@ -197,8 +197,8 @@ function PageShape({ variant }: { variant: Variant }) {
 export default function DashboardPageLoading({ section, variant }: { section: string; variant: Variant }) {
   return (
     <DashboardShell section={section}>
-      <div className="dashboard-content rooms-content page-skeleton" aria-busy="true" aria-live="polite">
-        <span className="sr-only">Loading page…</span>
+      <span role="status" className="sr-only">Loading page…</span>
+      <div className="dashboard-content rooms-content page-skeleton" aria-busy="true">
         <PageShape variant={variant} />
       </div>
     </DashboardShell>

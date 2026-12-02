@@ -4,6 +4,9 @@ import DashboardShell from "@/app/components/dashboard/DashboardShell";
 import EditRoomForm from "@/app/room_management/EditRoom";
 import { verifyAdmin } from "@/lib/dal";
 import { getRoomDetails } from "@/lib/room_management";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Edit room" };
 
 export default async function EditRoomPage({
   params,

@@ -4,7 +4,7 @@ import "@fontsource-variable/inter";
 import s from "./design-system.module.css";
 
 export const metadata: Metadata = {
-    title: "Design System - Boardease",
+    title: "Design system",
     robots: {index: false, follow: false},
 };
 

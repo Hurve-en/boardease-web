@@ -56,6 +56,20 @@ const toAmount = (value: string) =>
 const isMoney = (n: number) =>
 	Number.isFinite(n) && n >= 0 && Math.abs(Math.round(n * 100) - n * 100) < 1e-6;
 
+// Field order on screen, mapped to each control's id.
+const FIELD_IDS: [keyof Errors, string][] = [
+	["tenant", "tenant"],
+	["month", "month"],
+	["dueDate", "due"],
+	["rent", "rent"],
+	["electric", "electric"],
+	["water", "water"],
+];
+const focusFirstInvalid = (errors: Errors) => {
+	const id = FIELD_IDS.find(([key]) => errors[key])?.[1];
+	if (id) requestAnimationFrame(() => document.getElementById(id)?.focus());
+};
+
 const AMOUNT_PATTERN = /^\d{0,8}(\.\d{0,2})?$/;
 const amountInput =
 	(set: (value: string) => void) =>
@@ -64,9 +78,9 @@ const amountInput =
 	};
 
 const inputBase =
-	"mt-2 h-[42px] w-full rounded-lg bg-white px-3.5 text-sm text-(--be-text-primary) outline-none transition";
+	"mt-2 h-[42px] w-full rounded-lg bg-white px-3.5 text-sm text-(--be-text-primary) transition";
 const inputOk =
-	"border border-(--be-border-strong) focus:border-(--be-action-primary) focus:ring-2 focus:ring-(--be-action-primary)/20";
+	"border border-(--be-border-input) focus:border-(--be-action-primary)";
 const inputBad =
 	"border border-(--be-danger-text) ring-1 ring-(--be-danger-text) focus:ring-2 focus:ring-(--be-danger-text)";
 
@@ -122,7 +136,10 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 			next.water = "Enter a valid amount (₱0.00 or more, up to 2 decimals).";
 
 		setErrors(next);
-		if (Object.keys(next).length > 0) return;
+		if (Object.keys(next).length > 0) {
+			focusFirstInvalid(next);
+			return;
+		}
 
 		setSaving(true);
 		try {
@@ -140,13 +157,14 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 			});
 			const data = await response.json().catch(() => ({}));
 			if (!response.ok) {
-				setErrors(
+				const failed: Errors =
 					response.status === 409
 						? {
 								month: `${tenant?.name} already has a bill for ${monthLabel(month)}.`,
 							}
-						: {form: data.error || "Unable to save the bill."},
-				);
+						: {form: data.error || "Unable to save the bill."};
+				setErrors(failed);
+				focusFirstInvalid(failed);
 				return;
 			}
 			router.push(BILLS_PATH);
@@ -170,7 +188,7 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 	].filter(Boolean).length;
 
 	return (
-		<main className="mx-auto w-full max-w-[1200px] flex-1 px-8 pb-12 pt-8">
+		<div className="mx-auto w-full max-w-[1200px] flex-1 px-8 pb-12 pt-8">
 			<div className="flex flex-wrap items-start justify-between gap-4">
 				<div>
 					<h1 className="text-[32px] font-semibold tracking-tight text-(--be-text-primary)">
@@ -210,7 +228,8 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 							Bill details
 						</h2>
 						<p className="mt-1 text-[13px] text-(--be-text-muted)">
-							A separate bill for each tenant and month
+							A separate bill for each tenant and month. Fields marked * are
+							required.
 						</p>
 
 						<Field id="tenant" label="Tenant" error={errors.tenant}>
@@ -218,7 +237,9 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 								id="tenant"
 								value={tenantId}
 								onChange={(e) => chooseTenant(e.target.value)}
+								required
 								aria-invalid={Boolean(errors.tenant)}
+								aria-describedby={errors.tenant ? "tenant-error" : undefined}
 								className={`${inputBase} ${errors.tenant ? inputBad : inputOk}`}>
 								<option value="">Select a tenant</option>
 								{tenants.map((t) => (
@@ -243,7 +264,9 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 									value={month}
 									max="9999-12"
 									onChange={(e) => chooseMonth(e.target.value)}
+									required
 									aria-invalid={Boolean(errors.month)}
+									aria-describedby={errors.month ? "month-error" : undefined}
 									className={`${inputBase} ${errors.month ? inputBad : inputOk}`}
 								/>
 							</Field>
@@ -255,7 +278,9 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 									min={`${month}-01`}
 									max="9999-12-31"
 									onChange={(e) => setDueDate(e.target.value)}
+									required
 									aria-invalid={Boolean(errors.dueDate)}
+									aria-describedby={errors.dueDate ? "due-error" : undefined}
 									className={`${inputBase} ${errors.dueDate ? inputBad : inputOk}`}
 								/>
 							</Field>
@@ -279,7 +304,9 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 								maxLength={11}
 								value={rent}
 								onChange={amountInput(setRent)}
+								required
 								aria-invalid={Boolean(errors.rent)}
+								aria-describedby={errors.rent ? "rent-error" : undefined}
 								className={`${inputBase} ${errors.rent ? inputBad : inputOk}`}
 							/>
 						</Field>
@@ -302,7 +329,9 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 									maxLength={11}
 									value={electric}
 									onChange={amountInput(setElectric)}
+									required
 									aria-invalid={Boolean(errors.electric)}
+									aria-describedby={errors.electric ? "electric-error" : undefined}
 									className={`${inputBase} ${errors.electric ? inputBad : inputOk}`}
 								/>
 							</Field>
@@ -315,7 +344,9 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 									maxLength={11}
 									value={water}
 									onChange={amountInput(setWater)}
+									required
 									aria-invalid={Boolean(errors.water)}
+									aria-describedby={errors.water ? "water-error" : undefined}
 									className={`${inputBase} ${errors.water ? inputBad : inputOk}`}
 								/>
 							</Field>
@@ -396,7 +427,7 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 					</p>
 				</aside>
 			</form>
-		</main>
+		</div>
 	);
 }
 
@@ -416,10 +447,14 @@ function Field({
 			<label
 				htmlFor={id}
 				className="block text-[13px] font-semibold text-(--be-text-primary)">
-				{label}
+				{label} <span aria-hidden="true">*</span>
 			</label>
 			{children}
-			{error && <p className="mt-2 text-xs text-(--be-danger-text)">{error}</p>}
+			{error && (
+				<p id={`${id}-error`} className="mt-2 text-xs text-(--be-danger-text)">
+					{error}
+				</p>
+			)}
 		</div>
 	);
 }

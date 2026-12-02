@@ -165,13 +165,12 @@ export default function BillsClient() {
 
 			<section className="room-list-panel panel">
 				<div className="room-list-header bills-toolbar">
-					<div className="filter-chips" role="tablist" aria-label="Filter by status">
+					<div className="filter-chips" role="group" aria-label="Filter by status">
 						{(["all", "unpaid", "partial", "paid"] as const).map((key) => (
 							<button
 								key={key}
 								type="button"
-								role="tab"
-								aria-selected={filter === key}
+								aria-pressed={filter === key}
 								onClick={() => setFilter(key)}
 								className={`filter-chip${filter === key ? " is-active" : ""}`}>
 								{key === "all" ? "All bills" : key.charAt(0).toUpperCase() + key.slice(1)}
@@ -237,6 +236,7 @@ export default function BillsClient() {
 				) : (
 					<div className="rooms-table-wrap">
 						<table className="rooms-table">
+							<caption className="sr-only">Bills for {monthLabel(month)}</caption>
 							<thead>
 								<tr>
 									<th>Bill / tenant</th>
@@ -261,15 +261,15 @@ export default function BillsClient() {
 												{bill.tenantName}
 											</span>
 										</td>
-										<td>
+										<td data-label="Room">
 											{bill.roomNumber ?? <span className="muted-cell">—</span>}
 										</td>
-										<td className="room-money">{money(bill.totalAmount)}</td>
-										<td className="room-money">
+										<td data-label="Total bill" className="room-money">{money(bill.totalAmount)}</td>
+										<td data-label="Outstanding" className="room-money">
 											{money(bill.outstandingBalance)}
 										</td>
-										<td>{shortDate(bill.dueDate)}</td>
-										<td>
+										<td data-label="Due date">{shortDate(bill.dueDate)}</td>
+										<td data-label="Status">
 											<span
 												className={`be-badge is-${bill.status}`}>
 												{bill.status.charAt(0).toUpperCase() + bill.status.slice(1)}
@@ -279,7 +279,11 @@ export default function BillsClient() {
 											<Link
 												className="detail-button"
 												href={`/monthly-bills/${bill.billId}`}>
-												View <ArrowRight size={14} />
+												View
+												<span className="sr-only">
+													{" "}bill {billNumber(bill.billingMonth, bill.roomNumber)}, {bill.tenantName}
+												</span>
+												<ArrowRight size={14} aria-hidden="true" />
 											</Link>
 										</td>
 									</tr>
@@ -290,9 +294,10 @@ export default function BillsClient() {
 				)}
 			</section>
 
-			<p className="mt-4 text-xs text-(--be-text-muted)">
-				Showing {visibleBills.length} of {bills.length} bills for{" "}
-				{monthLabel(month)}
+			<p role="status" className="mt-4 text-xs text-(--be-text-muted)">
+				{loading
+					? "Loading bills…"
+					: `Showing ${visibleBills.length} of ${bills.length} bills for ${monthLabel(month)}`}
 			</p>
 		</div>
 	);

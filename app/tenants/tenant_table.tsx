@@ -80,7 +80,9 @@ export function TenantTable({
   const [roomId, setRoomId] = useState("");
   const [startDate, setStartDate] = useState(todayInManila);
   const [endDate, setEndDate] = useState("");
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const setMessage = (text: string | null, type: "success" | "error" = "error") =>
+    setNotice(text ? { type, text } : null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // If the selected tenant was deleted (it no longer exists in props), fall back gracefully.
@@ -149,7 +151,7 @@ export function TenantTable({
         end_date: endDate,
         status: "active",
       });
-      setMessage("Room assigned successfully.");
+      setMessage("Room assigned successfully.", "success");
       setRoomId("");
       setEndDate("");
     } catch {
@@ -183,6 +185,7 @@ export function TenantTable({
         <section className="tenant-directory" aria-label="Tenant list">
           <div className="tenants-table-wrap">
             <table className="tenants-table">
+              <caption className="sr-only">Tenants</caption>
               <thead>
                 <tr>
                   <th>Tenant / contact</th>
@@ -198,8 +201,7 @@ export function TenantTable({
                     <tr
                       key={tenant.id}
                       onClick={() => selectTenant(tenant.id)}
-                      aria-selected={isSelected}
-                      className="tenant-row"
+                      className={`tenant-row${isSelected ? " is-selected" : ""}`}
                     >
                       <td>
                         <button
@@ -215,11 +217,11 @@ export function TenantTable({
                           <span>{tenant.contactNumber || "Contact not provided"}</span>
                         </button>
                       </td>
-                      <td>{tenant.roomNumber || "—"}</td>
-                      <td>
+                      <td data-label="Room">{tenant.roomNumber || "—"}</td>
+                      <td data-label="Since">
                         {tenant.roomNumber ? displayDate(tenant.startDate) : "Not assigned"}
                       </td>
-                      <td>
+                      <td data-label="Status">
                         <span
                           className={`tenant-status ${tenant.status === "archived" ? "is-archived" : tenant.roomNumber ? "is-active" : "is-unassigned"}`}
                         >
@@ -360,11 +362,19 @@ export function TenantTable({
             />
           </label>
 
-          {message && (
-            <p className="assignment-message" role="status">
-              {message}
+          {message?.type === "error" && (
+            <p className="assignment-message is-error" role="alert">
+              {message.text}
             </p>
           )}
+          {message?.type === "success" && (
+            <p className="assignment-message" aria-hidden="true">
+              {message.text}
+            </p>
+          )}
+          <p className="sr-only" role="status">
+            {message?.type === "success" ? message.text : ""}
+          </p>
 
           <div className="assignment-form-actions">
             <button

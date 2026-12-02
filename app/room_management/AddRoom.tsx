@@ -21,9 +21,9 @@ type FormValues = {
 };
 
 const inputBase =
-  "mt-2 h-[42px] w-full rounded-lg bg-white px-3.5 text-sm text-(--be-text-primary) outline-none transition";
+  "mt-2 h-[42px] w-full rounded-lg bg-white px-3.5 text-sm text-(--be-text-primary) transition";
 const inputOk =
-  "border border-(--be-border-strong) focus:border-(--be-action-primary) focus:ring-2 focus:ring-(--be-action-primary)/20";
+  "border border-(--be-border-input) focus:border-(--be-action-primary)";
 const inputBad =
   "border border-(--be-danger-text) ring-1 ring-(--be-danger-text) focus:ring-2 focus:ring-(--be-danger-text)";
 
@@ -104,7 +104,7 @@ export default function RoomsClient({houses}: {houses: {name: string}[]}) {
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1200px] flex-1 px-8 pb-12 pt-8">
+    <div className="mx-auto w-full max-w-[1200px] flex-1 px-8 pb-12 pt-8">
         <h1 className="text-[32px] font-semibold tracking-tight text-(--be-text-primary)">
           Add room
         </h1>
@@ -310,6 +310,6 @@ export default function RoomsClient({houses}: {houses: {name: string}[]}) {
           A room is added only after a successful save. Cancel returns to Rooms
           without creating a room.
         </p>
-    </main>
+    </div>
   );
 }

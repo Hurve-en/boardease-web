@@ -92,8 +92,11 @@ function StatCard({
 		<article className={styles.card}>
 			<div className={styles.cardHeader}>
 				<CardTitle icon={icon}>{label}</CardTitle>
-				<span className={styles.hint} tabIndex={0} role="img" aria-label={hint} title={hint}>
+				<span className={styles.hint} tabIndex={0} role="img" aria-label={hint}>
 					<Info size={14} aria-hidden="true" />
+					<span className={styles.hintTip} aria-hidden="true">
+						{hint}
+					</span>
 				</span>
 			</div>
 			<div className={styles.statFigure}>{children}</div>

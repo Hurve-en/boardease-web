@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { billNumber } from "@/lib/bill-math";
 import {
@@ -33,7 +33,7 @@ function ReceiptDetails({ receipt }: { receipt: Receipt }){
         `${receipt.tenantFirstName ?? ""} ${receipt.tenantLastName ?? ""}`.trim() || "—";
 
     return (
-        <dl className="m-0 grid gap-4">
+        <div className="grid gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className={submissionStatusClass(receipt.status)}>
                     {statusLabel(receipt.status)}
@@ -41,17 +41,19 @@ function ReceiptDetails({ receipt }: { receipt: Receipt }){
                 <strong className="text-xl text-(--be-text-primary)">{money(receipt.amount)}</strong>
             </div>
 
-            <Detail label="Reference number">{receipt.referenceNumber || "—"}</Detail>
-            <Detail label="Date submitted">{dateTime(receipt.submittedAt)}</Detail>
-            <Detail label="Submitted by">{submittedBy}</Detail>
+            <dl className="m-0 grid gap-4">
+                <Detail label="Reference number">{receipt.referenceNumber || "—"}</Detail>
+                <Detail label="Date submitted">{dateTime(receipt.submittedAt)}</Detail>
+                <Detail label="Submitted by">{submittedBy}</Detail>
 
-            {receipt.reviewedAt && (
-                <Detail label="Date reviewed">{dateTime(receipt.reviewedAt)}</Detail>
-            )}
-            {receipt.reviewNote && (
-                <Detail label="Review note">{receipt.reviewNote}</Detail>
-            )}
-        </dl>
+                {receipt.reviewedAt && (
+                    <Detail label="Date reviewed">{dateTime(receipt.reviewedAt)}</Detail>
+                )}
+                {receipt.reviewNote && (
+                    <Detail label="Review note">{receipt.reviewNote}</Detail>
+                )}
+            </dl>
+        </div>
     );
 }
 
@@ -74,11 +76,15 @@ export default function PaymentDetail({
     const [paymentDate, setPaymentDate] = useState(manilaToday);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
+    const [errorField, setErrorField] = useState<"amount" | "date" | null>(null);
     const [success, setSuccess] = useState("");
     const [receipts, setReceipts] = useState<Receipt[]>([]);
     const [loadedReceiptsFor, setLoadedReceiptsFor] = useState("");
     const receiptsLoading = loadedReceiptsFor !== billId;
     const [previewReceipt, setPreviewReceipt] = useState<Receipt | null>(null);
+    const dialogRef = useRef<HTMLDialogElement>(null);
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
+    const previewTriggerRef = useRef<HTMLElement | null>(null);
 
     // Load this bill (the list endpoint is reused and filtered by id).
     useEffect(() => {
@@ -144,21 +150,30 @@ export default function PaymentDetail({
         };
     }, [billId]);
 
-    // Close the image pop-up with the Escape key.
+    // Open the receipt pop-up as a modal dialog: the page behind it is inert, Escape closes it,
+    // focus starts on the Close button and returns to the thumbnail that opened it.
     useEffect(() => {
-        if(!previewReceipt) return;
-
-        function onKeyDown(event: KeyboardEvent){
-            if(event.key === "Escape") setPreviewReceipt(null);
-        }
-
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
+        const dialog = dialogRef.current;
+        if(!previewReceipt || !dialog || dialog.open) return;
+        dialog.showModal();
+        closeButtonRef.current?.focus();
     }, [previewReceipt]);
+
+    function openPreview(receipt: Receipt, trigger: HTMLElement){
+        previewTriggerRef.current = trigger;
+        setPreviewReceipt(receipt);
+    }
+
+    function handlePreviewClosed(){
+        setPreviewReceipt(null);
+        previewTriggerRef.current?.focus();
+        previewTriggerRef.current = null;
+    }
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>){
         event.preventDefault();
         setError("");
+        setErrorField(null);
         setSuccess("");
 
         if(!bill){
@@ -166,15 +181,22 @@ export default function PaymentDetail({
             return;
         }
 
+        // Show the message in the banner, mark the field invalid and move focus to it.
+        function fieldError(field: "amount" | "date", message: string){
+            setError(message);
+            setErrorField(field);
+            requestAnimationFrame(() => document.getElementById(`payment-${field}`)?.focus());
+        }
+
         const amountInCents = Math.round(Number(amount) * 100);
         const balanceInCents = Math.round(Number(bill.outstandingBalance) * 100);
 
         if (!/^\d+(\.\d{1,2})?$/.test(amount) || amountInCents <= 0) {
-            setError("Enter an amount greater than zero with up to two decimal places.");
+            fieldError("amount", "Enter an amount greater than zero with up to two decimal places.");
             return;
         }
         if(amountInCents > balanceInCents){
-            setError("The payment cannot exceed the outstanding balance.");
+            fieldError("amount", "The payment cannot exceed the outstanding balance.");
             return;
         }
         if (
@@ -182,7 +204,7 @@ export default function PaymentDetail({
             new Date(`${paymentDate}T00:00:00Z`).toISOString().slice(0, 10) !==
                 paymentDate
         ) {
-            setError("Enter a valid payment date.");
+            fieldError("date", "Enter a valid payment date.");
             return;
         }
 
@@ -224,8 +246,9 @@ export default function PaymentDetail({
 
     if(loading && !bill){
         return (
-            <div className="dashboard-content page-skeleton" aria-busy="true" aria-live="polite">
-                <span className="sr-only">Loading bill details…</span>
+            <>
+            <span role="status" className="sr-only">Loading bill details…</span>
+            <div className="dashboard-content page-skeleton" aria-busy="true">
                 <div className="page-skeleton-heading">
                     <div>
                         <span className="tenant-skeleton-block" style={{ display: "block", width: 210, height: 30 }} />
@@ -254,6 +277,7 @@ export default function PaymentDetail({
                     </div>
                 </div>
             </div>
+            </>
         );
     }
 
@@ -294,12 +318,12 @@ export default function PaymentDetail({
                     href={backHref}
                     className="rounded-lg border border-(--be-border-strong) bg-white px-4 py-3 text-sm font-semibold text-(--be-action-primary) hover:bg-(--be-surface-subtle)"
                 >
-                    Back to rooms
+                    Back to payments
                 </Link>
             </div>
 
             {error && (
-                <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                <p id="payment-error" role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
                     {error}
                 </p>
             )}
@@ -389,7 +413,7 @@ export default function PaymentDetail({
                                         {receipt.receiptUrl ? (
                                             <button
                                                 type="button"
-                                                onClick={() => setPreviewReceipt(receipt)}
+                                                onClick={(event) => openPreview(receipt, event.currentTarget)}
                                                 className="group relative block h-80 w-full shrink-0 overflow-hidden rounded-xl border border-(--be-border-strong) bg-(--be-surface-muted) sm:w-72"
                                                 aria-label="View full receipt image"
                                             >
@@ -446,7 +470,10 @@ export default function PaymentDetail({
                         <label className="block text-[13px] font-semibold text-(--be-text-primary)">
                             Amount received
                             <input
-                                className="mt-2 block h-11 w-full rounded-lg border border-(--be-border-strong) bg-white px-3 text-sm font-medium text-(--be-text-primary) outline-none focus:border-(--be-action-primary) focus:ring-2 focus:ring-(--be-action-primary)/15 disabled:bg-(--be-surface-subtle)"
+                                id="payment-amount"
+                                className="mt-2 block h-11 w-full rounded-lg border border-(--be-border-input) bg-white px-3 text-sm font-medium text-(--be-text-primary) focus:border-(--be-action-primary) disabled:bg-(--be-surface-subtle)"
+                                aria-invalid={errorField === "amount"}
+                                aria-describedby={errorField === "amount" ? "payment-amount-hint payment-error" : "payment-amount-hint"}
                                 type="number"
                                 min="0.01"
                                 step="0.01"
@@ -457,7 +484,7 @@ export default function PaymentDetail({
                                 disabled={fullyPaid}
                                 required
                             />
-                            <span className="mt-2 block text-xs font-normal text-(--be-text-muted)">
+                            <span id="payment-amount-hint" className="mt-2 block text-xs font-normal text-(--be-text-muted)">
                                 {fullyPaid
                                     ? "This bill is fully paid."
                                     : `Maximum: ${money(bill.outstandingBalance)} outstanding`}
@@ -467,7 +494,10 @@ export default function PaymentDetail({
                         <label className="block text-[13px] font-semibold text-(--be-text-primary)">
                             Payment date
                             <input
-                                className="mt-2 block h-11 w-full rounded-lg border border-(--be-border-strong) bg-white px-3 text-sm font-medium text-(--be-text-primary) outline-none focus:border-(--be-action-primary) focus:ring-2 focus:ring-(--be-action-primary)/15 disabled:bg-(--be-surface-subtle)"
+                                id="payment-date"
+                                className="mt-2 block h-11 w-full rounded-lg border border-(--be-border-input) bg-white px-3 text-sm font-medium text-(--be-text-primary) focus:border-(--be-action-primary) disabled:bg-(--be-surface-subtle)"
+                                aria-invalid={errorField === "date"}
+                                aria-describedby={errorField === "date" ? "payment-error" : undefined}
                                 type="date"
                                 value={paymentDate}
                                 max={manilaToday()}
@@ -506,24 +536,25 @@ export default function PaymentDetail({
 
             {/* Full receipt pop-up */}
             {previewReceipt?.receiptUrl && (
-                <div
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="Receipt details"
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-                    onClick={() => setPreviewReceipt(null)}
+                <dialog
+                    ref={dialogRef}
+                    aria-labelledby="receipt-dialog-title"
+                    className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-5xl overflow-hidden rounded-2xl border-0 bg-transparent p-0 backdrop:bg-black/70"
+                    onClose={handlePreviewClosed}
+                    onClick={(event) => {
+                        // A click on the dialog element itself is a click on the backdrop.
+                        if(event.target === event.currentTarget) event.currentTarget.close();
+                    }}
                 >
-                    <div
-                        className="relative flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white lg:flex-row"
-                        onClick={(event) => event.stopPropagation()}
-                    >
+                    <div className="relative flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-2xl bg-white lg:flex-row">
                         <button
+                            ref={closeButtonRef}
                             type="button"
-                            aria-label="Close image"
-                            onClick={() => setPreviewReceipt(null)}
+                            aria-label="Close receipt"
+                            onClick={() => dialogRef.current?.close()}
                             className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-base font-semibold text-(--be-text-primary) shadow-lg hover:bg-(--be-surface-subtle)"
                         >
-                            ✕
+                            <span aria-hidden="true">✕</span>
                         </button>
 
                         <div className="flex min-h-0 flex-1 items-center justify-center bg-(--be-action-primary) p-3">
@@ -536,13 +567,13 @@ export default function PaymentDetail({
                         </div>
 
                         <aside className="w-full shrink-0 overflow-y-auto p-6 lg:w-80">
-                            <h2 className="mb-5 mt-0 text-base font-semibold text-(--be-text-primary)">
+                            <h2 id="receipt-dialog-title" className="mb-5 mt-0 text-base font-semibold text-(--be-text-primary)">
                                 Receipt details
                             </h2>
                             <ReceiptDetails receipt={previewReceipt} />
                         </aside>
                     </div>
-                </div>
+                </dialog>
             )}
         </div>
     );

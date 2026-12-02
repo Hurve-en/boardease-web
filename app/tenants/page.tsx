@@ -5,6 +5,9 @@ import { verifyAdmin } from "@/lib/dal";
 import { getTenantData } from "@/lib/tenants";
 
 import { TenantTable } from "@/app/tenants/tenant_table";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Tenants" };
 
 export default async function TenantsPage({ searchParams }: { searchParams: Promise<{ archive_error?: string; tenant_notice?: string }> }) {
   await verifyAdmin();

@@ -100,7 +100,7 @@ export default function RoomsClient() {
       <section className="room-list-panel panel">
         <div className="room-list-header">
           <div>
-            <h2>Room list</h2>
+            <h2 id="room-list-title">Room list</h2>
           </div>
           <div className="room-tools">
             <label className="search-field">
@@ -160,7 +160,7 @@ export default function RoomsClient() {
           </div>
         ) : (
           <div className="rooms-table-wrap">
-            <table className="rooms-table">
+            <table className="rooms-table" aria-labelledby="room-list-title">
               <thead>
                 <tr>
                   <th>Room</th>
@@ -180,14 +180,14 @@ export default function RoomsClient() {
                     <td>
                       <strong className="room-number">{room.roomNumber}</strong>
                     </td>
-                    <td>
+                    <td data-label="Type">
                       <span className="room-type">Standard</span>
                     </td>
-                    <td>
+                    <td data-label="Capacity">
                       {room.maxOccupancy}{" "}
                       {room.maxOccupancy === 1 ? "person" : "people"}
                     </td>
-                    <td>
+                    <td data-label="Occupied tenants">
                       {room.currentTenant ? (
                         <span className="tenant-name">
                           {room.currentTenant}
@@ -196,8 +196,8 @@ export default function RoomsClient() {
                         <span className="muted-cell">No tenant</span>
                       )}
                     </td>
-                    <td className="room-money">{money(room.monthlyRent)}</td>
-                    <td>
+                    <td data-label="Monthly rent" className="room-money">{money(room.monthlyRent)}</td>
+                    <td data-label="Status">
                       <span className={`room-status ${room.status}`}>
                         {room.status === "occupied" ? "Occupied" : "Available"}
                       </span>
@@ -207,7 +207,9 @@ export default function RoomsClient() {
                         className="detail-button"
                         href={`/room_management/${encodeURIComponent(room.roomId)}`}
                       >
-                        View <ArrowRight size={14} />
+                        View
+                        <span className="sr-only"> room {room.roomNumber}</span>
+                        <ArrowRight size={14} aria-hidden="true" />
                       </Link>
                     </td>
                   </tr>
@@ -217,6 +219,15 @@ export default function RoomsClient() {
           </div>
         )}
       </section>
+      <p role="status" className="sr-only">
+        {loading
+          ? "Loading rooms…"
+          : error
+            ? ""
+            : query
+              ? `${filteredRooms.length} of ${rooms.length} rooms match your search`
+              : `${rooms.length} ${rooms.length === 1 ? "room" : "rooms"}`}
+      </p>
     </div>
   );
 }
