@@ -1,4 +1,4 @@
-import { ChartColumn, ChartPie, Clock3, FileCheck2, HandCoins, House, ReceiptText, Wallet } from "lucide-react";
+import { ChartColumn, ChartPie, HandCoins, House, ReceiptText, Wallet } from "lucide-react";
 import Image from "next/image";
 import styles from "./BrandPanel.module.css";
 
@@ -23,7 +23,6 @@ export default function BrandPanel() {
         <Image src="/boardease-mark.png" alt="" width={493} height={469} className={styles.logoMark} style={{ width: 32, height: "auto" }} priority />
         BoardEase
       </div>
-      <div className={styles.fade} />
 
       <div className={styles.stage}>
         <div className={styles.plane}>
@@ -80,9 +79,6 @@ export default function BrandPanel() {
             </div>
 
             <div className={styles.card}>
-              <span className={`${styles.tile} ${styles.tileA}`}>
-                <span className={styles.tilePeso}>₱</span>
-              </span>
               <div className={styles.cardTitle}>
                 <span className={styles.iconChip}>
                   <ReceiptText size={14} />
@@ -102,7 +98,7 @@ export default function BrandPanel() {
             </div>
           </div>
 
-          <div className={`${styles.column} ${styles.columnOffset}`}>
+          <div className={styles.column}>
             <div className={styles.card}>
               <div className={styles.cardTitle}>
                 <span className={styles.iconChip}>
@@ -124,9 +120,6 @@ export default function BrandPanel() {
                 <span style={{ height: "78%" }} />
                 <span className={styles.payLatest} style={{ height: "52%" }} />
               </div>
-              <span className={`${styles.tile} ${styles.tileB}`}>
-                <Image src="/boardease-mark.png" alt="" width={493} height={469} className={styles.tileMark} style={{ width: 72, height: "auto" }} loading="eager" />
-              </span>
             </div>
 
             <div className={styles.card}>
@@ -157,62 +150,6 @@ export default function BrandPanel() {
               <div className={styles.meta}>
                 <span className={`${styles.pill} ${styles.pillNeutral}`}>100%</span>
                 every room is taken
-              </div>
-              <span className={`${styles.tile} ${styles.tileC}`}>
-                <ReceiptText size={46} strokeWidth={1.9} />
-              </span>
-            </div>
-          </div>
-
-          <div className={`${styles.column} ${styles.columnRaised}`}>
-            <div className={styles.card}>
-              <div className={styles.cardTitle}>
-                <span className={styles.iconChip}>
-                  <Clock3 size={14} />
-                </span>
-                Outstanding
-              </div>
-              <p className={styles.figure}>
-                <small>₱</small>61,800.00
-              </p>
-              <div className={styles.meta}>
-                <span className={`${styles.pill} ${styles.pillDanger}`}>8 open</span>
-                due 10 November
-              </div>
-            </div>
-
-            <div className={styles.card}>
-              <div className={styles.cardTitle}>
-                <span className={styles.iconChip}>
-                  <FileCheck2 size={14} />
-                </span>
-                Proofs to review
-              </div>
-              <p className={styles.figure}>10</p>
-              <div className={styles.meta}>
-                <span className={`${styles.pill} ${styles.pillWarning}`}>₱8,700.00</span>
-                waiting for approval
-              </div>
-            </div>
-
-            <div className={styles.card}>
-              <div className={styles.cardTitle}>
-                <span className={styles.iconChip}>
-                  <ChartColumn size={14} />
-                </span>
-                Billing overview
-              </div>
-              <p className={styles.figure}>
-                <small>₱</small>22,250.00
-              </p>
-              <div className={styles.bars}>
-                {charges.slice().reverse().map((bar, index) => (
-                  <div key={index} className={styles.stack}>
-                    <span className={styles.water} style={{ height: bar.water }} />
-                    <span className={styles.electric} style={{ height: bar.electric }} />
-                    <span className={styles.rent} style={{ height: bar.rent }} />
-                  </div>
-                ))}
               </div>
             </div>
           </div>
