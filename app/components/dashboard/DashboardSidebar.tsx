@@ -18,7 +18,7 @@ import NavHighlight from "./NavHighlight";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 const SIDEBAR_COOKIE = "be-sidebar-collapsed";
 
@@ -58,15 +58,24 @@ function isActive(pathname: string, item: NavItem) {
 export default function DashboardSidebar({ initialCollapsed = false }: { initialCollapsed?: boolean }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(initialCollapsed);
+  const sidebar = useRef<HTMLDivElement>(null);
+  const animationEnd = useRef<number>(undefined);
 
   function toggleSidebar() {
     const nextCollapsed = !collapsed;
+    // CSS transitions apply only under data-animating, so set it before the state changes.
+    const element = sidebar.current;
+    if (element) {
+      element.dataset.animating = "true";
+      window.clearTimeout(animationEnd.current);
+      animationEnd.current = window.setTimeout(() => delete element.dataset.animating, 300);
+    }
     setCollapsed(nextCollapsed);
     document.cookie = `${SIDEBAR_COOKIE}=${nextCollapsed ? "1" : "0"}; path=/; max-age=31536000; samesite=lax`;
   }
 
   return (
-    <div className="app-sidebar" data-collapsed={collapsed}>
+    <div ref={sidebar} className="app-sidebar" data-collapsed={collapsed}>
       <div className="app-sidebar-header">
         <Link href="/dashboard" className="app-brand" title={collapsed ? "BoardEase" : undefined}>
           <Image src="/boardease-mark.png" alt="" width={493} height={469} className="app-brand-mark" style={{ width: 26, height: "auto" }} priority />

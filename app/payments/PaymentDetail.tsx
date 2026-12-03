@@ -520,7 +520,7 @@ export default function PaymentDetail({
                 <dialog
                     ref={dialogRef}
                     aria-labelledby="receipt-dialog-title"
-                    className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-5xl overflow-hidden rounded-2xl border-0 bg-transparent p-0 backdrop:bg-(--be-tooltip)/70"
+                    className="receipt-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-5xl overflow-hidden rounded-2xl border-0 bg-transparent p-0 backdrop:bg-(--be-tooltip)/70"
                     onClose={handlePreviewClosed}
                     onClick={(event) => {
                         // A click on the dialog element itself is a click on the backdrop.

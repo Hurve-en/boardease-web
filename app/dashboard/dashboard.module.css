@@ -337,7 +337,7 @@
 .segment {
 	display: block;
 	border-radius: 6px;
-	transition: filter 0.15s ease;
+	transition: filter var(--be-dur-hover) ease;
 }
 
 .column:hover .segment,
@@ -397,7 +397,7 @@
 	width: min(40px, 70%);
 	border-radius: 8px;
 	background: var(--be-surface-muted);
-	transition: background-color 0.15s ease;
+	transition: background-color var(--be-dur-hover) ease;
 }
 
 .payColumn:hover .payBar,
@@ -714,13 +714,6 @@
 
 	.legend {
 		display: none;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.tooltip,
-	.payBar {
-		transition: none;
 	}
 }
 

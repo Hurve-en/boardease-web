@@ -2,6 +2,12 @@
 .toggle { position: relative; display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--be-border-subtle); border-radius: var(--be-radius-control); background: var(--be-surface); color: var(--be-text-secondary); cursor: pointer; }
 .count { position: absolute; top: -6px; right: -6px; min-width: 16px; padding: 0 4px; border-radius: var(--be-radius-pill); background: var(--be-action-primary); color: var(--be-text-inverse); font-size: 10px; font-weight: 600; line-height: 16px; text-align: center; }
 .panel { position: absolute; right: 0; top: calc(100% + 6px); width: min(21rem, 90vw); max-height: 65vh; overflow: auto; z-index: 30; padding: 12px 14px; border: 1px solid var(--be-border-subtle); border-radius: var(--be-radius-card); background: var(--be-surface); box-shadow: var(--be-shadow-raised); }
+.panel { transform-origin: top right; transition: opacity 150ms var(--be-ease-out); }
+@starting-style { .panel { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .panel { transition: opacity 150ms var(--be-ease-out), transform 150ms var(--be-ease-out); }
+  @starting-style { .panel { transform: translateY(-4px) scale(.97); } }
+}
 .panel h2 { margin: 0 0 8px; color: var(--be-text-primary); font-size: var(--be-type-section); font-weight: 600; }
 .panel p { margin: 0 0 8px; color: var(--be-text-muted); }
 .item { display: grid; gap: 4px; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid var(--be-border-subtle); background: none; text-align: left; cursor: pointer; }
