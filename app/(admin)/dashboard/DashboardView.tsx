@@ -66,7 +66,7 @@ export default function DashboardView({ data, displayName }: DashboardViewProps)
 					<div>
 						<h1>Dashboard</h1>
 						<p className={styles.srOnly}>
-							Signed in as {displayName}. Showing Maple House for {currentMonth}.
+							Signed in as {displayName}. Showing iACADEMY Wanderers for {currentMonth}.
 						</p>
 					</div>
 					<div className={styles.headerActions}>

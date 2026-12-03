@@ -127,12 +127,12 @@ export default function DashboardSidebar({ initialCollapsed = false }: { initial
       </nav>
 
       <div className="app-sidebar-foot">
-      <div className="app-house" title={collapsed ? "Maple House · Boarding house" : undefined}>
+      <div className="app-house" title={collapsed ? "iACADEMY Wanderers · Boarding house" : undefined}>
         <span className="app-house-mark" aria-hidden="true">
-          MH
+          IW
         </span>
         <span className="app-house-details">
-          <strong>Maple House</strong>
+          <strong>iACADEMY Wanderers</strong>
           <span>Boarding house</span>
         </span>
       </div>
