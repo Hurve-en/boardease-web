@@ -1,6 +1,6 @@
 import "server-only";
 
-import {and, desc, eq, inArray, isNotNull, isNull, notExists, sql} from "drizzle-orm";
+import {and, desc, eq, isNotNull, isNull, notExists, sql} from "drizzle-orm";
 import {revalidatePath} from "next/cache";
 import {db} from "@/db";
 import {
@@ -193,6 +193,16 @@ export type ArchivedTenant = {
 };
 
 export async function getArchivedTenants(): Promise<ArchivedTenant[]> {
+    // The tenant's last room: their most recent stay. End dates are planned dates and
+    // can be later than a newer stay's, so order by start date.
+    const lastRoomNumber = sql<string | null>`(
+        select ${rooms.roomNumber}
+        from ${tenantRoomAssignment}
+        join ${rooms} on ${rooms.roomId} = ${tenantRoomAssignment.roomId}
+        where ${tenantRoomAssignment.tenantId} = ${tenants.tenantId}
+        order by ${tenantRoomAssignment.startDate} desc
+        limit 1
+    )`;
     const archived = await db
         .select({
             id: tenants.tenantId,
@@ -200,33 +210,18 @@ export async function getArchivedTenants(): Promise<ArchivedTenant[]> {
             lastName: tenants.lastName,
             contactNumber: tenants.contactNumber,
             archivedAt: tenants.archivedAt,
+            lastRoomNumber,
         })
         .from(tenants)
         .where(isNotNull(tenants.archivedAt))
         .orderBy(desc(tenants.archivedAt));
-
-    if (archived.length === 0) return [];
-
-    // Most recent stay first, so the first row seen per tenant is their last room.
-    const stays = await db
-        .select({tenantId: tenantRoomAssignment.tenantId, roomNumber: rooms.roomNumber})
-        .from(tenantRoomAssignment)
-        .innerJoin(rooms, eq(tenantRoomAssignment.roomId, rooms.roomId))
-        .where(inArray(tenantRoomAssignment.tenantId, archived.map((t) => t.id)))
-        // End dates are planned dates and can be later than a newer stay's, so order by start date.
-        .orderBy(desc(tenantRoomAssignment.startDate));
-
-    const lastRoom = new Map<string, string>();
-    for (const stay of stays) {
-        if (!lastRoom.has(stay.tenantId)) lastRoom.set(stay.tenantId, stay.roomNumber);
-    }
 
     return archived.map((t) => ({
         id: t.id,
         name: `${t.firstName ?? ""} ${t.lastName ?? ""}`.trim(),
         contactNumber: t.contactNumber ?? "",
         archivedAt: t.archivedAt ? new Date(t.archivedAt).toISOString() : "",
-        lastRoomNumber: lastRoom.get(t.id) ?? null,
+        lastRoomNumber: t.lastRoomNumber ?? null,
     }));
 }
 

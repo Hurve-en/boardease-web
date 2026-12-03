@@ -14,8 +14,8 @@ const headers = {
 export function OPTIONS() { return new Response(null, { status: 204, headers }); }
 
 export async function GET(request: Request) {
-  const auth = await authorize(request, ["admin", "tenant"]);
-  if (!auth.user) return Response.json({ error: "Access denied" }, { status: auth.response.status, headers });
+  const auth = await authorize(request, ["admin", "tenant"], { headers });
+  if (auth.response) return auth.response;
   const before = new URL(request.url).searchParams.get("before");
   const parsed = z.coerce.number().int().positive().optional().safeParse(before ?? undefined);
   if (!parsed.success) return Response.json({ error: "Invalid cursor" }, { status: 400, headers });
@@ -23,8 +23,8 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const auth = await authorize(request, ["admin", "tenant"]);
-  if (!auth.user) return Response.json({ error: "Access denied" }, { status: auth.response.status, headers });
+  const auth = await authorize(request, ["admin", "tenant"], { headers });
+  if (auth.response) return auth.response;
   const parsed = z.object({ id: z.number().int().positive() }).safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Invalid notification" }, { status: 400, headers });
   const [row] = await db.update(notifications).set({ readAt: sql`coalesce(${notifications.readAt}, now())` })

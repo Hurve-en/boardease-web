@@ -1,5 +1,3 @@
-import DashboardShell from "@/app/components/dashboard/DashboardShell";
-
 type Variant = "dashboard" | "rooms" | "bills" | "payments" | "history" | "archived" | "profile" | "form" | "billDetail" | "paymentDetail" | "roomDetail";
 
 function Block({ className = "", width, height }: { className?: string; width?: string; height?: number }) {
@@ -193,13 +191,14 @@ function PageShape({ variant }: { variant: Variant }) {
   return null;
 }
 
-export default function DashboardPageLoading({ section, variant }: { section: string; variant: Variant }) {
+// Content only: the (admin) layout already renders the sidebar and top bar.
+export default function DashboardPageLoading({ variant }: { variant: Variant }) {
   return (
-    <DashboardShell loading section={section}>
+    <>
       <span role="status" className="sr-only">Loading page…</span>
       <div className="dashboard-content rooms-content page-skeleton" aria-busy="true">
         <PageShape variant={variant} />
       </div>
-    </DashboardShell>
+    </>
   );
 }

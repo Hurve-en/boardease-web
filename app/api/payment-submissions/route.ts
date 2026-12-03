@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, or } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -7,9 +7,15 @@ import { notifyTenant } from "@/lib/notifications";
 import { sendPushForNotice } from "@/lib/push";
 import { authorize } from "@/lib/api-auth";
 import { CreatePaymentSubmissionSchema } from "@/lib/definitions";
-import {createSupabaseAdminClient} from "@/lib/supabase/admin";
+import { getPaymentSubmissions } from "@/lib/payment";
 import { db } from "@/db";
 import { bills, paymentSubmissions, tenants, notifications, userRoles } from "@/db/schema";
+
+// No default limit: the mobile admin app expects every submission.
+const SubmissionPageSchema = z.object({
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+    before: z.coerce.date().optional(),
+});
 
 const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
@@ -32,8 +38,8 @@ export function OPTIONS() {
 }
 
 export async function POST(request: Request){
-    const auth = await authorize(request, ["tenant"]);
-    if (auth.response) return withCors(auth.response);
+    const auth = await authorize(request, ["tenant"], { headers: corsHeaders });
+    if (auth.response) return auth.response;
 
     const body = await request.json().catch(() => null);
     const parsed = CreatePaymentSubmissionSchema.safeParse(body);
@@ -149,57 +155,33 @@ export async function POST(request: Request){
 }
 
 export async function GET(request: Request) {
-    const auth = await authorize(request, ["admin"]);
-    if (auth.response) return withCors(auth.response);
+    const auth = await authorize(request, ["admin"], { headers: corsHeaders });
+    if (auth.response) return auth.response;
 
-    const billId = new URL(request.url).searchParams.get("billId");
-    // An empty or missing billId still lists every submission, as before.
+    const params = new URL(request.url).searchParams;
+    const billId = params.get("billId");
     if (billId && !z.uuid().safeParse(billId).success) {
         return withCors(NextResponse.json(
             { error: "Invalid bill id." },
             { status: 400 },
         ));
     }
+    // Without a billId the list is paged: newest first, `limit` rows (default 50,
+    // max 100) submitted before the optional `before` timestamp.
+    const page = SubmissionPageSchema.safeParse({
+        limit: params.get("limit") || undefined,
+        before: params.get("before") || undefined,
+    });
+    if (!billId && !page.success) {
+        return withCors(NextResponse.json(
+            { error: "Use limit=1-100 and before=<ISO timestamp>." },
+            { status: 400 },
+        ));
+    }
 
     try {
-        const supabaseAdmin = createSupabaseAdminClient();
-
-        const rows = await db
-            .select({
-                submissionId: paymentSubmissions.submissionId,
-                billId: paymentSubmissions.billId,
-                submittedBy: paymentSubmissions.submittedBy,
-                amount: paymentSubmissions.amount,
-                referenceNumber: paymentSubmissions.referenceNumber,
-                receiptPath: paymentSubmissions.receiptPath,
-                status: paymentSubmissions.status,
-                reviewedBy: paymentSubmissions.reviewedBy,
-                reviewNote: paymentSubmissions.reviewNote,
-                submittedAt: paymentSubmissions.submittedAt,
-                reviewedAt: paymentSubmissions.reviewedAt,
-                paymentDate: paymentSubmissions.paymentDate,
-                tenantFirstName: tenants.firstName,
-                tenantLastName: tenants.lastName,
-                billingMonth: bills.billingMonth,
-                outstandingBalance: bills.outstandingBalance,
-            })
-            .from(paymentSubmissions)
-            .leftJoin(bills, eq(paymentSubmissions.billId, bills.billId))
-            .leftJoin(tenants, eq(paymentSubmissions.submittedBy, tenants.tenantId))
-            .where(billId ? eq(paymentSubmissions.billId, billId) : undefined)
-            .orderBy(desc(paymentSubmissions.submittedAt));
-
-        const submissions = await Promise.all(
-            rows.map(async (row) => {
-                const { data } = await supabaseAdmin.storage
-                    .from("payment_reference")
-                    .createSignedUrl(row.receiptPath, 60 * 60);
-
-                return {
-                    ...row,
-                    receiptUrl: data?.signedUrl ?? null,
-                };
-            }),
+        const submissions = await getPaymentSubmissions(
+            billId ? { billId } : { limit: page.data?.limit, before: page.data?.before },
         );
 
         return withCors(NextResponse.json(submissions, { status: 200 }));
@@ -228,8 +210,8 @@ const ReviewSubmissionSchema = z.object({
 });
 
 export async function PATCH(request: Request) {
-    const auth = await authorize(request, ["admin"]);
-    if (auth.response) return withCors(auth.response);
+    const auth = await authorize(request, ["admin"], { headers: corsHeaders });
+    if (auth.response) return auth.response;
 
     const body = await request.json().catch(() => null);
     const parsed = ReviewSubmissionSchema.safeParse(body);

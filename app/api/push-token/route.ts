@@ -21,8 +21,8 @@ const body = z.object({
 });
 
 export async function POST(request: Request) {
-  const auth = await authorize(request, ["admin", "tenant"]);
-  if (!auth.user) return Response.json({ error: "Access denied" }, { status: auth.response.status, headers });
+  const auth = await authorize(request, ["admin", "tenant"], { headers });
+  if (auth.response) return auth.response;
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Invalid token" }, { status: 400, headers });
 
@@ -63,8 +63,8 @@ export async function POST(request: Request) {
 
 // call on logout so the next person on the device doesn't get this user's alerts
 export async function DELETE(request: Request) {
-  const auth = await authorize(request, ["admin", "tenant"]);
-  if (!auth.user) return Response.json({ error: "Access denied" }, { status: auth.response.status, headers });
+  const auth = await authorize(request, ["admin", "tenant"], { headers });
+  if (auth.response) return auth.response;
   const parsed = body.pick({ token: true }).safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Invalid token" }, { status: 400, headers });
 

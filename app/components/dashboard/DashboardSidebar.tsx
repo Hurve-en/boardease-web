@@ -55,6 +55,12 @@ function isActive(pathname: string, item: NavItem) {
   return item.matches?.some((prefix) => pathname.startsWith(prefix)) ?? false;
 }
 
+// Accessible name for the main region, from the nav item the path belongs to.
+export function sectionLabel(pathname: string) {
+  const item = groups.flatMap((group) => group.items).find((entry) => isActive(pathname, entry));
+  return item?.label ?? "Owner workspace";
+}
+
 export default function DashboardSidebar({ initialCollapsed = false }: { initialCollapsed?: boolean }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(initialCollapsed);

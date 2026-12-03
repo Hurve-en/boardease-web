@@ -2,7 +2,7 @@ import { notifyTenant } from "./notifications";
 import { sendPushForNotice } from "./push";
 import "server-only";
 
-import { and, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, lt, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
     bills,
@@ -133,46 +133,56 @@ export async function recordPayment(input: NewPayment){
     return {payment, bill: updatedBill};
 }
 
-export type PaymentReceipt = {
-    id: string;
-    status: string;
-    receiptUrl: string | null;
-};
-
-export async function getReceiptsForBill(billId: string): Promise<PaymentReceipt[]> {
+// Payment proofs with receipt URLs signed in one storage call (valid for 1 hour).
+// One bill's proofs come back in full; the all-bills list is paged by submittedAt.
+export async function getPaymentSubmissions(
+    filter: { billId: string } | { limit?: number; before?: Date },
+){
     // Create this only when signing is requested so payment recording does not
     // depend on storage credentials during module initialization.
     const supabase = createSupabaseAdminClient();
-    const rows = await db
+    const where = "billId" in filter
+        ? eq(paymentSubmissions.billId, filter.billId)
+        : filter.before ? lt(paymentSubmissions.submittedAt, filter.before) : undefined;
+    const query = db
         .select({
-            id: paymentSubmissions.submissionId,
-            status: paymentSubmissions.status,
+            submissionId: paymentSubmissions.submissionId,
+            billId: paymentSubmissions.billId,
+            submittedBy: paymentSubmissions.submittedBy,
+            amount: paymentSubmissions.amount,
+            referenceNumber: paymentSubmissions.referenceNumber,
             receiptPath: paymentSubmissions.receiptPath,
+            status: paymentSubmissions.status,
+            reviewedBy: paymentSubmissions.reviewedBy,
+            reviewNote: paymentSubmissions.reviewNote,
+            submittedAt: paymentSubmissions.submittedAt,
+            reviewedAt: paymentSubmissions.reviewedAt,
+            paymentDate: paymentSubmissions.paymentDate,
+            tenantFirstName: tenants.firstName,
+            tenantLastName: tenants.lastName,
+            billingMonth: bills.billingMonth,
+            outstandingBalance: bills.outstandingBalance,
         })
         .from(paymentSubmissions)
-        .where(
-            and(
-                eq(paymentSubmissions.billId, billId),
-                isNotNull(paymentSubmissions.receiptPath),
-            ),
-        );
+        .leftJoin(bills, eq(paymentSubmissions.billId, bills.billId))
+        .leftJoin(tenants, eq(paymentSubmissions.submittedBy, tenants.tenantId))
+        .where(where)
+        .orderBy(desc(paymentSubmissions.submittedAt));
+    const rows = "limit" in filter && filter.limit ? await query.limit(filter.limit) : await query;
+    if (rows.length === 0) return [];
 
-    return Promise.all(
-        rows.map(async (row) => {
-            const { data } = await supabase.storage
-                .from("payment_reference")
-                .createSignedUrl(row.receiptPath!, 3600); // valid for 1 hour
-
-            return {
-                id: row.id,
-                status: row.status,
-                receiptUrl: data?.signedUrl ?? null,
-            };
-        }),
+    const { data } = await supabase.storage
+        .from("payment_reference")
+        .createSignedUrls(rows.map((row) => row.receiptPath), 60 * 60);
+    const signed = new Map(
+        (data ?? []).map((entry) => [entry.path, entry.error ? null : entry.signedUrl]),
     );
+
+    return rows.map((row) => ({
+        ...row,
+        receiptUrl: signed.get(row.receiptPath) ?? null,
+    }));
 }
-
-
 
 export type ReceivedPayment = {
     paymentId: string;

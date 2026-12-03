@@ -1,9 +1,11 @@
 import "server-only";
+import { cache } from "react";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { profiles } from "@/db/schema";
 
-export async function getAdminAccount(userId: string){
+// Cached per request: the admin layout and the page both read it.
+export const getAdminAccount = cache(async (userId: string) => {
     const [profile] = await db
         .select({
             name: profiles.name,
@@ -14,6 +16,19 @@ export async function getAdminAccount(userId: string){
     .limit(1);
 
     return profile ?? null;
+});
+
+export function displayNameFromEmail(email: string) {
+  const local = email.split("@")[0] ?? "";
+  const words = local.split(/[._-]+/).filter(Boolean);
+  if (words.length === 0) return "Owner";
+  return words.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+}
+
+// Profile name when set, otherwise a name derived from the email address.
+export async function getAdminDisplayName(admin: { userId: string; email: string }) {
+  const profile = await getAdminAccount(admin.userId);
+  return profile?.name.trim() || displayNameFromEmail(admin.email);
 }
 
 export async function updateAdminName(userId: string, name: string){

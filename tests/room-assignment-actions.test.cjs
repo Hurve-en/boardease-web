@@ -15,8 +15,8 @@ Module._load = function (id, parent, isMain) {
 };
 let assignRoomAction, endRoomAssignment;
 try {
-  ({ assignRoomAction } = require('../app/tenants/actions'));
-  ({ endRoomAssignment } = require('../app/room_management/actions'));
+  ({ assignRoomAction } = require('../app/(admin)/tenants/actions'));
+  ({ endRoomAssignment } = require('../app/(admin)/room_management/actions'));
 } finally {
   Module._load = originalLoad;
 }

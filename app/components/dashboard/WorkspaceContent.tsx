@@ -2,8 +2,9 @@
 
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { sectionLabel } from "./DashboardSidebar";
 
-// Owner pages mount their own shell. Keep only the previous route for directional motion.
+// The shared layout keeps this mounted. Remember the previous route for directional motion.
 let lastPath = "";
 
 function pageOffset(previous: string, next: string) {
@@ -15,7 +16,7 @@ function pageOffset(previous: string, next: string) {
   return "translateY(6px)";
 }
 
-export default function WorkspaceContent({ label, children }: { label: string; children: ReactNode }) {
+export default function WorkspaceContent({ children }: { children: ReactNode }) {
   const path = usePathname();
   const main = useRef<HTMLElement>(null);
 
@@ -34,5 +35,5 @@ export default function WorkspaceContent({ label, children }: { label: string; c
     return () => animation.cancel();
   }, [path]);
 
-  return <main id="content" tabIndex={-1} ref={main} className="app-content" aria-label={label}>{children}</main>;
+  return <main id="content" tabIndex={-1} ref={main} className="app-content" aria-label={sectionLabel(path)}>{children}</main>;
 }
