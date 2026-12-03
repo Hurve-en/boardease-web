@@ -2,10 +2,8 @@
 
 import { deleteRoomAction } from "@/app/room_management/actions";
 import ConfirmSubmit from "@/app/components/ConfirmSubmit";
+import { buttonClass } from "@/app/components/ui/button-class";
 import { Trash2 } from "lucide-react";
-
-const button =
-  "inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition";
 
 export default function DeleteRoomForm({ roomId, roomName }: { roomId: string; roomName: string }) {
   return (
@@ -22,9 +20,9 @@ export default function DeleteRoomForm({ roomId, roomName }: { roomId: string; r
         prompt={<>Delete {roomName} permanently?</>}
         promptClassName="mb-2 text-xs leading-5 text-(--be-text-secondary)"
         actionsClassName="grid gap-2"
-        triggerClassName={`${button} border-(--be-border-subtle) bg-(--be-surface) text-(--be-danger-text) hover:border-(--be-border-strong) hover:bg-(--be-danger-surface)`}
-        confirmClassName={`${button} border-(--be-danger-text) bg-(--be-danger-text) text-(--be-text-inverse) hover:brightness-90`}
-        cancelClassName={`${button} border-(--be-border-subtle) bg-(--be-surface) text-(--be-text-secondary) hover:border-(--be-border-strong) hover:bg-(--be-surface-hover)`}
+        triggerClassName={buttonClass({ variant: "secondary", size: "lg", className: "w-full text-(--be-danger-text)" })}
+        confirmClassName={buttonClass({ size: "lg", className: "w-full bg-(--be-danger-text) hover:brightness-90" })}
+        cancelClassName={buttonClass({ variant: "secondary", size: "lg", className: "w-full" })}
       />
     </section>
   );

@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Badge from "@/app/components/ui/Badge";
+import Button from "@/app/components/ui/Button";
 import { assignRoomAction } from "@/app/tenants/actions";
 import TenantArchiveForm from "@/app/tenants/TenantArchiveForm";
 
@@ -231,11 +233,7 @@ export function TenantTable({
                         {tenant.roomNumber ? displayDate(tenant.startDate) : "Not assigned"}
                       </td>
                       <td data-label="Status">
-                        <span
-                          className={`tenant-status ${tenant.status === "archived" ? "is-archived" : tenant.roomNumber ? "is-active" : "is-unassigned"}`}
-                        >
-                          {tenant.status === "archived" ? "Archived" : tenant.roomNumber ? "Active" : "Unassigned"}
-                        </span>
+                        <TenantStatusBadge tenant={tenant} />
                       </td>
                     </tr>
                   );
@@ -266,9 +264,7 @@ export function TenantTable({
                   <h2 id="tenant-profile-title">Tenant profile</h2>
                   <p>{selectedTenant.name}</p>
                 </span>
-                <span className={`tenant-status ${selectedTenant.status === "archived" ? "is-archived" : selectedTenant.roomNumber ? "is-active" : "is-unassigned"}`}>
-                  {selectedTenant.status === "archived" ? "Archived" : selectedTenant.roomNumber ? "Active" : "Unassigned"}
-                </span>
+                <TenantStatusBadge tenant={selectedTenant} />
               </header>
 
               <div className="tenant-profile-details">
@@ -386,25 +382,22 @@ export function TenantTable({
           </p>
 
           <div className="assignment-form-actions">
-            <button
-              type="button"
-              className="assignment-submit"
+            <Button
               disabled={isSubmitting || Boolean(blockedReason)}
               aria-busy={isSubmitting}
               aria-describedby={blockedReason ? "assign-blocked" : undefined}
               onClick={() => void handleAssignRoom()}
             >
               {isSubmitting ? "Saving…" : "Save assignment"}
-            </button>
-            <button
-              type="button"
-              className="assignment-cancel"
+            </Button>
+            <Button
+              variant="secondary"
               onClick={() => {
                 resetAssignment();
               }}
             >
               Clear
-            </button>
+            </Button>
           </div>
           {blockedReason && !isSubmitting && (
             <p id="assign-blocked" className="assignment-blocked">
@@ -417,4 +410,9 @@ export function TenantTable({
       </div>
     </div>
   );
+}
+
+function TenantStatusBadge({ tenant }: { tenant: { status: string; roomNumber?: string | null } }) {
+  if (tenant.status === "archived") return <Badge tone="neutral">Archived</Badge>;
+  return tenant.roomNumber ? <Badge tone="success">Active</Badge> : <Badge tone="warning">Unassigned</Badge>;
 }

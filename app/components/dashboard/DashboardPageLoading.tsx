@@ -16,12 +16,9 @@ function StatCards({ count = 3 }: { count?: number }) {
   return (
     <div className={`page-skeleton-stats${count === 4 ? " is-four" : count === 2 ? " is-two" : ""}`} aria-hidden="true">
       {Array.from({ length: count }, (_, index) => (
-        <div className="page-skeleton-stat" key={index}>
-          <Block width="38px" height={38} />
-          <div className="page-skeleton-stat-copy">
-            <Block width="72%" height={11} />
-            <Block width="54%" height={19} />
-          </div>
+        <div className="stat-card" key={index}>
+          <Block className="page-skeleton-stat-label" />
+          <Block className="page-skeleton-stat-figure" />
         </div>
       ))}
     </div>
@@ -59,10 +56,10 @@ function FormPanel({ fields = 4 }: { fields?: number }) {
       {Array.from({ length: fields }, (_, index) => (
         <div className="page-skeleton-field" key={index}>
           <Block width={index === 0 ? "112px" : "84px"} height={12} />
-          <Block className="page-skeleton-input" height={44} />
+          <Block className="page-skeleton-input" height={40} />
         </div>
       ))}
-      <Block className="page-skeleton-button" width="150px" height={42} />
+      <Block className="page-skeleton-button" width="150px" height={40} />
     </section>
   );
 }
@@ -72,15 +69,17 @@ function PageShape({ variant }: { variant: Variant }) {
     return (
       <>
         <div className="page-skeleton-heading">
-          <div><Block width="250px" height={28} /><Block className="page-skeleton-heading-sub" width="190px" height={13} /></div>
-          <Block width="150px" height={40} />
+          <Block width="120px" height={20} />
+          <div className="page-skeleton-heading-actions"><Block width="130px" height={32} /><Block width="170px" height={32} /></div>
         </div>
         <StatCards count={4} />
-        <div className="page-skeleton-dashboard-grid">
-          <section className="page-skeleton-panel page-skeleton-chart"><Block width="145px" height={17} /><Block className="page-skeleton-chart-area" height={245} /></section>
-          <section className="page-skeleton-panel page-skeleton-chart"><Block width="145px" height={17} /><Block className="page-skeleton-chart-area" height={245} /></section>
+        <div className="page-skeleton-row-wide">
+          <section className="page-skeleton-panel page-skeleton-chart"><Block width="145px" height={15} /><Block className="page-skeleton-chart-area" height={245} /></section>
+          <section className="page-skeleton-panel page-skeleton-chart"><Block width="145px" height={15} /><Block className="page-skeleton-chart-area" height={245} /></section>
+        </div>
+        <div className="page-skeleton-row-wide-right">
+          <section className="page-skeleton-panel page-skeleton-chart"><Block width="110px" height={15} /><Block className="page-skeleton-chart-area" height={180} /></section>
           <TablePanel rows={4} columns={4} />
-          <section className="page-skeleton-panel page-skeleton-chart"><Block width="160px" height={17} /><Block className="page-skeleton-chart-area" height={180} /></section>
         </div>
       </>
     );
@@ -91,10 +90,10 @@ function PageShape({ variant }: { variant: Variant }) {
     return (
       <>
         <div className="page-skeleton-heading">
-          <div><Block width={title === "Monthly bills" ? "190px" : "150px"} height={28} />{variant === "history" && <Block className="page-skeleton-heading-sub" width="210px" height={13} />}</div>
+          <div><Block width={title === "Monthly bills" ? "190px" : "150px"} height={20} />{variant === "history" && <Block className="page-skeleton-heading-sub" width="210px" height={13} />}</div>
           <div className="page-skeleton-heading-actions">
-            {(variant === "bills" || variant === "payments" || variant === "history") && <Block width="135px" height={40} />}
-            {(variant === "rooms" || variant === "bills") && <Block width="150px" height={40} />}
+            {(variant === "bills" || variant === "payments" || variant === "history") && <Block width="135px" height={32} />}
+            {(variant === "rooms" || variant === "bills") && <Block width="150px" height={32} />}
           </div>
         </div>
         <StatCards count={variant === "history" ? 2 : 3} />
@@ -112,9 +111,9 @@ function PageShape({ variant }: { variant: Variant }) {
   if (variant === "profile") {
     return (
       <>
-        <div className="page-skeleton-heading"><Block width="175px" height={28} /></div>
+        <div className="page-skeleton-heading"><Block width="175px" height={20} /></div>
         <FormPanel fields={2} />
-        <section className="page-skeleton-panel page-skeleton-profile-panel"><Block width="180px" height={17} /><Block width="72%" height={13} /><Block width="140px" height={40} /></section>
+        <section className="page-skeleton-panel page-skeleton-profile-panel"><Block width="180px" height={17} /><Block width="72%" height={13} /><Block width="140px" height={32} /></section>
         <section className="page-skeleton-panel page-skeleton-profile-panel"><Block width="95px" height={17} /><Block width="75%" height={13} /><Block width="110px" height={40} /></section>
       </>
     );
@@ -124,8 +123,8 @@ function PageShape({ variant }: { variant: Variant }) {
     return (
       <>
         <div className="page-skeleton-heading">
-          <div><Block width="175px" height={28} /><Block className="page-skeleton-heading-sub" width="150px" height={13} /></div>
-          <Block width="140px" height={38} />
+          <div><Block width="175px" height={20} /><Block className="page-skeleton-heading-sub" width="150px" height={13} /></div>
+          <Block width="140px" height={32} />
         </div>
         <TablePanel rows={6} columns={4} />
       </>
@@ -135,7 +134,7 @@ function PageShape({ variant }: { variant: Variant }) {
   if (variant === "form") {
     return (
       <>
-        <div className="page-skeleton-heading"><Block width="210px" height={28} /></div>
+        <div className="page-skeleton-heading"><Block width="210px" height={20} /></div>
         <FormPanel fields={5} />
       </>
     );
@@ -145,15 +144,15 @@ function PageShape({ variant }: { variant: Variant }) {
     return (
       <>
         <div className="page-skeleton-heading">
-          <div><Block width="170px" height={28} /><Block className="page-skeleton-heading-sub" width="120px" height={13} /></div>
-          <Block width="125px" height={40} />
+          <div><Block width="170px" height={20} /><Block className="page-skeleton-heading-sub" width="120px" height={13} /></div>
+          <Block width="125px" height={32} />
         </div>
         <div className="page-skeleton-room-grid">
           <div className="page-skeleton-room-stack">
             {[0, 1].map((card) => <section className="page-skeleton-panel" key={card}><Block width="145px" height={18} /><Block width="76%" height={12} /><div className="page-skeleton-room-lines">{Array.from({ length: card === 0 ? 4 : 3 }, (_, index) => <Block key={index} width={index % 2 ? "62%" : "92%"} height={14} />)}</div></section>)}
           </div>
           <div className="page-skeleton-room-stack">
-            <section className="page-skeleton-panel page-skeleton-room-summary"><Block width="100px" height={17} /><Block width="78%" height={13} /><Block width="60%" height={25} /><Block width="82%" height={12} /><Block className="page-skeleton-button" width="100%" height={44} /></section>
+            <section className="page-skeleton-panel page-skeleton-room-summary"><Block width="100px" height={17} /><Block width="78%" height={13} /><Block width="60%" height={25} /><Block width="82%" height={12} /><Block className="page-skeleton-button" width="100%" height={40} /></section>
             <section className="page-skeleton-panel"><Block width="145px" height={15} /><Block width="92%" height={12} /></section>
           </div>
         </div>
@@ -165,8 +164,8 @@ function PageShape({ variant }: { variant: Variant }) {
     return (
       <>
         <div className="page-skeleton-heading">
-          <div><Block width="190px" height={31} /><Block className="page-skeleton-heading-sub" width="250px" height={13} /></div>
-          <div className="page-skeleton-heading-actions"><Block width="105px" height={42} /><Block width="175px" height={42} /></div>
+          <div><Block width="190px" height={20} /><Block className="page-skeleton-heading-sub" width="250px" height={13} /></div>
+          <div className="page-skeleton-heading-actions"><Block width="105px" height={32} /><Block width="175px" height={32} /></div>
         </div>
         <div className="page-skeleton-bill-detail-grid">
           <div><section className="page-skeleton-panel page-skeleton-bill-card"><Block width="145px" height={21} />{Array.from({ length: 6 }, (_, index) => <Block key={index} width={index === 5 ? "100%" : "82%"} height={15} />)}</section><TablePanel rows={4} columns={3} /></div>
@@ -180,8 +179,8 @@ function PageShape({ variant }: { variant: Variant }) {
     return (
       <>
         <div className="page-skeleton-heading">
-          <div><Block width="190px" height={31} /><Block className="page-skeleton-heading-sub" width="250px" height={13} /></div>
-          <Block width="145px" height={42} />
+          <div><Block width="190px" height={20} /><Block className="page-skeleton-heading-sub" width="250px" height={13} /></div>
+          <Block width="145px" height={32} />
         </div>
         <div className="page-skeleton-detail-grid">
           <div><section className="page-skeleton-panel page-skeleton-bill-card"><Block width="145px" height={21} />{Array.from({ length: 5 }, (_, index) => <Block key={index} width={index === 4 ? "100%" : "82%"} height={15} />)}</section><section className="page-skeleton-panel page-skeleton-receipt-card"><Block width="145px" height={18} /><Block className="page-skeleton-receipt-image" /><div>{Array.from({ length: 4 }, (_, index) => <Block key={index} width="76%" height={13} />)}</div></section></div>

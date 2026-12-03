@@ -1,5 +1,9 @@
 import Link from "next/link";
+import { DoorOpen, Info, User } from "lucide-react";
 import ConfirmSubmit from "@/app/components/ConfirmSubmit";
+import Badge from "@/app/components/ui/Badge";
+import { buttonClass } from "@/app/components/ui/button-class";
+import PageFrame from "@/app/components/ui/PageFrame";
 import styles from "./RoomDetails.module.css";
 import { endRoomAssignment } from "./actions";
 
@@ -28,13 +32,6 @@ const php = (n: number) =>
 const day = (d: string) =>
   new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 
-const PersonIcon = () => (
-  <svg className={styles.icon} viewBox="0 0 24 24" style={{ width: 18, height: 18 }} aria-hidden>
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
-  </svg>
-);
-
 export default function RoomDetails({
   room,
   property,
@@ -44,20 +41,18 @@ export default function RoomDetails({
   currentBill,
 }: RoomDetailsProps) {
   const occupied = !!(tenant && assignment);
-  const chipClass = `${styles.chip} ${occupied ? "" : styles.chipAvailable}`;
-  const statusLabel = occupied ? "Occupied" : "Available";
+  const statusBadge = <Badge tone={occupied ? "neutral" : "success"}>{occupied ? "Occupied" : "Available"}</Badge>;
   const maxOccupancy = room.max_occupancy ?? 1;
   const assignHref = `/tenants?room=${room.id}`;
 
   return (
-    <div className={styles.root}>
-      <div className={styles.main}>
+    <PageFrame className={styles.root}>
         <div className={styles.head}>
           <div>
             <h1>{room.identifier}</h1>
             <div className={styles.sub}>{property.name}</div>
           </div>
-          <Link className={styles.btn} href={`/rooms/${room.id}/edit`}>
+          <Link className={buttonClass({ variant: "secondary" })} href={`/rooms/${room.id}/edit`}>
             Edit room
           </Link>
         </div>
@@ -69,12 +64,12 @@ export default function RoomDetails({
               <p className={styles.desc}>The tenant currently assigned to this room.</p>
 
               <div className={styles.tenant}>
-                <div className={styles.avatar}><PersonIcon /></div>
+                <div className={styles.avatar}><User size={18} strokeWidth={1.5} aria-hidden="true" /></div>
                 <div>
                   <div className={styles.name}>{occupied ? tenant!.full_name : "No tenant assigned"}</div>
                   <div className={styles.role}>{occupied ? "Current tenant" : "This room is open for a new tenant."}</div>
                 </div>
-                <span className={chipClass}>{statusLabel}</span>
+                <span className={styles.tenantStatus}>{statusBadge}</span>
               </div>
 
               <dl className={styles.rows}>
@@ -103,9 +98,9 @@ export default function RoomDetails({
                     prompt={<>End {tenant!.full_name}&rsquo;s assignment?</>}
                     promptClassName={styles.endPrompt}
                     actionsClassName={styles.endActions}
-                    triggerClassName={styles.endAssignment}
-                    confirmClassName={`${styles.endAssignment} ${styles.endConfirm}`}
-                    cancelClassName={styles.endCancel}
+                    triggerClassName={buttonClass({ variant: "danger" })}
+                    confirmClassName={buttonClass({ className: "bg-(--be-danger-text) hover:brightness-90" })}
+                    cancelClassName={buttonClass({ variant: "secondary" })}
                   >
                     <input type="hidden" name="roomId" value={room.id} />
                   </ConfirmSubmit>
@@ -144,12 +139,9 @@ export default function RoomDetails({
             <div className={`${styles.card} ${styles.summary}`}>
               <div className={styles.summaryTop}>
                 <h3>{room.identifier}</h3>
-                <svg className={`${styles.icon} ${styles.door}`} viewBox="0 0 24 24" aria-hidden>
-                  <path d="M4 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17M2 21h20M18 21V9h-3" />
-                  <circle cx="11" cy="12.5" r=".6" fill="currentColor" />
-                </svg>
+                <DoorOpen className={styles.door} size={16} strokeWidth={1.5} aria-hidden="true" />
               </div>
-              <span className={chipClass}>{statusLabel}</span>
+              {statusBadge}
               <div className={styles.who}>{occupied ? tenant!.full_name : "No tenant assigned"}</div>
               {occupied && <div className={styles.since}>Since {day(assignment!.start_date)}</div>}
               <div className={styles.lbl}>Occupancy</div>
@@ -157,16 +149,13 @@ export default function RoomDetails({
               <hr />
               <div className={styles.lbl}>Monthly rent</div>
               <div className={styles.rent}>{php(room.monthly_rent)}</div>
-              <Link className={`${styles.btn} ${styles.btnLg} ${styles.manageLink}`} href={assignHref}>
+              <Link className={buttonClass({ variant: "secondary", size: "lg", className: "mt-4 w-full" })} href={assignHref}>
                 Manage assignment
               </Link>
             </div>
 
             <div className={styles.note} role="note">
-              <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden>
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 11v5M12 8h.01" />
-              </svg>
+              <Info className={styles.noteIcon} size={16} strokeWidth={1.5} aria-hidden="true" />
               <div>
                 <strong>Status follows assignment</strong>
                 <p>Occupancy isn’t edited on the room. Assign a tenant to mark it occupied; end the assignment to make it available.</p>
@@ -174,8 +163,6 @@ export default function RoomDetails({
             </div>
           </aside>
         </div>
-      </div>
-
-    </div>
+    </PageFrame>
   );
 }

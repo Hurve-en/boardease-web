@@ -1,16 +1,24 @@
-export default function HouseField({houses, value, className}: {
+import Input from "@/app/components/ui/Field";
+
+export default function HouseField({houses, value}: {
   houses: {name: string}[];
   value?: string | null;
-  className: string;
 }) {
   return (
-    <label className="mt-5 block text-[13px] font-semibold">
-      Boarding-house name
-      <input name="boardingHouseName" list="boarding-houses" defaultValue={value ?? ""}
-        required maxLength={120} className={className} />
+    <>
+      <Input
+        id="boardingHouseName"
+        label="Boarding-house name"
+        className="mt-5"
+        name="boardingHouseName"
+        list="boarding-houses"
+        defaultValue={value ?? ""}
+        required
+        maxLength={120}
+      />
       <datalist id="boarding-houses">
         {houses.map(({name}) => <option key={name} value={name} />)}
       </datalist>
-    </label>
+    </>
   );
 }

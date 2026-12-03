@@ -1,6 +1,10 @@
 "use client";
 
 import HouseField from "./HouseField";
+import Badge from "@/app/components/ui/Badge";
+import Button from "@/app/components/ui/Button";
+import Input from "@/app/components/ui/Field";
+import PageFrame from "@/app/components/ui/PageFrame";
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -19,13 +23,6 @@ type FormValues = {
   monthlyRent: string;
   maxOccupancy: string;
 };
-
-const inputBase =
-  "mt-2 h-[42px] w-full rounded-lg bg-white px-3.5 text-sm text-(--be-text-primary) transition";
-const inputOk =
-  "border border-(--be-border-input) focus:border-(--be-action-primary)";
-const inputBad =
-  "border border-(--be-danger-text) ring-1 ring-(--be-danger-text) focus:ring-2 focus:ring-(--be-danger-text)";
 
 export default function RoomsClient({houses}: {houses: {name: string}[]}) {
   const router = useRouter();
@@ -104,7 +101,7 @@ export default function RoomsClient({houses}: {houses: {name: string}[]}) {
   }
 
   return (
-    <div className="w-full flex-1 px-8 pb-12 pt-8">
+    <PageFrame>
         <h1>
           Add room
         </h1>
@@ -161,39 +158,26 @@ export default function RoomsClient({houses}: {houses: {name: string}[]}) {
               </div>
             )}
 
-            <HouseField houses={houses} className={`${inputBase} ${inputOk}`} />
+            <HouseField houses={houses} />
 
-            {/* Room identifier */}
-            <label
-              htmlFor="identifier"
-              className="mt-6 block text-[13px] font-semibold text-(--be-text-primary)"
-            >
-              Room identifier *
-            </label>
-            <input
+            <Input
               id="identifier"
+              label="Room identifier"
+              error={errors.identifier}
+              requiredMark
+              required
+              className="mt-5"
               type="text"
               value={form.roomNumber}
               onChange={(e) => setForm({ ...form, roomNumber: e.target.value })}
-              aria-invalid={Boolean(errors.identifier)}
-              aria-describedby={errors.identifier ? "identifier-error" : undefined}
-              className={`${inputBase} ${errors.identifier ? inputBad : inputOk}`}
             />
-            {errors.identifier && (
-              <p id="identifier-error" className="mt-2 text-xs text-(--be-danger-text)">
-                {errors.identifier}
-              </p>
-            )}
-
-            {/* Monthly rent */}
-            <label
-              htmlFor="rent"
-              className="mt-5 block text-[13px] font-semibold text-(--be-text-primary)"
-            >
-              Monthly rent (PHP) *
-            </label>
-            <input
+            <Input
               id="rent"
+              label="Monthly rent (PHP)"
+              error={errors.rent}
+              requiredMark
+              required
+              className="mt-5"
               type="text"
               inputMode="decimal"
               value={form.monthlyRent}
@@ -204,57 +188,30 @@ export default function RoomsClient({houses}: {houses: {name: string}[]}) {
                   setForm((f) => ({ ...f, monthlyRent: n.toFixed(2) }));
                 }
               }}
-              aria-invalid={Boolean(errors.rent)}
-              aria-describedby={errors.rent ? "rent-error" : undefined}
-              className={`${inputBase} ${errors.rent ? inputBad : inputOk}`}
             />
-            {errors.rent && (
-              <p id="rent-error" className="mt-2 text-xs text-(--be-danger-text)">
-                {errors.rent}
-              </p>
-            )}
-
-            {/* Max occupancy */}
-            <label
-              htmlFor="capacity"
-              className="mt-5 block text-[13px] font-semibold text-(--be-text-primary)"
-            >
-              Max occupancy *
-            </label>
-            <input
+            <Input
               id="capacity"
+              label="Max occupancy"
+              error={errors.capacity}
+              requiredMark
+              required
+              className="mt-5"
               type="number"
               inputMode="numeric"
               min={1}
               step={1}
               value={form.maxOccupancy}
               onChange={(e) => setForm({ ...form, maxOccupancy: e.target.value })}
-              aria-invalid={Boolean(errors.capacity)}
-              aria-describedby={errors.capacity ? "capacity-error" : undefined}
-              className={`${inputBase} ${errors.capacity ? inputBad : inputOk}`}
             />
-            {errors.capacity && (
-              <p id="capacity-error" className="mt-2 text-xs text-(--be-danger-text)">
-                {errors.capacity}
-              </p>
-            )}
 
             {/* Actions */}
             <div className="mt-6 flex items-center justify-end gap-3 border-t border-(--be-border-subtle) pt-5">
-              <button
-                type="button"
-                onClick={() => router.push(ROOMS_PATH)}
-                className="h-[38px] rounded-lg px-5 text-[13px] font-semibold text-(--be-text-secondary) transition hover:bg-(--be-surface-subtle)"
-              >
+              <Button variant="ghost" size="lg" onClick={() => router.push(ROOMS_PATH)}>
                 Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="h-[38px] rounded-lg bg-(--be-action-primary) px-6 text-[13px] font-semibold text-white transition hover:bg-(--be-action-primary-hover) focus:outline-none focus-visible:ring-2 focus-visible:ring-(--be-action-primary) focus-visible:ring-offset-2 disabled:opacity-70"
-              >
+              </Button>
+              <Button type="submit" size="lg" disabled={saving}>
                 {saving ? "Saving…" : "Save room"}
-              </button>
+              </Button>
             </div>
           </form>
 
@@ -264,9 +221,7 @@ export default function RoomsClient({houses}: {houses: {name: string}[]}) {
               <h2 className="text-base font-semibold text-(--be-text-primary)">
                 Occupancy after saving
               </h2>
-              <span className="mt-4 inline-block rounded-full bg-(--be-success-surface) px-3 py-1 text-[12.5px] font-semibold text-(--be-success-text)">
-                Available
-              </span>
+              <Badge tone="success" className="mt-4">Available</Badge>
               <p className="mt-5 text-[13px] leading-relaxed text-(--be-text-muted)">
                 New rooms have no tenant assignment and start as Available.
                 Occupancy updates from tenant assignments, not a room setting.
@@ -310,6 +265,6 @@ export default function RoomsClient({houses}: {houses: {name: string}[]}) {
           A room is added only after a successful save. Cancel returns to Rooms
           without creating a room.
         </p>
-    </div>
+    </PageFrame>
   );
 }

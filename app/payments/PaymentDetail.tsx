@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { billNumber } from "@/lib/bill-math";
+import Button from "@/app/components/ui/Button";
+import { buttonClass } from "@/app/components/ui/button-class";
+import Input from "@/app/components/ui/Field";
 import {
     PAYMENTS_PATH,
     manilaToday,
@@ -251,10 +255,10 @@ export default function PaymentDetail({
             <div className="dashboard-content page-skeleton" aria-busy="true">
                 <div className="page-skeleton-heading">
                     <div>
-                        <span className="tenant-skeleton-block" style={{ display: "block", width: 210, height: 30 }} />
+                        <span className="tenant-skeleton-block" style={{ display: "block", width: 210, height: 20 }} />
                         <span className="tenant-skeleton-block" style={{ display: "block", width: 270, height: 13, marginTop: 9 }} />
                     </div>
-                    <span className="tenant-skeleton-block" style={{ display: "block", width: 140, height: 42 }} />
+                    <span className="tenant-skeleton-block" style={{ display: "block", width: 140, height: 32 }} />
                 </div>
                 <div className="page-skeleton-detail-grid">
                     <div>
@@ -271,8 +275,8 @@ export default function PaymentDetail({
                     <div className="page-skeleton-payment-side">
                         <section className="page-skeleton-panel">
                             <span className="tenant-skeleton-block" style={{ display: "block", width: 135, height: 19 }} />
-                            {Array.from({ length: 3 }, (_, index) => <span key={index} className="tenant-skeleton-block" style={{ display: "block", width: "100%", height: 43, marginTop: 18 }} />)}
-                            <span className="tenant-skeleton-block" style={{ display: "block", width: "100%", height: 43, marginTop: 23 }} />
+                            {Array.from({ length: 3 }, (_, index) => <span key={index} className="tenant-skeleton-block" style={{ display: "block", width: "100%", height: 40, marginTop: 18 }} />)}
+                            <span className="tenant-skeleton-block" style={{ display: "block", width: "100%", height: 40, marginTop: 23 }} />
                         </section>
                     </div>
                 </div>
@@ -291,7 +295,7 @@ export default function PaymentDetail({
                     </p>
                     <Link
                         href={backHref}
-                        className="rounded-lg border border-(--be-border-strong) bg-white px-4 py-3 text-sm font-semibold text-(--be-action-primary) hover:bg-(--be-surface-subtle)"
+                        className={buttonClass({ variant: "secondary" })}
                     >
                         Back to payments
                     </Link>
@@ -317,19 +321,19 @@ export default function PaymentDetail({
                 </div>
                 <Link
                     href={backHref}
-                    className="rounded-lg border border-(--be-border-strong) bg-white px-4 py-3 text-sm font-semibold text-(--be-action-primary) hover:bg-(--be-surface-subtle)"
+                    className={buttonClass({ variant: "secondary" })}
                 >
                     Back to payments
                 </Link>
             </div>
 
             {error && (
-                <p id="payment-error" role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                <p id="payment-error" role="alert" className="mb-4 rounded-lg bg-(--be-danger-surface) px-4 py-3 text-sm text-(--be-danger-text)">
                     {error}
                 </p>
             )}
             {success && (
-                <p role="status" className="payment-confirmation mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+                <p role="status" className="payment-confirmation mb-4 rounded-lg bg-(--be-success-surface) px-4 py-3 text-sm text-(--be-success-text)">
                     {success}
                 </p>
             )}
@@ -414,7 +418,7 @@ export default function PaymentDetail({
                                                     alt="Payment receipt"
                                                     className="h-full w-full object-contain"
                                                 />
-                                                <span className="absolute inset-x-0 bottom-0 bg-black/55 py-2 text-center text-[12.5px] font-semibold text-white opacity-0 transition group-hover:opacity-100">
+                                                <span className="absolute inset-x-0 bottom-0 bg-(--be-tooltip)/80 py-2 text-center text-[12.5px] font-semibold text-white opacity-0 transition group-hover:opacity-100">
                                                     Click to enlarge
                                                 </span>
                                             </button>
@@ -458,45 +462,37 @@ export default function PaymentDetail({
                     </div>
 
                     <form className="grid gap-4" onSubmit={handleSubmit}>
-                        <label className="block text-[13px] font-semibold text-(--be-text-primary)">
-                            Amount received
-                            <input
-                                id="payment-amount"
-                                className="mt-2 block h-11 w-full rounded-lg border border-(--be-border-input) bg-white px-3 text-sm font-medium text-(--be-text-primary) focus:border-(--be-action-primary) disabled:bg-(--be-surface-subtle)"
-                                aria-invalid={errorField === "amount"}
-                                aria-describedby={errorField === "amount" ? "payment-amount-hint payment-error" : "payment-amount-hint"}
-                                type="number"
-                                min="0.01"
-                                step="0.01"
-                                max={bill.outstandingBalance}
-                                value={amount}
-                                onChange={(event) => setAmount(event.target.value)}
-                                placeholder="₱ 0.00"
-                                disabled={fullyPaid}
-                                required
-                            />
-                            <span id="payment-amount-hint" className="mt-2 block text-xs font-normal text-(--be-text-muted)">
-                                {fullyPaid
-                                    ? "This bill is fully paid."
-                                    : `Maximum: ${money(bill.outstandingBalance)} outstanding`}
-                            </span>
-                        </label>
+                        <Input
+                            id="payment-amount"
+                            label="Amount received"
+                            hint={fullyPaid
+                                ? "This bill is fully paid."
+                                : `Maximum: ${money(bill.outstandingBalance)} outstanding`}
+                            aria-invalid={errorField === "amount"}
+                            aria-describedby={errorField === "amount" ? "payment-error" : undefined}
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                            max={bill.outstandingBalance}
+                            value={amount}
+                            onChange={(event) => setAmount(event.target.value)}
+                            placeholder="₱ 0.00"
+                            disabled={fullyPaid}
+                            required
+                        />
 
-                        <label className="block text-[13px] font-semibold text-(--be-text-primary)">
-                            Payment date
-                            <input
-                                id="payment-date"
-                                className="mt-2 block h-11 w-full rounded-lg border border-(--be-border-input) bg-white px-3 text-sm font-medium text-(--be-text-primary) focus:border-(--be-action-primary) disabled:bg-(--be-surface-subtle)"
-                                aria-invalid={errorField === "date"}
-                                aria-describedby={errorField === "date" ? "payment-error" : undefined}
-                                type="date"
-                                value={paymentDate}
-                                max={manilaToday()}
-                                onChange={(event) => setPaymentDate(event.target.value)}
-                                disabled={fullyPaid}
-                                required
-                            />
-                        </label>
+                        <Input
+                            id="payment-date"
+                            label="Payment date"
+                            aria-invalid={errorField === "date"}
+                            aria-describedby={errorField === "date" ? "payment-error" : undefined}
+                            type="date"
+                            value={paymentDate}
+                            max={manilaToday()}
+                            onChange={(event) => setPaymentDate(event.target.value)}
+                            disabled={fullyPaid}
+                            required
+                        />
 
                         <div className="border-t border-(--be-border-subtle) pt-4">
                             <div className="flex justify-between gap-3 text-sm text-(--be-text-muted)">
@@ -505,17 +501,11 @@ export default function PaymentDetail({
                             </div>
                         </div>
 
-                        <button
-                            className="h-11 rounded-lg bg-(--be-action-primary) px-4 text-sm font-semibold text-white transition hover:bg-(--be-action-primary-hover) disabled:cursor-not-allowed disabled:opacity-60"
-                            type="submit"
-                            disabled={saving || loading || fullyPaid}
-                        >
-                            {saving ? "Recording…" : "✓  Save payment record"}
-                        </button>
-                        <Link
-                            href={backHref}
-                            className="flex h-11 items-center justify-center rounded-lg border border-(--be-border-strong) bg-white px-4 text-sm font-semibold text-(--be-action-primary) hover:bg-(--be-surface-subtle)"
-                        >
+                        <Button size="lg" type="submit" disabled={saving || loading || fullyPaid}>
+                            {!saving && <Check size={15} aria-hidden="true" />}
+                            {saving ? "Recording…" : "Save payment record"}
+                        </Button>
+                        <Link href={backHref} className={buttonClass({ variant: "secondary", size: "lg" })}>
                             Cancel
                         </Link>
                         <p className="mb-0 text-[12.5px] leading-relaxed text-(--be-text-muted)">
@@ -530,7 +520,7 @@ export default function PaymentDetail({
                 <dialog
                     ref={dialogRef}
                     aria-labelledby="receipt-dialog-title"
-                    className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-5xl overflow-hidden rounded-2xl border-0 bg-transparent p-0 backdrop:bg-black/70"
+                    className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-5xl overflow-hidden rounded-2xl border-0 bg-transparent p-0 backdrop:bg-(--be-tooltip)/70"
                     onClose={handlePreviewClosed}
                     onClick={(event) => {
                         // A click on the dialog element itself is a click on the backdrop.
@@ -548,7 +538,7 @@ export default function PaymentDetail({
                             <span aria-hidden="true">✕</span>
                         </button>
 
-                        <div className="flex min-h-0 flex-1 items-center justify-center bg-(--be-action-primary) p-3">
+                        <div className="flex min-h-0 flex-1 items-center justify-center bg-(--be-surface-muted) p-3">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={previewReceipt.receiptUrl}

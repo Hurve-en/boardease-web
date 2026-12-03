@@ -90,18 +90,18 @@ export default function NotificationBell({ account }: { account: string }) {
     if (event.key === "Escape") { setOpen(false); toggle.current?.focus(); }
   }}>
     <button type="button" className={styles.toggle} ref={toggle} aria-label={`Notifications, ${page?.unread ?? 0} unread`} aria-expanded={open} onClick={() => setOpen(!open)}>
-      <Bell size={19} aria-hidden="true" />{Boolean(page?.unread) && <span aria-hidden="true">{page?.unread}</span>}
+      <Bell size={14} aria-hidden="true" />{Boolean(page?.unread) && <span className={styles.count} aria-hidden="true">{page?.unread}</span>}
     </button>
     <p role="status" className="sr-only">{announcement}</p>
     {open && <section aria-label="Notifications" className={styles.panel}>
       <h2>Notifications</h2>
-      {error && <p role="alert">{error} <button onClick={() => { firstPage.clear(); retry(attempt + 1); }}>Retry</button></p>}
+      {error && <p role="alert">{error} <button type="button" className="text-button" onClick={() => { firstPage.clear(); retry(attempt + 1); }}>Retry</button></p>}
       {!page && !error && <p>Loading…</p>}
       {page?.items.length === 0 && <p>No notifications yet.</p>}
       {page?.items.map(item => <button className={styles.item} disabled={busy} key={item.id} onClick={() => select(item)}>
-        <strong>{!item.readAt && "● "}{item.title}</strong><span>{item.body}</span>
+        <strong>{!item.readAt && <><i className={styles.dot} aria-hidden="true" /><span className="sr-only">Unread: </span></>}{item.title}</strong><span className={styles.body}>{item.body}</span>
       </button>)}
-      {page?.next && <button disabled={busy} onClick={more}>Load older notifications</button>}
+      {page?.next && <button type="button" className="text-button" disabled={busy} onClick={more}>Load older notifications</button>}
     </section>}
   </div>;
 }

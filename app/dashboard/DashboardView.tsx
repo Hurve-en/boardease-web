@@ -7,7 +7,6 @@ import {
 	DoorOpen,
 	FilePlus2,
 	HandCoins,
-	Info,
 	Receipt,
 	Wallet,
 	type LucideIcon,
@@ -18,6 +17,9 @@ import PaymentBars from "./PaymentBars";
 import StatusGauge from "./StatusGauge";
 import { amount, peso, monthLabel, dayLabel } from "./chart-format";
 import MonthPicker from "@/app/components/MonthPicker";
+import Badge from "@/app/components/ui/Badge";
+import { buttonClass } from "@/app/components/ui/button-class";
+import StatCard from "@/app/components/ui/StatCard";
 import styles from "./dashboard.module.css";
 
 function Money({ value }: { value: string | number }) {
@@ -52,34 +54,6 @@ function CardTitle({ icon: Icon, children }: { icon: LucideIcon; children: React
 	);
 }
 
-function StatCard({
-	icon,
-	label,
-	hint,
-	children,
-}: {
-	icon: LucideIcon;
-	label: string;
-	hint: string;
-	children: React.ReactNode;
-}) {
-	return (
-		<article className={styles.card}>
-			<div className={styles.cardHeader}>
-				<CardTitle icon={icon}>{label}</CardTitle>
-				<span className={styles.hint} tabIndex={0} role="img" aria-label={hint}>
-					<Info size={14} aria-hidden="true" />
-					<span className={styles.hintTip} aria-hidden="true">
-						{hint}
-					</span>
-				</span>
-			</div>
-			<div className={styles.statFigure}>{children}</div>
-		</article>
-	);
-}
-
-
 type DashboardViewProps = {
 	data: DashboardData;
 	displayName: string;
@@ -108,7 +82,7 @@ export default function DashboardView({ data, displayName }: DashboardViewProps)
 					</div>
 					<div className={styles.headerActions}>
 						<MonthPicker month={billing.month.slice(0, 7)} />
-						<Link className={styles.primaryButton} href="/monthly-bills/new">
+						<Link className={buttonClass()} href="/monthly-bills/new">
 							<FilePlus2 size={14} aria-hidden="true" />
 							Create monthly bill
 						</Link>
@@ -116,45 +90,47 @@ export default function DashboardView({ data, displayName }: DashboardViewProps)
 				</header>
 
 				<section className={styles.statGrid} aria-label="Monthly overview">
-					<StatCard icon={Receipt} label="Total billed" hint="Sum of every bill issued for this month">
-						<span className={styles.figure}>
-							<Money value={billing.totalBilled} />
-						</span>
-						<span className={`${styles.pill} ${styles.pillNeutral}`}>
+					<StatCard
+						icon={Receipt}
+						label="Total billed"
+						hint="Sum of every bill issued for this month"
+						value={<Money value={billing.totalBilled} />}>
+						<Badge tone="neutral">
 							{billCount} {billCount === 1 ? "bill" : "bills"}
-						</span>
+						</Badge>
 					</StatCard>
 
-					<StatCard icon={Wallet} label="Collected" hint="Payments recorded against this month's bills">
-						<span className={styles.figure}>
-							<Money value={billing.totalCollected} />
-						</span>
+					<StatCard
+						icon={Wallet}
+						label="Collected"
+						hint="Payments recorded against this month's bills"
+						value={<Money value={billing.totalCollected} />}>
 						{hasBills && (
-							<span className={`${styles.pill} ${collectionRate >= 100 ? styles.pillSuccess : styles.pillNeutral}`}>
-								{collectionRate.toFixed(1)}%
-							</span>
+							<Badge tone={collectionRate >= 100 ? "success" : "neutral"}>{collectionRate.toFixed(1)}%</Badge>
 						)}
 					</StatCard>
 
-					<StatCard icon={Clock3} label="Outstanding" hint="What tenants still owe on this month's bills">
-						<span className={styles.figure}>
-							<Money value={billing.totalOutstanding} />
-						</span>
+					<StatCard
+						icon={Clock3}
+						label="Outstanding"
+						hint="What tenants still owe on this month's bills"
+						value={<Money value={billing.totalOutstanding} />}>
 						{hasBills && (
-							<span className={`${styles.pill} ${openBills ? styles.pillDanger : styles.pillSuccess}`}>
-								{openBills ? `${openBills} open` : "Settled"}
-							</span>
+							<Badge tone={openBills ? "danger" : "success"}>{openBills ? `${openBills} open` : "Settled"}</Badge>
 						)}
 					</StatCard>
 
-					<StatCard icon={DoorOpen} label="Room occupancy" hint="Rooms with an active tenant assignment">
-						<span className={styles.figure}>
-							{rooms.occupied}
-							<small> / {rooms.total} rooms</small>
-						</span>
-						{rooms.total > 0 && (
-							<span className={`${styles.pill} ${styles.pillNeutral}`}>{Math.round(occupancyRate)}%</span>
-						)}
+					<StatCard
+						icon={DoorOpen}
+						label="Room occupancy"
+						hint="Rooms with an active tenant assignment"
+						value={
+							<>
+								{rooms.occupied}
+								<small> / {rooms.total} rooms</small>
+							</>
+						}>
+						{rooms.total > 0 && <Badge tone="neutral">{Math.round(occupancyRate)}%</Badge>}
 					</StatCard>
 				</section>
 
@@ -170,9 +146,9 @@ export default function DashboardView({ data, displayName }: DashboardViewProps)
 									<Money value={billing.totalBilled} />
 								</p>
 								<p className={styles.figureMeta}>
-									<span className={`${styles.pill} ${collectionRate >= 100 ? styles.pillSuccess : styles.pillNeutral}`}>
+									<Badge tone={collectionRate >= 100 ? "success" : "neutral"}>
 										{collectionRate.toFixed(1)}% collected
-									</span>
+									</Badge>
 									{peso(billing.totalCollected)} received so far
 								</p>
 							</>
@@ -193,7 +169,7 @@ export default function DashboardView({ data, displayName }: DashboardViewProps)
 									<Money value={latestPayment.amount} />
 								</p>
 								<p className={styles.figureMeta}>
-									<span className={`${styles.pill} ${styles.pillSuccess}`}>Latest</span>
+									<Badge tone="success">Latest</Badge>
 									from {latestPayment.tenantName} on {dayLabel(latestPayment.paymentDate)}
 								</p>
 							</>

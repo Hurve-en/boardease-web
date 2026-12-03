@@ -17,7 +17,7 @@ export default function ZoomToggle({ initialZoomed }: { initialZoomed: boolean }
   return (
     <button
       type="button"
-      className="app-signout app-zoom-toggle"
+      className="app-zoom-toggle"
       aria-pressed={zoomed}
       aria-label="Larger text"
       title="Larger text"

@@ -4,6 +4,7 @@ import { billNumber } from "@/lib/bill-math";
 import type { PendingProof, ReceivedPayment } from "@/lib/payment";
 import { PAYMENTS_PATH, dateTime, money, monthLabel } from "@/lib/payment-ui";
 import MonthPicker from "@/app/components/MonthPicker";
+import StatCard from "@/app/components/ui/StatCard";
 
 const dayLabel = (value: string) =>
   new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Manila" }).format(
@@ -37,33 +38,9 @@ export default function PaymentsOverview({ month, received, receivedTotal, pendi
       </section>
 
       <section className="room-stat-grid" aria-label="Payment summary">
-        <article className="room-stat-card">
-          <div className="room-stat-icon green">
-            <Banknote size={16} aria-hidden="true" />
-          </div>
-          <div>
-            <span>Received for {label}</span>
-            <strong>{money(receivedTotal.amount)}</strong>
-          </div>
-        </article>
-        <article className="room-stat-card">
-          <div className="room-stat-icon brown">
-            <ReceiptText size={16} aria-hidden="true" />
-          </div>
-          <div>
-            <span>Payments recorded</span>
-            <strong>{receivedTotal.count}</strong>
-          </div>
-        </article>
-        <article className="room-stat-card">
-          <div className="room-stat-icon sand">
-            <FileCheck2 size={16} aria-hidden="true" />
-          </div>
-          <div>
-            <span>Proofs to review</span>
-            <strong>{pending.length}</strong>
-          </div>
-        </article>
+        <StatCard icon={Banknote} label={`Received for ${label}`} value={money(receivedTotal.amount)} />
+        <StatCard icon={ReceiptText} label="Payments recorded" value={receivedTotal.count} />
+        <StatCard icon={FileCheck2} label="Proofs to review" value={pending.length} />
       </section>
 
       {pending.length > 0 && (

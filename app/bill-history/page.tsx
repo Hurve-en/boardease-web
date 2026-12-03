@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, History } from "lucide-react";
 
 import DashboardShell from "@/app/components/dashboard/DashboardShell";
 import MonthPicker from "@/app/components/MonthPicker";
+import StatCard from "@/app/components/ui/StatCard";
 import { verifyAdmin } from "@/lib/dal";
 import { billNumber } from "@/lib/bill-math";
 import { getPaidBillHistory } from "@/lib/payment";
@@ -42,24 +43,8 @@ export default async function BillHistoryPage({
         </section>
 
         <section className="room-stat-grid bill-history-stat-grid" aria-label="Paid bill summary">
-          <article className="room-stat-card">
-            <div className="room-stat-icon green">
-              <CheckCircle2 size={16} aria-hidden="true" />
-            </div>
-            <div>
-              <span>Fully paid bills</span>
-              <strong>{bills.length}</strong>
-            </div>
-          </article>
-          <article className="room-stat-card">
-            <div className="room-stat-icon brown">
-              <History size={16} aria-hidden="true" />
-            </div>
-            <div>
-              <span>Amount settled</span>
-              <strong>{money(total)}</strong>
-            </div>
-          </article>
+          <StatCard icon={CheckCircle2} label="Fully paid bills" value={bills.length} />
+          <StatCard icon={History} label="Amount settled" value={money(total)} />
         </section>
 
         <section className="room-list-panel panel payments-section" aria-labelledby="paid-bills-title">

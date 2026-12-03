@@ -5,6 +5,11 @@ import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {ArrowLeft, Calculator, Check, Info} from "lucide-react";
 import {calculateTotal} from "@/lib/bill-math";
+import Badge from "@/app/components/ui/Badge";
+import Button from "@/app/components/ui/Button";
+import {buttonClass} from "@/app/components/ui/button-class";
+import Input, {Field, controlProps} from "@/app/components/ui/Field";
+import PageFrame from "@/app/components/ui/PageFrame";
 
 export type BillableTenant = {
 	tenantId: string;
@@ -77,13 +82,6 @@ const amountInput =
 	(e: React.ChangeEvent<HTMLInputElement>) => {
 		if (AMOUNT_PATTERN.test(e.target.value)) set(e.target.value);
 	};
-
-const inputBase =
-	"mt-2 h-[42px] w-full rounded-lg bg-white px-3.5 text-sm text-(--be-text-primary) transition";
-const inputOk =
-	"border border-(--be-border-input) focus:border-(--be-action-primary)";
-const inputBad =
-	"border border-(--be-danger-text) ring-1 ring-(--be-danger-text) focus:ring-2 focus:ring-(--be-danger-text)";
 
 export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 	const router = useRouter();
@@ -189,7 +187,7 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 	].filter(Boolean).length;
 
 	return (
-		<div className="w-full flex-1 px-8 pb-12 pt-8">
+		<PageFrame>
 			<div className="flex flex-wrap items-start justify-between gap-4">
 				<div>
 					<h1>
@@ -199,9 +197,7 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 						Choose a tenant, add monthly charges and review before saving.
 					</p>
 				</div>
-				<Link
-					href={BILLS_PATH}
-					className="inline-flex h-[42px] items-center gap-2 rounded-lg border border-(--be-border-strong) bg-white px-4 text-[13px] font-semibold text-(--be-action-primary) hover:bg-(--be-surface-subtle)">
+				<Link href={BILLS_PATH} className={buttonClass({variant: "secondary"})}>
 					<ArrowLeft size={15} /> Back to bills
 				</Link>
 			</div>
@@ -233,15 +229,12 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 							required.
 						</p>
 
-						<Field id="tenant" label="Tenant" error={errors.tenant}>
+						<Field id="tenant" label="Tenant" error={errors.tenant} requiredMark className="mt-5">
 							<select
-								id="tenant"
+								{...controlProps({id: "tenant", error: errors.tenant})}
 								value={tenantId}
 								onChange={(e) => chooseTenant(e.target.value)}
-								required
-								aria-invalid={Boolean(errors.tenant)}
-								aria-describedby={errors.tenant ? "tenant-error" : undefined}
-								className={`${inputBase} ${errors.tenant ? inputBad : inputOk}`}>
+								required>
 								<option value="">Select a tenant</option>
 								{tenants.map((t) => (
 									<option key={t.tenantId} value={t.tenantId}>
@@ -258,33 +251,31 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 						)}
 
 						<div className="grid gap-4 sm:grid-cols-2">
-							<Field id="month" label="Billing month" error={errors.month}>
-								<input
-									id="month"
-									type="month"
-									value={month}
-									max="9999-12"
-									onChange={(e) => chooseMonth(e.target.value)}
-									required
-									aria-invalid={Boolean(errors.month)}
-									aria-describedby={errors.month ? "month-error" : undefined}
-									className={`${inputBase} ${errors.month ? inputBad : inputOk}`}
-								/>
-							</Field>
-							<Field id="due" label="Due date" error={errors.dueDate}>
-								<input
-									id="due"
-									type="date"
-									value={dueDate}
-									min={`${month}-01`}
-									max="9999-12-31"
-									onChange={(e) => setDueDate(e.target.value)}
-									required
-									aria-invalid={Boolean(errors.dueDate)}
-									aria-describedby={errors.dueDate ? "due-error" : undefined}
-									className={`${inputBase} ${errors.dueDate ? inputBad : inputOk}`}
-								/>
-							</Field>
+							<Input
+								id="month"
+								label="Billing month"
+								error={errors.month}
+								requiredMark
+								required
+								className="mt-5"
+								type="month"
+								value={month}
+								max="9999-12"
+								onChange={(e) => chooseMonth(e.target.value)}
+							/>
+							<Input
+								id="due"
+								label="Due date"
+								error={errors.dueDate}
+								requiredMark
+								required
+								className="mt-5"
+								type="date"
+								value={dueDate}
+								min={`${month}-01`}
+								max="9999-12-31"
+								onChange={(e) => setDueDate(e.target.value)}
+							/>
 						</div>
 					</section>
 
@@ -296,21 +287,20 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 							Enter the amounts in Philippine pesos (PHP).
 						</p>
 
-						<Field id="rent" label="Rent amount" error={errors.rent}>
-							<input
-								id="rent"
-								type="text"
-								inputMode="decimal"
-								placeholder="0.00"
-								maxLength={11}
-								value={rent}
-								onChange={amountInput(setRent)}
-								required
-								aria-invalid={Boolean(errors.rent)}
-								aria-describedby={errors.rent ? "rent-error" : undefined}
-								className={`${inputBase} ${errors.rent ? inputBad : inputOk}`}
-							/>
-						</Field>
+						<Input
+							id="rent"
+							label="Rent amount"
+							error={errors.rent}
+							requiredMark
+							required
+							className="mt-5"
+							type="text"
+							inputMode="decimal"
+							placeholder="0.00"
+							maxLength={11}
+							value={rent}
+							onChange={amountInput(setRent)}
+						/>
 						{tenant && !errors.rent && (
 							<p className="mt-2 text-xs text-(--be-text-muted)">
 								From Room {tenant.roomNumber}’s monthly rent.
@@ -318,39 +308,34 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 						)}
 
 						<div className="grid gap-4 sm:grid-cols-2">
-							<Field
+							<Input
 								id="electric"
 								label="Electricity charge"
-								error={errors.electric}>
-								<input
-									id="electric"
-									type="text"
-									inputMode="decimal"
-									placeholder="0.00"
-									maxLength={11}
-									value={electric}
-									onChange={amountInput(setElectric)}
-									required
-									aria-invalid={Boolean(errors.electric)}
-									aria-describedby={errors.electric ? "electric-error" : undefined}
-									className={`${inputBase} ${errors.electric ? inputBad : inputOk}`}
-								/>
-							</Field>
-							<Field id="water" label="Water charge" error={errors.water}>
-								<input
-									id="water"
-									type="text"
-									inputMode="decimal"
-									placeholder="0.00"
-									maxLength={11}
-									value={water}
-									onChange={amountInput(setWater)}
-									required
-									aria-invalid={Boolean(errors.water)}
-									aria-describedby={errors.water ? "water-error" : undefined}
-									className={`${inputBase} ${errors.water ? inputBad : inputOk}`}
-								/>
-							</Field>
+								error={errors.electric}
+								requiredMark
+								required
+								className="mt-5"
+								type="text"
+								inputMode="decimal"
+								placeholder="0.00"
+								maxLength={11}
+								value={electric}
+								onChange={amountInput(setElectric)}
+							/>
+							<Input
+								id="water"
+								label="Water charge"
+								error={errors.water}
+								requiredMark
+								required
+								className="mt-5"
+								type="text"
+								inputMode="decimal"
+								placeholder="0.00"
+								maxLength={11}
+								value={water}
+								onChange={amountInput(setWater)}
+							/>
 						</div>
 
 						<p className="mt-5 flex items-center gap-2 rounded-lg bg-(--be-surface-subtle) px-4 py-3 text-xs text-(--be-text-secondary)">
@@ -400,24 +385,20 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 							/>
 							<div className="flex items-center justify-between text-[13px]">
 								<span className="text-(--be-text-muted)">Status after saving</span>
-								<span className="rounded-full bg-(--be-danger-surface) px-3 py-1 text-[12.5px] font-semibold text-(--be-danger-text)">
-									UNPAID
-								</span>
+								<Badge tone="unpaid">Unpaid</Badge>
 							</div>
 						</div>
 
-						<button
-							type="submit"
-							disabled={saving}
-							className="mt-5 inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-(--be-action-primary) text-[13px] font-semibold text-white transition hover:bg-(--be-action-primary-hover) disabled:opacity-70">
-							<Check size={15} /> {saving ? "Saving…" : "Save monthly bill"}
-						</button>
-						<button
-							type="button"
+						<Button type="submit" size="lg" disabled={saving} className="mt-5 w-full">
+							<Check size={15} aria-hidden="true" /> {saving ? "Saving…" : "Save monthly bill"}
+						</Button>
+						<Button
+							variant="secondary"
+							size="lg"
 							onClick={() => router.push(BILLS_PATH)}
-							className="mt-3 h-[42px] w-full rounded-lg border border-(--be-border-strong) text-[13px] font-semibold text-(--be-text-secondary) hover:bg-(--be-surface-subtle)">
+							className="mt-3 w-full">
 							Cancel
-						</button>
+						</Button>
 					</section>
 
 					<p className="flex gap-3 rounded-2xl bg-(--be-surface-muted) p-4 text-xs leading-relaxed text-(--be-text-secondary)">
@@ -428,35 +409,7 @@ export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 					</p>
 				</aside>
 			</form>
-		</div>
-	);
-}
-
-function Field({
-	id,
-	label,
-	error,
-	children,
-}: {
-	id: string;
-	label: string;
-	error?: string;
-	children: React.ReactNode;
-}) {
-	return (
-		<div className="mt-5">
-			<label
-				htmlFor={id}
-				className="block text-[13px] font-semibold text-(--be-text-primary)">
-				{label} <span aria-hidden="true">*</span>
-			</label>
-			{children}
-			{error && (
-				<p id={`${id}-error`} className="mt-2 text-xs text-(--be-danger-text)">
-					{error}
-				</p>
-			)}
-		</div>
+		</PageFrame>
 	);
 }
 
