@@ -5,6 +5,8 @@ import Badge from "@/app/components/ui/Badge";
 import Button from "@/app/components/ui/Button";
 import { assignRoomAction } from "@/app/(admin)/tenants/actions";
 import TenantArchiveForm from "@/app/(admin)/tenants/TenantArchiveForm";
+import { dayAfter, manilaToday } from "@/lib/dates";
+import { money } from "@/lib/format";
 
 type Tenant = {
   id: string;
@@ -26,20 +28,6 @@ type Room = {
   roomNumber: string;
   monthlyRent: number;
 };
-
-function todayInManila() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Manila",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-}
-
-function dayAfter(value: string) {
-  const [year, month, day] = value.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
-}
 
 function displayDate(value: string) {
   if (!value) return "Not assigned";
@@ -66,14 +54,6 @@ function displayTimestamp(value: string) {
   }).format(date);
 }
 
-function peso(value: number) {
-  return new Intl.NumberFormat("en-PH", {
-    style: "currency",
-    currency: "PHP",
-    minimumFractionDigits: 2,
-  }).format(value);
-}
-
 export function TenantTable({
   tenants,
   rooms,
@@ -85,7 +65,7 @@ export function TenantTable({
     () => tenants.find((tenant) => tenant.status !== "archived" && !tenant.roomNumber)?.id ?? tenants.find((tenant) => tenant.status !== "archived")?.id ?? tenants[0]?.id ?? "",
   );
   const [roomId, setRoomId] = useState("");
-  const [startDate, setStartDate] = useState(todayInManila);
+  const [startDate, setStartDate] = useState(manilaToday);
   const [endDate, setEndDate] = useState("");
   const [message, setNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const setMessage = (text: string | null, type: "success" | "error" = "error") =>
@@ -174,7 +154,7 @@ export function TenantTable({
 
   function resetAssignment() {
     setRoomId("");
-    setStartDate(todayInManila());
+    setStartDate(manilaToday());
     setEndDate("");
     setMessage(null);
   }
@@ -288,7 +268,7 @@ export function TenantTable({
                 </div>
                 {selectedTenant.roomNumber && selectedTenant.monthlyRent !== null && (
                   <div className="tenant-profile-detail">
-                    <span><small>Monthly rent</small><strong>{peso(selectedTenant.monthlyRent)}</strong></span>
+                    <span><small>Monthly rent</small><strong>{money(selectedTenant.monthlyRent)}</strong></span>
                   </div>
                 )}
                 <div className="tenant-profile-detail">
@@ -344,7 +324,7 @@ export function TenantTable({
           {selectedRoom && (
             <div className="assignment-rent">
               <span>Monthly rent</span>
-              <strong>{peso(selectedRoom.monthlyRent)}</strong>
+              <strong>{money(selectedRoom.monthlyRent)}</strong>
             </div>
           )}
 

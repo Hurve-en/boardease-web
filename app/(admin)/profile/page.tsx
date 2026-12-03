@@ -1,5 +1,5 @@
 import { verifyAdmin } from "@/lib/dal";
-import { getAdminAccount } from "@/lib/admin-account";
+import { getAdminAccount } from "@/lib/profile";
 import { notFound } from "next/navigation";
 import { saveProfile } from "./action";
 import Link from "next/link";

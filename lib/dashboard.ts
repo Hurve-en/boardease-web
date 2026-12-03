@@ -1,9 +1,11 @@
 import "server-only";
 
-import {getRoomSummary} from "@/lib/room";
+import {getRoomSummary} from "@/lib/rooms";
 
 import {and, eq, gt, isNull, lt, sql} from "drizzle-orm";
 import {db} from "@/db";
+import {activeAssignment, tenantFullName} from "@/lib/db/fragments";
+import {billingMonthStart, manilaToday} from "@/lib/dates";
 import {
 	rooms,
 	bills,
@@ -55,26 +57,8 @@ export type DashboardData = {
 	}[];
 };
 
-export function currentBillingMonth(now = new Date()): string {
-	const [year, month] = new Intl.DateTimeFormat("en-CA", {
-		timeZone: "Asia/Manila",
-		year: "numeric",
-		month: "2-digit",
-	})
-		.format(now)
-		.split("-");
-
-	return `${year}-${month}-01`;
-}
-
-function currentDate(now = new Date()): string {
-	return new Intl.DateTimeFormat("en-CA", {
-		timeZone: "Asia/Manila",
-	}).format(now);
-}
-
-export async function getDashboardData(month = currentBillingMonth()): Promise<DashboardData> {
-	const today = currentDate();
+export async function getDashboardData(month = billingMonthStart()): Promise<DashboardData> {
+	const today = manilaToday();
 	const [roomSummary, billing, overdue, recentPayments, tenantSummary, ledger, totalCollected] =
 		await Promise.all([
 			getRoomSummary(),
@@ -101,7 +85,7 @@ export async function getDashboardData(month = currentBillingMonth()): Promise<D
 			db
 				.select({
 					paymentId: payments.paymentId,
-					tenantName: sql<string>`${tenants.firstName} || ' ' || ${tenants.lastName}`,
+					tenantName: tenantFullName,
 					amount: payments.amount,
 					paymentDate: payments.paymentDate,
 					billingMonth: bills.billingMonth,
@@ -119,17 +103,14 @@ export async function getDashboardData(month = currentBillingMonth()): Promise<D
 				.from(tenants)
 				.leftJoin(
 					tenantRoomAssignment,
-					and(
-						eq(tenants.tenantId, tenantRoomAssignment.tenantId),
-						eq(tenantRoomAssignment.status, "active"),
-					),
+					activeAssignment.ofTenant(tenants.tenantId),
 				)
 				.where(isNull(tenants.archivedAt)),
 
 			db
 				.select({
 					billId: bills.billId,
-					tenantName: sql<string>`${tenants.firstName} || ' ' || ${tenants.lastName}`,
+					tenantName: tenantFullName,
 					roomNumber: sql<string | null>`coalesce(${bills.roomNumber}, ${rooms.roomNumber})`,
 					totalAmount: bills.totalAmount,
 					rentAmount: bills.rentAmount,
@@ -142,10 +123,7 @@ export async function getDashboardData(month = currentBillingMonth()): Promise<D
 				.innerJoin(tenants, eq(bills.tenantId, tenants.tenantId))
 				.leftJoin(
 					tenantRoomAssignment,
-					and(
-						eq(tenants.tenantId, tenantRoomAssignment.tenantId),
-						eq(tenantRoomAssignment.status, "active"),
-					),
+					activeAssignment.ofTenant(tenants.tenantId),
 				)
 				.leftJoin(rooms, eq(tenantRoomAssignment.roomId, rooms.roomId))
 				.where(eq(bills.billingMonth, month))

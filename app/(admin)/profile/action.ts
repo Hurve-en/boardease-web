@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { verifyAdmin } from "@/lib/dal";
-import { updateAdminName } from "@/lib/admin-account";
+import { updateProfileName } from "@/lib/profile";
 
 export async function saveProfile(formData: FormData){
     const admin = await verifyAdmin();
@@ -13,7 +13,7 @@ export async function saveProfile(formData: FormData){
         redirect("/profile?error=invalid");
     }
 
-    const updated = await updateAdminName(admin.userId, name);
+    const updated = await updateProfileName(admin.userId, name);
 
     if(!updated){
         redirect("/profile?error=save");

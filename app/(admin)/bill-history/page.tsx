@@ -6,7 +6,8 @@ import StatCard from "@/app/components/ui/StatCard";
 import { verifyAdmin } from "@/lib/dal";
 import { billNumber } from "@/lib/bill-math";
 import { getPaidBillHistory } from "@/lib/payment";
-import { money, monthLabel, resolveMonth } from "@/lib/payment-ui";
+import { resolveMonth } from "@/lib/dates";
+import { money, monthLabel } from "@/lib/format";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Bill history" };

@@ -1,5 +1,5 @@
 import AddRoom from "../AddRoom";
-import { getBoardingHouses } from "@/lib/room";
+import { getBoardingHouses } from "@/lib/rooms";
 import { verifyAdmin } from "@/lib/dal";
 import type { Metadata } from "next";
 

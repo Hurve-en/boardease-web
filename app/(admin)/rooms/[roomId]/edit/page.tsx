@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
-import { getBoardingHouses } from "@/lib/room";
-import EditRoomForm from "@/app/(admin)/room_management/EditRoom";
+import EditRoomForm from "@/app/(admin)/rooms/EditRoom";
 import { verifyAdmin } from "@/lib/dal";
-import { DELETE_ROOM_ERRORS, getRoomForEdit } from "@/lib/room_management";
+import { DELETE_ROOM_ERRORS, getBoardingHouses, getRoomForEdit } from "@/lib/rooms";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Edit room" };

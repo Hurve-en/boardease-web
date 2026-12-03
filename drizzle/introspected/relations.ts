@@ -1,3 +1,5 @@
+// Not imported by the app, reference only: `drizzle-kit pull` output describing the live
+// database. The schema the app uses is db/schema.ts.
 import { relations } from "drizzle-orm/relations";
 import { bills, paymentSubmissions, profiles, tenants, usersInAuth, userRoles, boardingHouses, rooms, tenantRoomAssignment, payments, notifications, pushTokens } from "./schema";
 

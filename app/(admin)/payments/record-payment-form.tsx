@@ -5,13 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, RefreshCw, Search } from "lucide-react";
 import { billNumber } from "@/lib/bill-math";
-import {
-    PAYMENTS_PATH,
-    money,
-    statusClass,
-    statusLabel,
-    type Bill,
-} from "@/lib/payment-ui";
+import { money, statusClass, statusLabel } from "@/lib/format";
+import { PAYMENTS_PATH, type Bill } from "@/lib/payment-ui";
 
 // Bills come from the server page; search and filtering stay on the client.
 export default function PaymentRoomList({ month, bills }: { month: string; bills: Bill[] }){

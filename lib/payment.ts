@@ -1,5 +1,3 @@
-import { notifyTenant } from "./notifications";
-import { sendPushForNotice } from "./push";
 import "server-only";
 
 import { and, desc, eq, lt, ne, sql } from "drizzle-orm";
@@ -14,6 +12,9 @@ import {
 } from "@/db/schema";
 import {createSupabaseAdminClient} from "@/lib/supabase/admin";
 import { toCents } from "./bill-math";
+import { activeAssignment, deriveBillStatus, tenantFullName } from "./db/fragments";
+import { notifyTenant } from "./notifications";
+import { sendPushForNotice } from "./push";
 
 export type PaymentErrorCode =
     | "BILL_NOT_FOUND"
@@ -65,12 +66,7 @@ export async function recordPayment(input: NewPayment){
         }
 
         const newBalanceCents = balanceCents - amountCents;
-        const status =
-            newBalanceCents === 0
-                ? "paid"
-                : newBalanceCents < totalCents
-                    ? "partial"
-                    : "unpaid";
+        const status = deriveBillStatus(newBalanceCents, totalCents);
 
         const [payment] = await tx
             .insert(payments)
@@ -214,7 +210,6 @@ export type PaidBillHistoryItem = {
     settledAt: string | null;
 };
 
-const tenantName = sql<string>`${tenants.firstName} || ' ' || ${tenants.lastName}`;
 // Room the bill was issued for; bills created before bills.room_number existed fall back to the current room.
 const billRoomNumber = sql<string | null>`coalesce(${bills.roomNumber}, ${rooms.roomNumber})`;
 
@@ -224,10 +219,7 @@ export async function getPaymentsOverview(month: string): Promise<{
     // Every payment toward this month's bills, including fully paid ones (matches the dashboard "Collected").
     receivedTotal: { amount: string; count: number };
 }> {
-    const activeRoom = and(
-        eq(tenants.tenantId, tenantRoomAssignment.tenantId),
-        eq(tenantRoomAssignment.status, "active"),
-    );
+    const activeRoom = activeAssignment.ofTenant(tenants.tenantId);
 
     const [received, pending, [totals]] = await Promise.all([
         db
@@ -235,7 +227,7 @@ export async function getPaymentsOverview(month: string): Promise<{
                 paymentId: payments.paymentId,
                 billId: bills.billId,
                 billingMonth: bills.billingMonth,
-                tenantName,
+                tenantName: tenantFullName,
                 roomNumber: billRoomNumber,
                 amount: payments.amount,
                 paymentDate: payments.paymentDate,
@@ -255,7 +247,7 @@ export async function getPaymentsOverview(month: string): Promise<{
                 submissionId: paymentSubmissions.submissionId,
                 billId: bills.billId,
                 billingMonth: bills.billingMonth,
-                tenantName,
+                tenantName: tenantFullName,
                 roomNumber: billRoomNumber,
                 amount: paymentSubmissions.amount,
                 referenceNumber: paymentSubmissions.referenceNumber,
@@ -286,10 +278,7 @@ export async function getPaymentsOverview(month: string): Promise<{
 }
 
 export async function getPaidBillHistory(month: string): Promise<PaidBillHistoryItem[]> {
-    const activeRoom = and(
-        eq(tenants.tenantId, tenantRoomAssignment.tenantId),
-        eq(tenantRoomAssignment.status, "active"),
-    );
+    const activeRoom = activeAssignment.ofTenant(tenants.tenantId);
     const settledAt = sql<string | null>`(
         select max(${payments.paymentDate})::text
         from ${payments}
@@ -300,7 +289,7 @@ export async function getPaidBillHistory(month: string): Promise<PaidBillHistory
         .select({
             billId: bills.billId,
             billingMonth: bills.billingMonth,
-            tenantName,
+            tenantName: tenantFullName,
             roomNumber: billRoomNumber,
             totalAmount: bills.totalAmount,
             settledAt,

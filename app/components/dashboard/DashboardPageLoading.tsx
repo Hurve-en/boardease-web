@@ -1,4 +1,4 @@
-type Variant = "dashboard" | "rooms" | "bills" | "payments" | "history" | "archived" | "profile" | "form" | "billDetail" | "paymentDetail" | "roomDetail";
+type Variant = "dashboard" | "rooms" | "bills" | "payments" | "history" | "archived" | "profile" | "form" | "billDetail" | "paymentDetail" | "roomDetail" | "tenants";
 
 function Block({ className = "", width, height }: { className?: string; width?: string; height?: number }) {
   return (
@@ -62,7 +62,83 @@ function FormPanel({ fields = 4 }: { fields?: number }) {
   );
 }
 
+// The tenants page has its own skeleton styles (tenant-skeleton-*).
+function TenantsShape() {
+  return (
+    <>
+      <section className="tenant-page-heading" aria-hidden="true">
+        <div>
+          <TenantBlock className="tenant-skeleton-title" />
+          <TenantBlock className="tenant-skeleton-description" />
+        </div>
+        <TenantBlock className="tenant-skeleton-button" />
+      </section>
+
+      <div className="tenants-layout" aria-hidden="true">
+        <div className="tenant-directory-toolbar">
+          <TenantBlock className="tenant-skeleton-count" />
+          <TenantBlock className="tenant-skeleton-summary" />
+        </div>
+        <div className="tenants-directory-column">
+          <div className="tenant-skeleton-table">
+            <div className="tenant-skeleton-table-head">
+              {Array.from({ length: 4 }, (_, index) => <TenantBlock key={index} className="tenant-skeleton-cell" />)}
+            </div>
+            {Array.from({ length: 5 }, (_, row) => (
+              <div className="tenant-skeleton-row" key={row}>
+                {Array.from({ length: 4 }, (_, column) => <TenantBlock key={column} className="tenant-skeleton-cell" />)}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="tenant-side-column">
+          <section className="tenant-skeleton-profile">
+            <div className="tenant-skeleton-profile-head">
+              <TenantBlock className="tenant-skeleton-avatar" />
+              <div>
+                <TenantBlock className="tenant-skeleton-name" />
+                <TenantBlock className="tenant-skeleton-subtitle" />
+              </div>
+              <TenantBlock className="tenant-skeleton-status" />
+            </div>
+            <div className="tenant-skeleton-details">
+              <div className="tenant-skeleton-detail is-wide"><TenantBlock className="tenant-skeleton-detail-label" /><TenantBlock className="tenant-skeleton-detail-value" /></div>
+              <div className="tenant-skeleton-detail"><TenantBlock className="tenant-skeleton-detail-label" /><TenantBlock className="tenant-skeleton-detail-value" /></div>
+              <div className="tenant-skeleton-detail"><TenantBlock className="tenant-skeleton-detail-label" /><TenantBlock className="tenant-skeleton-detail-value" /></div>
+              <div className="tenant-skeleton-detail is-wide"><TenantBlock className="tenant-skeleton-detail-label" /><div className="tenant-skeleton-stay-range"><TenantBlock className="tenant-skeleton-detail-value" /><TenantBlock className="tenant-skeleton-detail-value" /></div></div>
+              <div className="tenant-skeleton-detail"><TenantBlock className="tenant-skeleton-detail-label" /><TenantBlock className="tenant-skeleton-detail-value" /></div>
+              <div className="tenant-skeleton-detail"><TenantBlock className="tenant-skeleton-detail-label" /><TenantBlock className="tenant-skeleton-detail-value" /></div>
+            </div>
+            <TenantBlock className="tenant-skeleton-management" />
+          </section>
+          <section className="tenant-skeleton-assignment">
+            <TenantBlock className="tenant-skeleton-panel-title" />
+            <div className="tenant-skeleton-room-field">
+              <TenantBlock className="tenant-skeleton-detail-label" />
+              <TenantBlock className="tenant-skeleton-input" />
+            </div>
+            <div className="tenant-skeleton-date-fields">
+              {Array.from({ length: 2 }, (_, index) => <div className="tenant-skeleton-date-field" key={index}><TenantBlock className="tenant-skeleton-detail-label" /><TenantBlock className="tenant-skeleton-input" /></div>)}
+            </div>
+            <div className="tenant-skeleton-assignment-actions">
+              <TenantBlock className="tenant-skeleton-submit" />
+              <TenantBlock className="tenant-skeleton-cancel" />
+            </div>
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function TenantBlock({ className }: { className: string }) {
+  return <span className={`tenant-skeleton-block ${className}`} aria-hidden="true" />;
+}
+
 function PageShape({ variant }: { variant: Variant }) {
+  if (variant === "tenants") return <TenantsShape />;
+
   if (variant === "dashboard") {
     return (
       <>
@@ -195,8 +271,8 @@ function PageShape({ variant }: { variant: Variant }) {
 export default function DashboardPageLoading({ variant }: { variant: Variant }) {
   return (
     <>
-      <span role="status" className="sr-only">Loading page…</span>
-      <div className="dashboard-content rooms-content page-skeleton" aria-busy="true">
+      <span role="status" className="sr-only">{variant === "tenants" ? "Loading tenants…" : "Loading page…"}</span>
+      <div className={`dashboard-content ${variant === "tenants" ? "tenant-skeleton" : "rooms-content page-skeleton"}`} aria-busy="true">
         <PageShape variant={variant} />
       </div>
     </>

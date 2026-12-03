@@ -1,7 +1,9 @@
 import "server-only";
 
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { userRoles } from "@/db/schema";
 import { createClient } from "@/lib/supabase/server";
-import { getUserRole } from "@/lib/tenant-info";
 
 export type Role = "admin" | "tenant";
 
@@ -11,6 +13,15 @@ export type CurrentUser = {
   role: Role;
   phone: string | null;
 };
+
+export async function getUserRole(userId: string): Promise<Role | undefined> {
+  const [row] = await db
+    .select({ role: userRoles.role })
+    .from(userRoles)
+    .where(eq(userRoles.userId, userId))
+    .limit(1);
+  return row?.role;
+}
 
 // Pass `request` for API calls (mobile sends a Bearer token).
 // Pass nothing for web pages (uses the cookie session).

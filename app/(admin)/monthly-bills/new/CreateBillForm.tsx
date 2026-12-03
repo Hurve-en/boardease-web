@@ -10,6 +10,9 @@ import Button from "@/app/components/ui/Button";
 import {buttonClass} from "@/app/components/ui/button-class";
 import Input, {Field, controlProps} from "@/app/components/ui/Field";
 import PageFrame from "@/app/components/ui/PageFrame";
+import {amountInput, isDate, isMoney, toAmount} from "@/lib/amount";
+import {currentMonth} from "@/lib/dates";
+import {money, monthLabel} from "@/lib/format";
 
 export type BillableTenant = {
 	tenantId: string;
@@ -31,10 +34,6 @@ type Errors = {
 
 const BILLS_PATH = "/monthly-bills";
 
-const money = (value: string | number) =>
-	new Intl.NumberFormat("en-PH", {style: "currency", currency: "PHP"}).format(
-		Number(value) || 0,
-	);
 const longDate = (iso: string) =>
 	new Intl.DateTimeFormat("en-GB", {
 		day: "numeric",
@@ -42,25 +41,8 @@ const longDate = (iso: string) =>
 		year: "numeric",
 		timeZone: "UTC",
 	}).format(new Date(`${iso}T00:00:00Z`));
-const monthLabel = (month: string) =>
-	new Intl.DateTimeFormat("en-GB", {
-		month: "long",
-		year: "numeric",
-		timeZone: "UTC",
-	}).format(new Date(`${month}-01T00:00:00Z`));
-const currentMonth = () =>
-	new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Manila"})
-		.format(new Date())
-		.slice(0, 7);
 
 const isMonth = (value: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
-const isDate = (value: string) =>
-	/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
-
-const toAmount = (value: string) =>
-	value.trim() === "" ? Number.NaN : Number(value.replace(/,/g, ""));
-const isMoney = (n: number) =>
-	Number.isFinite(n) && n >= 0 && Math.abs(Math.round(n * 100) - n * 100) < 1e-6;
 
 // Field order on screen, mapped to each control's id.
 const FIELD_IDS: [keyof Errors, string][] = [
@@ -75,13 +57,6 @@ const focusFirstInvalid = (errors: Errors) => {
 	const id = FIELD_IDS.find(([key]) => errors[key])?.[1];
 	if (id) requestAnimationFrame(() => document.getElementById(id)?.focus());
 };
-
-const AMOUNT_PATTERN = /^\d{0,8}(\.\d{0,2})?$/;
-const amountInput =
-	(set: (value: string) => void) =>
-	(e: React.ChangeEvent<HTMLInputElement>) => {
-		if (AMOUNT_PATTERN.test(e.target.value)) set(e.target.value);
-	};
 
 export default function CreateBillForm({tenants}: {tenants: BillableTenant[]}) {
 	const router = useRouter();

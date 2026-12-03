@@ -7,7 +7,7 @@ type AuthResult =
   | { user: CurrentUser; response: null }
   | { user: null; response: NextResponse };
 
-// `headers` (CORS, Cache-Control, …) are set on the 401/403 response, so a route
+// `headers` (Cache-Control, …) are set on the 401/403 response, so a route
 // can return `auth.response` as is.
 export async function authorize(
   request: Request,

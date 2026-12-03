@@ -16,26 +16,17 @@ import {
 } from "@/db/schema";
 import {calculateTotal, toCents} from "@/lib/bill-math";
 import type {UpdateBillInput} from "@/lib/definitions";
-
-// tenant current room
-const currentRoomNumber = sql<string | null>`(
-    select ${rooms.roomNumber}
-    from ${tenantRoomAssignment}
-    join ${rooms} on ${rooms.roomId} = ${tenantRoomAssignment.roomId}
-    where ${tenantRoomAssignment.tenantId} = ${bills.tenantId} and ${tenantRoomAssignment.status} = 'active'
-    order by ${tenantRoomAssignment.startDate} desc 
-    limit 1
-)`;
+import {activeAssignment, currentRoomNumber, deriveBillStatus, tenantFullName} from "@/lib/db/fragments";
 
 // Room the bill was issued for; bills created before bills.room_number existed fall back to the current room.
-const billRoomNumber = sql<string | null>`coalesce(${bills.roomNumber}, ${currentRoomNumber})`;
+const billRoomNumber = sql<string | null>`coalesce(${bills.roomNumber}, ${currentRoomNumber(bills.tenantId)})`;
 
 // tenants with active room
 export async function getBillableTenants() {
 	return db
 		.select({
 			tenantId: tenants.tenantId,
-			name: sql<string>`${tenants.firstName} || ' ' || ${tenants.lastName}`,
+			name: tenantFullName,
 			roomNumber: rooms.roomNumber,
 			houseName: boardingHouses.name,
 			monthlyRent: rooms.monthlyRent,
@@ -43,10 +34,7 @@ export async function getBillableTenants() {
 		.from(tenants)
 		.innerJoin(
 			tenantRoomAssignment,
-			and(
-				eq(tenantRoomAssignment.tenantId, tenants.tenantId),
-				eq(tenantRoomAssignment.status, "active"),
-			),
+			activeAssignment.ofTenant(tenants.tenantId),
 		)
 		.innerJoin(rooms, eq(rooms.roomId, tenantRoomAssignment.roomId))
 		.leftJoin(boardingHouses, eq(boardingHouses.id, rooms.boardingHouseId))
@@ -63,10 +51,7 @@ export async function getTenantRent(tenantId: string) {
 		.from(tenants)
 		.leftJoin(
 			tenantRoomAssignment,
-			and(
-				eq(tenantRoomAssignment.tenantId, tenants.tenantId),
-				eq(tenantRoomAssignment.status, "active"),
-			),
+			activeAssignment.ofTenant(tenants.tenantId),
 		)
 		.leftJoin(rooms, eq(rooms.roomId, tenantRoomAssignment.roomId))
 		.where(and(eq(tenants.tenantId, tenantId), isNull(tenants.archivedAt)))
@@ -90,6 +75,8 @@ export async function createBill(input: NewBill) {
 		input.electricCharge,
 		input.waterCharge,
 	);
+	// Nothing has been paid yet, so the balance is the whole total.
+	const totalCents = toCents(Number(total));
 
 	const { bill, notice } = await db.transaction(async tx => {
 		// Snapshot the room so the bill number stays the same after the tenant moves:
@@ -120,7 +107,7 @@ export async function createBill(input: NewBill) {
 				outstandingBalance: total,
 				roomNumber: room?.roomNumber ?? null,
 				// Nothing to collect on a ₱0 bill, so it is settled from the start (same rule as updateBill).
-				status: toCents(Number(total)) === 0 ? "paid" : "unpaid",
+				status: deriveBillStatus(totalCents, totalCents),
 			})
 			.returning();
 
@@ -142,7 +129,7 @@ export async function getBillsForMonth(billingMonth: string) {
 		db
 			.select({
 				billId: bills.billId,
-				tenantName: sql<string>`${tenants.firstName} || ' ' || ${tenants.lastName}`,
+				tenantName: tenantFullName,
 				roomNumber: billRoomNumber,
 				billingMonth: bills.billingMonth,
 				totalAmount: bills.totalAmount,
@@ -182,7 +169,7 @@ export async function getBillsForTenant(userId: string, billingMonth: string) {
 	return db
 		.select({
 			id: bills.billId,
-			name: sql<string>`${tenants.firstName} || ' ' || ${tenants.lastName}`,
+			name: tenantFullName,
 			amount: bills.totalAmount,
 			dueDate: bills.dueDate,
 			status: bills.status,
@@ -210,7 +197,7 @@ export async function getBillDetails(billId: string) {
 			totalAmount: bills.totalAmount,
 			outstandingBalance: bills.outstandingBalance,
 			status: bills.status,
-			tenantName: sql<string>`${tenants.firstName} || ' ' || ${tenants.lastName}`,
+			tenantName: tenantFullName,
 			roomNumber: billRoomNumber,
 		})
 		.from(bills)
@@ -258,8 +245,8 @@ export async function updateBill(billId: string, input: UpdateBillInput) {
 			input.electricCharge,
 			input.waterCharge,
 		);
-		const totalCents = Math.round(Number(total) * 100);
-		const paidCents = Math.round(Number(sum?.paid ?? 0) * 100);
+		const totalCents = toCents(Number(total));
+		const paidCents = toCents(Number(sum?.paid ?? 0));
 		if (totalCents < paidCents)
 			return {
 				result: "below-paid",
@@ -267,8 +254,7 @@ export async function updateBill(billId: string, input: UpdateBillInput) {
 			} as const;
 
 		const balanceCents = totalCents - paidCents;
-		const status =
-			balanceCents === 0 ? "paid" : paidCents > 0 ? "partial" : "unpaid";
+		const status = deriveBillStatus(balanceCents, totalCents);
 
 		const [updated] = await tx
 			.update(bills)

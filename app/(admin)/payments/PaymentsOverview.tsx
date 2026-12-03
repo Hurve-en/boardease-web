@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowRight, Banknote, FileCheck2, History, ReceiptText } from "lucide-react";
 import { billNumber } from "@/lib/bill-math";
 import type { PendingProof, ReceivedPayment } from "@/lib/payment";
-import { PAYMENTS_PATH, dateTime, money, monthLabel } from "@/lib/payment-ui";
+import { dateTime, money, monthLabel } from "@/lib/format";
+import { PAYMENTS_PATH } from "@/lib/payment-ui";
 import MonthPicker from "@/app/components/MonthPicker";
 import StatCard from "@/app/components/ui/StatCard";
 

@@ -21,6 +21,7 @@ import Badge from "@/app/components/ui/Badge";
 import { buttonClass } from "@/app/components/ui/button-class";
 import StatCard from "@/app/components/ui/StatCard";
 import styles from "./dashboard.module.css";
+import { initials, statusLabel } from "@/lib/format";
 
 function Money({ value }: { value: string | number }) {
 	return (
@@ -31,19 +32,7 @@ function Money({ value }: { value: string | number }) {
 	);
 }
 
-const initials = (name: string) =>
-	name
-		.split(" ")
-		.filter(Boolean)
-		.map((part) => part[0])
-		.slice(0, 2)
-		.join("")
-		.toUpperCase();
-
 const percent = (part: number, whole: number) => (whole > 0 ? Math.min(100, (part / whole) * 100) : 0);
-
-const STATUS_LABEL = { paid: "Paid", partial: "Partial", unpaid: "Unpaid" } as const;
-
 
 function CardTitle({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
 	return (
@@ -272,7 +261,7 @@ export default function DashboardView({ data, displayName }: DashboardViewProps)
 													</td>
 													<td className={`${styles.money} ${outstanding ? "" : styles.moneyMuted}`}>{peso(outstanding)}</td>
 													<td>
-														<span className={`be-badge is-${bill.status}`}>{STATUS_LABEL[bill.status]}</span>
+														<span className={`be-badge is-${bill.status}`}>{statusLabel(bill.status)}</span>
 													</td>
 												</tr>
 											);

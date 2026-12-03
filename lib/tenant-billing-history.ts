@@ -2,21 +2,11 @@ import "server-only";
 
 import {and, desc, eq, gt, inArray, isNull, max, sql} from "drizzle-orm";
 import {db} from "@/db";
-import {bills, payments, profiles, rooms, tenantRoomAssignment, tenants} from "@/db/schema";
+import {bills, payments, profiles, tenants} from "@/db/schema";
+import {currentRoomNumber, tenantFullName} from "@/lib/db/fragments";
 
 // Build correlated subqueries with the query builder so table qualifiers are
 // preserved when Drizzle renders the outer single-table selection.
-const currentRoom = db
-  .select({roomNumber: rooms.roomNumber})
-  .from(tenantRoomAssignment)
-  .innerJoin(rooms, eq(rooms.roomId, tenantRoomAssignment.roomId))
-  .where(and(
-    eq(tenantRoomAssignment.tenantId, tenants.tenantId),
-    eq(tenantRoomAssignment.status, "active"),
-  ))
-  .orderBy(desc(tenantRoomAssignment.startDate), desc(tenantRoomAssignment.assignmentId))
-  .limit(1);
-
 const lastPaymentDate = db
   .select({date: max(payments.paymentDate)})
   .from(payments)
@@ -31,8 +21,8 @@ export async function getTenantBillingHistory(userId: string) {
   const [tenant] = await db
     .select({
       tenantId: tenants.tenantId,
-      name: sql<string>`${tenants.firstName} || ' ' || ${tenants.lastName}`,
-      roomNumber: sql<string | null>`(${currentRoom})`,
+      name: tenantFullName,
+      roomNumber: sql<string | null>`(${currentRoomNumber(tenants.tenantId)})`,
     })
     .from(tenants)
     .where(and(eq(tenants.userId, userId), isNull(tenants.archivedAt)))

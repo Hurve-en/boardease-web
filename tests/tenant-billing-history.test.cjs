@@ -15,6 +15,7 @@ let billRows;
 let queries;
 let failQuery;
 const db = drizzle(async (sql, params) => {
+  if (sql.includes('from "user_roles"')) return {rows: claims?.user_role ? [[claims.user_role]] : []};
   queries.push({ sql, params });
   if (failQuery) throw new Error('Private database failure');
   if (sql.includes('from "payments" left join')) {
@@ -29,7 +30,6 @@ Module._load = function (id, parent, isMain) {
   if (id === 'server-only') return {};
   const resolved = Module._resolveFilename(id, parent);
   if (resolved === dbPath) return { db };
-  if (resolved === require.resolve('../lib/tenant-info')) return { getUserRole: async () => claims?.user_role };
   if (resolved === supabasePath) return { createClient: async () => ({ auth: {
     getUser: async token => {
       tokens.push(token);

@@ -5,8 +5,8 @@ import {
 	createRoom,
 	getRoomSummary,
 	getRooms,
-	isDuplicateRoomNumber,
-} from "@/lib/room";
+} from "@/lib/rooms";
+import {isUniqueViolation} from "@/lib/db-errors";
 
 export async function GET(request: Request) {
 	const auth = await authorize(request, ["admin"]);
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
 		const room = await createRoom(parsed.data);
 		return NextResponse.json(room, {status: 201});
 	} catch (error) {
-		if (isDuplicateRoomNumber(error)) {
+		if (isUniqueViolation(error)) {
 			return NextResponse.json(
 				{error: "Room number already exists."},
 				{status: 409},

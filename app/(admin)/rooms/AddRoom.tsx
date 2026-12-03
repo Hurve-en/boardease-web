@@ -24,7 +24,7 @@ type FormValues = {
   maxOccupancy: string;
 };
 
-export default function RoomsClient({houses}: {houses: {name: string}[]}) {
+export default function AddRoomForm({houses}: {houses: {name: string}[]}) {
   const router = useRouter();
   const [form, setForm] = useState<FormValues>({
     roomNumber: "",

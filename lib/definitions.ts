@@ -114,6 +114,13 @@ export const UpdateBillSchema = z.object({
 	waterCharge: amount("Water charge"),
 });
 
+// Result of a server action that stays on the page.
+export type UpdateActionState = {
+	success: boolean;
+	error?: string;
+	message?: string;
+};
+
 export type CreateRoomInput = z.infer<typeof CreateRoomSchema>;
 export type CreateTenantInput = z.infer<typeof CreateTenantSchema>;
 export type UpdateTenantInput = z.infer<typeof UpdateTenantSchema>;

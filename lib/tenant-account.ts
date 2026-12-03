@@ -2,12 +2,14 @@ import "server-only";
 import {and, desc, eq, isNotNull, isNull, notExists, sql} from "drizzle-orm";
 import {db} from "@/db";
 import {boardingHouses, profiles, rooms, tenantRoomAssignment, tenants} from "@/db/schema";
+import {activeAssignment} from "@/lib/db/fragments";
+import {updateProfileName} from "@/lib/profile";
 
 const currentRoom = db.select({roomNumber: rooms.roomNumber, houseName: boardingHouses.name})
   .from(tenantRoomAssignment)
   .innerJoin(rooms, eq(rooms.roomId, tenantRoomAssignment.roomId))
   .leftJoin(boardingHouses, eq(rooms.boardingHouseId, boardingHouses.id))
-  .where(and(eq(tenantRoomAssignment.tenantId, tenants.tenantId), eq(tenantRoomAssignment.status, "active")))
+  .where(activeAssignment.ofTenant(tenants.tenantId))
   .orderBy(desc(tenantRoomAssignment.startDate), desc(tenantRoomAssignment.assignmentId)).limit(1).as("current_room");
 
 export async function getTenantAccount(userId: string) {
@@ -35,13 +37,10 @@ export async function getTenantAccount(userId: string) {
 
 // Archived tenants keep read access to their account but can no longer edit it.
 // Both updates return nothing for them, which the route reports as unavailable.
-export async function updateProfileName(userId: string, name: string) {
+export async function updateTenantName(userId: string, name: string) {
   const archivedTenant = db.select({one: sql`1`}).from(tenants)
     .where(and(eq(tenants.userId, userId), isNotNull(tenants.archivedAt)));
-  const [profile] = await db.update(profiles).set({name})
-    .where(and(eq(profiles.id, userId), notExists(archivedTenant)))
-    .returning({name: profiles.name});
-  return profile;
+  return updateProfileName(userId, name, notExists(archivedTenant));
 }
 
 export async function updateTenantPhone(userId: string, phone: string){

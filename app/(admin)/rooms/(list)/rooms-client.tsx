@@ -17,6 +17,7 @@ import StatSkeletonCards from "@/app/components/dashboard/StatSkeletonCards";
 import Badge from "@/app/components/ui/Badge";
 import Button from "@/app/components/ui/Button";
 import StatCard from "@/app/components/ui/StatCard";
+import { money } from "@/lib/format";
 
 export type Room = {
   roomId: string;
@@ -28,10 +29,6 @@ export type Room = {
   currentTenant: string | null;
 };
 export type Summary = { total: number; occupied: number; unoccupied: number };
-const money = (value: string | number) =>
-  new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(
-    Number(value) || 0,
-  );
 
 // Rooms are loaded on the server page; search stays on the client and
 // Refresh re-renders the server page.
@@ -60,7 +57,7 @@ export default function RoomsClient({
   );
 
   function openCreate() {
-    router.push("/room_management/add");
+    router.push("/rooms/new");
   }
 
  
@@ -188,7 +185,7 @@ export default function RoomsClient({
                     <td>
                       <Link
                         className="detail-button"
-                        href={`/room_management/${encodeURIComponent(room.roomId)}`}
+                        href={`/rooms/${encodeURIComponent(room.roomId)}`}
                       >
                         View
                         <span className="sr-only"> room {room.roomNumber}</span>

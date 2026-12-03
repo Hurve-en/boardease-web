@@ -9,14 +9,15 @@ const originalLoad = Module._load;
 Module._load = function (id, parent, isMain) {
   if (id === 'server-only') return {};
   if (id === '@/lib/auth') return { getCurrentUser: async () => user };
-  if (id === '@/lib/tenants') return { AssignRoom: async input => writes.push(input.roomId) };
-  if (id === '@/lib/room_management') return { EndRoomAssignment: async roomId => writes.push(roomId) };
+  if (id === '@/lib/tenants') return { assignRoom: async input => { writes.push(input.roomId); return { ok: true }; } };
+  if (id === '@/lib/rooms') return { endRoomAssignment: async roomId => writes.push(roomId) };
+  if (id === 'next/cache') return { revalidatePath: () => {} };
   return originalLoad.call(this, id, parent, isMain);
 };
 let assignRoomAction, endRoomAssignment;
 try {
   ({ assignRoomAction } = require('../app/(admin)/tenants/actions'));
-  ({ endRoomAssignment } = require('../app/(admin)/room_management/actions'));
+  ({ endRoomAssignment } = require('../app/(admin)/rooms/actions'));
 } finally {
   Module._load = originalLoad;
 }
@@ -32,7 +33,7 @@ for (const role of [null, 'tenant', 'admin']) {
     const redirectsTo = path => error => error.digest?.split(';')[2] === path;
     if (role === 'admin') {
       await assign();
-      await assert.rejects(end, redirectsTo('/room_management/room'));
+      await assert.rejects(end, redirectsTo('/rooms/room'));
       assert.deepEqual(writes, ['room', 'room']);
     } else {
       await assert.rejects(assign, redirectsTo('/login'));

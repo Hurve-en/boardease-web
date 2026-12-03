@@ -22,7 +22,7 @@ import { useRef, useState } from "react";
 
 const SIDEBAR_COOKIE = "be-sidebar-collapsed";
 
-type NavItem = { label: string; icon: LucideIcon; href: string; matches?: string[] };
+type NavItem = { label: string; icon: LucideIcon; href: string };
 
 const groups: { label: string; items: NavItem[] }[] = [
   {
@@ -32,7 +32,7 @@ const groups: { label: string; items: NavItem[] }[] = [
   {
     label: "Manage",
     items: [
-      { label: "Rooms", icon: DoorOpen, href: "/rooms", matches: ["/room_management"] },
+      { label: "Rooms", icon: DoorOpen, href: "/rooms" },
       { label: "Tenants", icon: UsersRound, href: "/tenants" },
     ],
   },
@@ -51,8 +51,7 @@ const groups: { label: string; items: NavItem[] }[] = [
 ];
 
 function isActive(pathname: string, item: NavItem) {
-  if (pathname === item.href || pathname.startsWith(`${item.href}/`)) return true;
-  return item.matches?.some((prefix) => pathname.startsWith(prefix)) ?? false;
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
 // Accessible name for the main region, from the nav item the path belongs to.
